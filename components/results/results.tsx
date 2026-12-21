@@ -1,0 +1,267 @@
+"use client";
+
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { formatPercent } from "@/lib/formatting/format";
+import { track } from "@/lib/analytics";
+import type { CalculatorId } from "@/lib/constants/calculators";
+
+export interface ReadoutProps {
+  label: string;
+  value: string;
+  sub?: ReactNode;
+}
+
+/** The headline figure of a result: large condensed numerals. */
+export function ResultSummaryCard({ label, value, sub }: ReadoutProps) {
+  return (
+    <div>
+      <p className="text-[0.95rem] text-muted">{label}</p>
+      <p
+        className="font-display tabular mt-1 text-[clamp(2.75rem,6vw,4rem)] leading-[0.95] font-semibold tracking-tight text-accent-text"
+        data-testid="result-headline"
+      >
+        {value}
+      </p>
+      {sub && <div className="mt-2 text-[0.95rem] text-muted">{sub}</div>}
+    </div>
+  );
+}
+
+/** Secondary figures shown in a two-column grid under the headline. */
+export function StatGrid({ items }: { items: { label: string; value: string; hint?: string }[] }) {
+  return (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0">
+          <dt className="text-sm text-muted">{item.label}</dt>
+          <dd className="tabular mt-0.5 text-[1.2rem] font-semibold break-words text-ink">
+            {item.value}
+          </dd>
+          {item.hint && <dd className="text-xs text-muted">{item.hint}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export interface BreakdownItem {
+  label: string;
+  value: string;
+  /** 0–1. Draws a gauge bar and a percentage in text (never colour alone). */
+  share?: number;
+  note?: string;
+  emphasis?: boolean;
+}
+
+export function BreakdownList({
+  title,
+  items,
+  total,
+}: {
+  title: string;
+  items: BreakdownItem[];
+  total?: { label: string; value: string };
+}) {
+  return (
+    <div>
+      <h3 className="text-[0.95rem] font-semibold text-ink">{title}</h3>
+      <ul className="mt-3 flex flex-col gap-3">
+        {items.map((item) => (
+          <li key={item.label}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className={item.emphasis ? "font-semibold text-ink" : "text-ink"}>
+                {item.label}
+                {item.share !== undefined && (
+                  <span className="tabular ml-2 text-sm text-muted">
+                    {formatPercent(item.share, 0)}
+                  </span>
+                )}
+              </span>
+              <span className="tabular shrink-0 font-semibold text-ink">{item.value}</span>
+            </div>
+            {item.share !== undefined && (
+              <div
+                className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-track"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-accent-strong"
+                  style={{ width: `${Math.max(0, Math.min(1, item.share)) * 100}%` }}
+                />
+              </div>
+            )}
+            {item.note && <p className="mt-1 text-sm text-muted">{item.note}</p>}
+          </li>
+        ))}
+      </ul>
+      {total && (
+        <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-3">
+          <span className="font-semibold text-ink">{total.label}</span>
+          <span className="tabular font-semibold text-ink">{total.value}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function FormulaDisclosure({ children }: { children: ReactNode }) {
+  return (
+    <details className="group rounded-[var(--radius-control)] border border-line bg-bg/40 print:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
+        How this was calculated
+        <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="flex flex-col gap-2 border-t border-line px-4 py-3 text-[0.95rem] text-muted">
+        {children}
+      </div>
+    </details>
+  );
+}
+
+/** One formula line: readable maths with the user's actual numbers. */
+export function FormulaLine({ children }: { children: ReactNode }) {
+  return <p className="tabular leading-relaxed break-words">{children}</p>;
+}
+
+export function EmptyResultState({
+  missing,
+  hasErrors,
+  onLoadExample,
+}: {
+  missing: string[];
+  hasErrors: boolean;
+  onLoadExample: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4" data-testid="empty-result">
+      <p className="font-display text-[1.6rem] leading-tight font-semibold text-ink">
+        {hasErrors ? "Fix the highlighted fields" : "Your result appears here"}
+      </p>
+      {missing.length > 0 && (
+        <div>
+          <p className="text-[0.95rem] text-muted">Still needed:</p>
+          <ul className="mt-1.5 flex flex-wrap gap-2">
+            {missing.map((m) => (
+              <li
+                key={m}
+                className="rounded-full border border-line-strong px-3 py-1 text-sm text-ink"
+              >
+                {m}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="text-[0.95rem] text-muted">
+        Results update as you type. Prices are never pre-filled — enter what you actually pay.
+      </p>
+      <button
+        type="button"
+        onClick={onLoadExample}
+        className="w-fit text-[0.95rem] font-medium text-accent-text underline underline-offset-4 hover:no-underline print:hidden"
+      >
+        Try an illustrative example
+      </button>
+    </div>
+  );
+}
+
+export function WarningList({ warnings }: { warnings: string[] }) {
+  if (warnings.length === 0) return null;
+  return (
+    <ul className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-warning/40 bg-warning/10 p-3 text-sm text-ink">
+      {warnings.map((w) => (
+        <li key={w} className="flex gap-2">
+          <span aria-hidden="true" className="font-bold text-warning">
+            ?
+          </span>
+          <span>
+            <span className="sr-only">Check: </span>
+            {w}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const buttonClass =
+  "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-line-strong bg-surface px-4 text-[0.95rem] font-medium text-ink transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50";
+
+export function CopyResultButton({
+  text,
+  calculator,
+}: {
+  text: string | null;
+  calculator: CalculatorId;
+}) {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function copy() {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
+      track("result_copied", { calculator });
+    } catch {
+      setStatus("failed");
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus("idle"), 2500);
+  }
+
+  return (
+    <>
+      <button type="button" className={buttonClass} disabled={!text} onClick={copy}>
+        {status === "copied" ? "Copied" : "Copy result"}
+      </button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {status === "copied"
+          ? "Result copied to clipboard."
+          : status === "failed"
+            ? "Copy failed. Select the result text and copy it manually."
+            : ""}
+      </span>
+      {status === "failed" && (
+        <span className="text-sm text-danger" aria-hidden="true">
+          Copy failed — select and copy manually.
+        </span>
+      )}
+    </>
+  );
+}
+
+export function PrintResultButton({ disabled }: { disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={buttonClass}
+      disabled={disabled}
+      onClick={() => window.print()}
+    >
+      Print
+    </button>
+  );
+}
+
+/** Inputs summary, shown only when printing so the printout is self-explanatory. */
+export function PrintInputs({ items }: { items: { label: string; value: string }[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="hidden print:block">
+      <h3 className="font-semibold">Inputs used</h3>
+      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+        {items.map((i) => (
+          <div key={i.label} className="contents">
+            <dt>{i.label}</dt>
+            <dd className="tabular text-right">{i.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}

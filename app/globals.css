@@ -1,26 +1,179 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Theme selection is driven by data-theme on <html>; dark is the default. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="dark"] {
+  --bg: #0b0d0c;
+  --surface: #121614;
+  --surface-raised: #191f1b;
+  --border: #28312b;
+  --border-strong: #3a463e;
+  --text: #f2f5f1;
+  --muted: #9aa59c;
+  --accent: #b7f34a;
+  --accent-strong: #9dda2f;
+  /* Text/icon colour placed on top of an accent fill. */
+  --on-accent: #0b0d0c;
+  /* Accent used as text on the page background (must stay readable). */
+  --accent-text: #b7f34a;
+  --success: #8fe388;
+  --warning: #f4c66a;
+  --danger: #ff7777;
+  --track: #222a25;
+  --radius-card: 18px;
+  --radius-control: 12px;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f6f5ef;
+  --surface: #ffffff;
+  --surface-raised: #efeee6;
+  --border: #dcdbd0;
+  --border-strong: #c4c3b6;
+  --text: #151a16;
+  --muted: #5b625c;
+  --accent: #b7f34a;
+  --accent-strong: #9dda2f;
+  --on-accent: #151a16;
+  --accent-text: #3d6a07;
+  --success: #2f7d32;
+  --warning: #8a5a00;
+  --danger: #b3261e;
+  --track: #e6e5dc;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-track: var(--track);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-feature-settings: "kern";
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Long-form content (methodology, FAQs, legal pages). */
+.prose-cm {
+  max-width: 68ch;
+}
+.prose-cm p,
+.prose-cm ul,
+.prose-cm ol {
+  margin-block: 0.85em;
+  color: color-mix(in oklab, var(--text) 88%, var(--muted));
+}
+.prose-cm ul {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+.prose-cm ol {
+  list-style: decimal;
+  padding-left: 1.25em;
+}
+.prose-cm li + li {
+  margin-top: 0.35em;
+}
+.prose-cm h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 600;
+  margin-top: 2.25rem;
+  margin-bottom: 0.5rem;
+}
+.prose-cm h3 {
+  font-weight: 600;
+  font-size: 1.125rem;
+  margin-top: 1.5rem;
+}
+.prose-cm a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-cm code {
+  font-size: 0.92em;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.05em 0.35em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --border: #bbbbbb;
+    --text: #000000;
+    --muted: #444444;
+    --accent: #000000;
+    --accent-text: #000000;
+    --track: #eeeeee;
+    color-scheme: light;
+  }
+  .print-hide {
+    display: none !important;
+  }
+  .print-static {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
 }

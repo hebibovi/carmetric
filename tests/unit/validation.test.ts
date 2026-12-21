@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { parseStrictNumber } from "@/lib/validation/parse";
+import { Validator } from "@/lib/validation/validator";
+import {
+  currencySymbol,
+  formatCurrency,
+  formatNumber,
+  toInputString,
+} from "@/lib/formatting/format";
+
+describe("parseStrictNumber", () => {
+  it("accepts plain decimals", () => {
+    expect(parseStrictNumber("42")).toEqual({ kind: "number", value: 42 });
+    expect(parseStrictNumber(" 12.5 ")).toEqual({ kind: "number", value: 12.5 });
+    expect(parseStrictNumber(".5")).toEqual({ kind: "number", value: 0.5 });
+    expect(parseStrictNumber("-3")).toEqual({ kind: "number", value: -3 });
+    expect(parseStrictNumber("0")).toEqual({ kind: "number", value: 0 });
+  });
+  it("treats blank as empty, not zero", () => {
+    expect(parseStrictNumber("")).toEqual({ kind: "empty" });
+    expect(parseStrictNumber("   ")).toEqual({ kind: "empty" });
+  });
+  it.each(["12km", "1,234", "1,5", "abc", "1.2.3", "Infinity", "NaN", "1e5", "--1", "."])(
+    "rejects %s",
+    (raw) => {
+      expect(parseStrictNumber(raw).kind).toBe("invalid");
+    },
+  );
+  it("explains comma usage", () => {
+    const res = parseStrictNumber("1,234");
+    expect(res.kind === "invalid" && res.message).toMatch(/dot/);
+  });
+});
+
+describe("Validator", () => {
+  it("records required, positive, non-negative and integer errors", () => {
+    const v = new Validator<"a" | "b" | "c" | "d">();
+    expect(v.positive("a", undefined, "A")).toBeUndefined();
+    expect(v.positive("b", 0, "B")).toBeUndefined();
+    expect(v.nonNegative("c", -1, "C")).toBeUndefined();
+    expect(v.number("d", 1.5, "D", { integer: true })).toBeUndefined();
+    expect(v.errors.map((e) => e.code)).toEqual([
+      "required",
+      "must_be_positive",
+      "must_be_non_negative",
+      "must_be_integer",
+    ]);
+  });
+  it("rejects non-finite values", () => {
+    const v = new Validator<"a">();
+    v.positive("a", Number.POSITIVE_INFINITY, "A");
+    expect(v.errors[0]?.code).toBe("not_finite");
+    const w = new Validator<"a">();
+    w.positive("a", Number.NaN, "A");
+    expect(w.errors[0]?.code).toBe("not_finite");
+  });
+  it("enforces ranges", () => {
+    const v = new Validator<"p">();
+    expect(v.number("p", 100, "P", { min: 0, max: 100, maxExclusive: true })).toBeUndefined();
+    expect(v.errors[0]?.code).toBe("out_of_range");
+  });
+  it("keeps optional empty values undefined", () => {
+    const v = new Validator<"x">();
+    expect(v.optionalNonNegative("x", undefined, "X")).toBeUndefined();
+    expect(v.valid).toBe(true);
+  });
+});
+
+describe("formatting", () => {
+  it("formats currency without hardcoding $", () => {
+    expect(formatCurrency(1234.5, "EUR", "en-US")).toBe("€1,234.50");
+    expect(formatCurrency(1234.5, "JPY", "en-US")).toBe("¥1,235");
+    expect(formatCurrency(10, "AZN", "en-US")).toContain("10.00");
+    expect(formatCurrency(-0, "USD", "en-US")).toBe("$0.00");
+  });
+  it("formats numbers and handles non-finite values", () => {
+    expect(formatNumber(1234.567, 1, "en-US")).toBe("1,234.6");
+    expect(formatNumber(Number.NaN)).toBe("—");
+  });
+  it("returns currency symbols", () => {
+    expect(currencySymbol("GBP")).toBe("£");
+  });
+  it("produces re-parseable input strings", () => {
+    expect(toInputString(62.13711922373339)).toBe("62.1371");
+    expect(parseStrictNumber(toInputString(1234567.891)).kind).toBe("number");
+  });
+});

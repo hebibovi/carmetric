@@ -1,0 +1,98 @@
+"use client";
+
+import { useId } from "react";
+import { CURRENCIES } from "@/lib/constants/currencies";
+import { setPreferences, usePreferences } from "@/lib/storage/preferences";
+import { track } from "@/lib/analytics";
+import type { UnitSystem } from "@/lib/conversions/units";
+
+const selectClass =
+  "h-10 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-surface px-2.5 text-[0.95rem] text-ink outline-none hover:border-accent focus-visible:border-accent";
+
+export function UnitSystemSelect({ compact }: { compact?: boolean }) {
+  const { unitSystem } = usePreferences();
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className={compact ? "sr-only" : "text-[0.95rem] text-muted"}>
+        Units
+      </label>
+      <select
+        id={id}
+        className={selectClass}
+        value={unitSystem}
+        onChange={(e) => {
+          const next = e.target.value as UnitSystem;
+          setPreferences({ unitSystem: next });
+          track("unit_system_changed", { unitSystem: next });
+        }}
+      >
+        <option value="metric">Metric (km, L)</option>
+        <option value="us">US (mi, gal)</option>
+      </select>
+    </div>
+  );
+}
+
+export function CurrencySelector({ compact }: { compact?: boolean }) {
+  const { currency } = usePreferences();
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className={compact ? "sr-only" : "text-[0.95rem] text-muted"}>
+        Currency
+      </label>
+      <select
+        id={id}
+        className={selectClass}
+        value={currency}
+        onChange={(e) => setPreferences({ currency: e.target.value })}
+      >
+        {CURRENCIES.map((c) => (
+          <option key={c.code} value={c.code}>
+            {compact ? c.code : `${c.code} — ${c.name}`}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function ThemeToggle() {
+  const { theme } = usePreferences();
+  const next = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setPreferences({ theme: next });
+        track("theme_changed", { theme: next });
+      }}
+      className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] border border-line-strong text-ink hover:border-accent"
+      aria-label={`Switch to ${next} theme`}
+      title={`Switch to ${next} theme`}
+      data-testid="theme-toggle"
+    >
+      {theme === "dark" ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+          <circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="2" />
+          <path
+            d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+          <path
+            d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </button>
+  );
+}

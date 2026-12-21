@@ -30,16 +30,17 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-| Script              | What it does                                                 |
-| ------------------- | ------------------------------------------------------------ |
-| `npm run dev`       | Development server                                           |
-| `npm run build`     | Production build (all routes are statically prerendered)     |
-| `npm start`         | Serve the production build                                   |
-| `npm run lint`      | ESLint (Next.js core-web-vitals + TypeScript rules)          |
-| `npm run typecheck` | `tsc --noEmit` in strict mode                                |
-| `npm test`          | Vitest unit + component tests                                |
-| `npm run test:e2e`  | Playwright E2E + axe accessibility tests (run `build` first) |
-| `npm run format`    | Prettier write (`format:check` to verify only)               |
+| Script                | What it does                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `npm run dev`         | Development server                                            |
+| `npm run build`       | Static export to `out/` (plain HTML/CSS/JS, no server)        |
+| `npm start`           | Serve the static export in `out/` locally                     |
+| `npm run build:pages` | Build for `https://hebibovi.github.io/carmetric/` (base path) |
+| `npm run lint`        | ESLint (Next.js core-web-vitals + TypeScript rules)           |
+| `npm run typecheck`   | `tsc --noEmit` in strict mode                                 |
+| `npm test`            | Vitest unit + component tests                                 |
+| `npm run test:e2e`    | Playwright E2E + axe accessibility tests (run `build` first)  |
+| `npm run format`      | Prettier write (`format:check` to verify only)                |
 
 First-time Playwright setup on a new machine: `npx playwright install chromium`.
 
@@ -116,21 +117,38 @@ Where the spec left room, these defaults were chosen:
 - No Content Security Policy is set yet; add one only after testing it against Next.js and the
   hosting setup.
 
-## Deploying to Vercel
+## Deploying to GitHub Pages
 
-1. Push this repository to GitHub, GitLab or Bitbucket.
-2. In Vercel, **Add New → Project** and import the repository.
-3. Framework preset: **Next.js** (auto-detected). Keep the default build command
-   (`npm run build`) and output settings.
-4. Environment variables: none required. Optionally set `NEXT_PUBLIC_SITE_URL` (e.g.
-   `https://carmetric.example`) so canonical URLs, the sitemap and Open Graph tags use your
-   domain. Without it, Vercel’s `VERCEL_PROJECT_PRODUCTION_URL` is used automatically.
-5. Deploy, then add your production domain under **Settings → Domains**. HTTPS certificates are
-   issued automatically.
-6. Redirect the non-canonical host (e.g. `www` → apex) in the Domains settings and confirm
-   `https://<domain>/robots.txt` and `/sitemap.xml` show the right domain.
-7. Submit `https://<domain>/sitemap.xml` in Google Search Console and monitor Core Web Vitals
-   and indexing.
+The site is a static export (`output: "export"` in `next.config.ts`), so it needs no server.
+`.github/workflows/deploy.yml` runs lint, typecheck and unit tests, builds the site and
+publishes `out/` to GitHub Pages on every push to `main`.
+
+One-time setup in the GitHub repository:
+
+1. Pages on a **private** repository needs a paid GitHub plan; on a free plan make the
+   repository public (**Settings → General → Danger Zone → Change visibility**).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+3. Push to `main` (or run the workflow from the **Actions** tab). The site appears at
+   `https://hebibovi.github.io/carmetric/`.
+
+The workflow reads the base path and site URL from the Pages configuration, so canonical URLs,
+the sitemap and asset paths are correct automatically. To use a custom domain, add it under
+**Settings → Pages → Custom domain**; the next deploy drops the `/carmetric` base path.
+
+Notes for GitHub Pages:
+
+- `trailingSlash: true` makes every page `route/index.html`, so `/about` redirects to `/about/`.
+- On a `github.io` project site, `robots.txt` lives at `/carmetric/robots.txt`, which search
+  engines don’t read (they only read the domain root). Submit
+  `https://hebibovi.github.io/carmetric/sitemap.xml` in Google Search Console instead, or use a
+  custom domain.
+- Local build matching production: `npm run build:pages`, then serve `out/` under a
+  `/carmetric/` path.
+
+### Alternative: Vercel
+
+Import the repository in Vercel (framework preset Next.js) — it serves the static export as is.
+Set `NEXT_PUBLIC_SITE_URL` to your domain; leave `NEXT_PUBLIC_BASE_PATH` unset.
 
 ## Quality gates
 
@@ -139,3 +157,6 @@ Before deploying, all of these should pass:
 ```bash
 npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e
 ```
+
+E2E tests serve `out/` at the site root, so run them after a plain `npm run build`
+(not `build:pages`).

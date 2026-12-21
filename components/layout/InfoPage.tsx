@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { OG_IMAGE, pagePath } from "@/lib/constants/site";
 
 export function infoMetadata(path: string, title: string, description: string): Metadata {
   return {
     title,
     description,
-    alternates: { canonical: path },
-    openGraph: { title: `${title} | CarMetric`, description, url: path },
+    alternates: { canonical: pagePath(path) },
+    openGraph: {
+      title: `${title} | CarMetric`,
+      description,
+      url: pagePath(path),
+      images: [OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
   };
 }
 

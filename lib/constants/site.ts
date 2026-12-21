@@ -17,6 +17,20 @@ export const SITE = {
   contactEmail: "hello@carmetric.app",
 } as const;
 
-export function absoluteUrl(path: string): string {
-  return `${SITE.url}${path === "/" ? "" : path}`;
+/** Canonical form of a route: always ends with "/" (matches `trailingSlash: true`). */
+export function pagePath(path: string): string {
+  if (path === "/" || /\.[a-z0-9]+$/i.test(path)) return path;
+  return path.endsWith("/") ? path : `${path}/`;
 }
+
+export function absoluteUrl(path: string): string {
+  return `${SITE.url}${pagePath(path)}`;
+}
+
+/** Social preview image (static file in /public, 1200×630). */
+export const OG_IMAGE = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: "CarMetric — Know what your car really costs",
+};

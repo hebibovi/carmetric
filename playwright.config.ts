@@ -15,8 +15,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // Runs against the production build: run `npm run build` first.
-    command: `npx next start -p ${PORT}`,
+    // Serves the static export in out/. Run `npm run build` first (without a base path).
+    command: `npx serve out -l ${PORT} --no-port-switching`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

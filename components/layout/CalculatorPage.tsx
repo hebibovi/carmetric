@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { CALCULATORS, getCalculator } from "@/lib/constants/calculators";
-import { absoluteUrl, SITE } from "@/lib/constants/site";
+import { absoluteUrl, OG_IMAGE, pagePath, SITE } from "@/lib/constants/site";
 import type { CalculatorContent } from "@/content/types";
 import { JsonLd } from "./JsonLd";
 
@@ -12,18 +12,20 @@ export function calculatorMetadata(content: CalculatorContent): Metadata {
     // Absolute: the spec titles already end with "| CarMetric".
     title: { absolute: content.metaTitle },
     description: content.metaDescription,
-    alternates: { canonical: meta.href },
+    alternates: { canonical: pagePath(meta.href) },
     openGraph: {
       type: "website",
       siteName: SITE.name,
       title: content.metaTitle,
       description: content.metaDescription,
-      url: meta.href,
+      url: pagePath(meta.href),
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: content.metaTitle,
       description: content.metaDescription,
+      images: [OG_IMAGE.url],
     },
   };
 }

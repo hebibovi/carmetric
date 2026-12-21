@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "serve out",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/carmetric NEXT_PUBLIC_SITE_URL=https://hebibovi.github.io/carmetric next build"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -34,6 +35,7 @@
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
+    "serve": "^14.2.8",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

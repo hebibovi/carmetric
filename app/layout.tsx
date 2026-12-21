@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SITE } from "@/lib/constants/site";
+import { OG_IMAGE, SITE } from "@/lib/constants/site";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/storage/keys";
 import "./globals.css";
 
@@ -36,11 +36,13 @@ export const metadata: Metadata = {
     description: SITE.description,
     url: "/",
     locale: "en",
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "CarMetric – Know What Your Car Really Costs",
     description: SITE.description,
+    images: [OG_IMAGE.url],
   },
   formatDetection: { telephone: false },
 };

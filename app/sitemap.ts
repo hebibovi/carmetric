@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { CALCULATORS, INFO_PAGES } from "@/lib/constants/calculators";
 import { absoluteUrl } from "@/lib/constants/site";
 
+// Generated once at build time (required for the static export).
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl("/"), changeFrequency: "monthly", priority: 1 },

@@ -32,7 +32,7 @@ test("home page loads and links to all six calculators", async ({ page }) => {
   );
   const list = page.getByRole("region", { name: "Pick the question you’re asking" });
   for (const c of CALCULATORS) {
-    await expect(list.locator(`a[href="${c.href}"]`)).toBeVisible();
+    await expect(list.locator(`a[href="${c.href}/"]`)).toBeVisible();
   }
   expect(errors).toEqual([]);
 });
@@ -175,7 +175,7 @@ test("each route has a unique title, description, canonical and one h1", async (
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(title, route).not.toBe("");
     expect(description, route).toBeTruthy();
-    expect(canonical, route).toMatch(new RegExp(`${route === "/" ? "" : route}$`));
+    expect(canonical, route).toMatch(new RegExp(`${route === "/" ? "" : route}/$`));
     await expect(page.locator("h1"), route).toHaveCount(1);
     titles.add(title);
     descriptions.add(description ?? "");

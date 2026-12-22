@@ -1,17 +1,19 @@
+import type { MsgKey } from "@/lib/i18n/translate";
+
 export type CalculatorId =
   "fuel" | "trip" | "ownership" | "loan" | "maintenance" | "ev" | "customs";
 
 export interface CalculatorMeta {
   id: CalculatorId;
   href: `/${string}`;
-  name: string;
+  name: MsgKey;
   /** Short product name for menus and the home page. */
-  title: string;
+  title: MsgKey;
   /** What it covers, in a few words. */
-  tagline: string;
+  tagline: MsgKey;
   /** The everyday question the calculator answers. */
-  question: string;
-  summary: string;
+  question: MsgKey;
+  summary: MsgKey;
   related: CalculatorId[];
 }
 
@@ -100,4 +102,4 @@ export const INFO_PAGES = [
   { href: "/privacy", label: "Privacy" },
   { href: "/disclaimer", label: "Disclaimer" },
   { href: "/contact", label: "Contact" },
-] as const;
+] as const satisfies readonly { href: string; label: MsgKey }[];

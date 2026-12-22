@@ -13,11 +13,15 @@ its fuel use, plus seven free, no-login car cost calculators that run entirely i
 | `/ev-charging-cost`     | Charging cost with losses, home/public split, session cost, petrol comparison |
 | `/customs-calculator`   | Duty, excise, VAT and fees for importing a car into Azerbaijan                |
 
-Plus `/`, `/how-we-calculate`, `/about`, `/privacy`, `/disclaimer`, `/contact`, `/sitemap.xml`
+Every page exists in Azerbaijani, English and Russian under `/az/`, `/en/` and `/ru/`. The root `/`
+sends visitors to the language they picked before or to their browser’s language (English if it is
+neither). Addresses without a language are forwarded the same way by the 404 page.
+
+Plus the home page, `/how-we-calculate`, `/about`, `/privacy`, `/disclaimer`, `/contact`, `/sitemap.xml`
 and `/robots.txt`.
 
-No backend, no accounts, no paid APIs, no live prices. Only theme, unit system and currency are
-stored, in `localStorage` (`carmetric:prefs`), with a “Clear saved data” action on `/privacy`.
+No backend, no accounts, no paid APIs, no live prices. Only theme, unit system, currency and
+language are stored, in `localStorage` (`carmetric:prefs`, `carmetric:lang`), with a “Clear saved data” action on `/privacy`.
 
 ## Requirements
 
@@ -48,7 +52,7 @@ First-time Playwright setup on a new machine: `npx playwright install chromium`.
 ## Architecture
 
 ```text
-app/                    Routes (Server Components), metadata, sitemap, robots, OG image
+app/[lang]/             Routes (Server Components), metadata, sitemap, robots, OG image
 components/
   calculators/          One client component per calculator + shared form hook and shell
   forms/                NumberField, SelectField, SegmentedUnitControl, CheckboxField, errors
@@ -56,6 +60,7 @@ components/
   layout/               Header, mobile nav, footer, calculator page template, info pages
 content/                Per-calculator copy, FAQs and worked examples (computed by the engine)
 lib/
+  i18n/                 Languages, messages, translation helpers
   calculations/         Pure, typed calculation modules: fuel, trip, ownership, loan, maintenance, ev
   conversions/units.ts  All unit conversions (km/mi, L/gal, L/100 km ⇄ km/L ⇄ US MPG, EV efficiency)
   validation/           Strict number parser + shared Validator producing typed field errors
@@ -74,7 +79,8 @@ Key rules the code follows:
 - **Calculation modules are pure functions** returning `CalcOutcome<Result, Field>`: either a
   result plus warnings or field-specific errors. No UI imports, no formulas in components.
 - **Base units internally** (km, litres, L/100 km, kWh, kWh/100 km); rounding only at display.
-- **Strict parsing:** inputs accept `1234.5` style numbers only; `1,234`, `12km`, `1e5` and
+- **Strict parsing:** inputs accept `1234.5` style numbers only (also `1234,5` on the Azerbaijani
+  and Russian pages); `1,234`, `12km`, `1e5` and
   `Infinity` are rejected with a clear message. Empty optional fields are `undefined`, not 0.
 - **Unit switches convert** the values already typed (100 km → 62.1371 mi) and announce it; the
   global unit-system preference does the same across calculators.
@@ -83,6 +89,16 @@ Key rules the code follows:
   - spread fees + depreciation, no loan payments) are never summed.
 - Worked examples on each page are produced by running the real calculation functions at build
   time, so page copy can’t drift from the engine.
+
+## Translations
+
+- **Interface text:** `t("English text")`. The English text is the key; translations are in
+  `lib/i18n/messages/az.ts` and `ru.ts`. A key missing from one of them is a type error.
+- **Calculator copy:** `content/en/*.tsx`, `content/az.ts`, `content/ru.ts`. Examples use the
+  same computed numbers in every language.
+- **Info pages:** `content/info/{en,az,ru}.ts`.
+- Only the current page’s language is sent to the browser.
+- To add a language: extend `LOCALES` in `lib/i18n/config.ts` and follow the type errors.
 
 ## Specification decisions
 
@@ -117,7 +133,7 @@ Where the spec left room, these defaults were chosen:
 ## Known limitations
 
 - Imperial (UK) MPG is not supported (documented in the UI and FAQs).
-- English only; copy is kept in `content/` to ease future translation.
+- Car consumption data covers US-market cars only.
 - Calculator inputs are not persisted between visits (by design, for privacy).
 - `SITE.contactEmail` in `lib/constants/site.ts` is a placeholder — set a real address before
   launch.

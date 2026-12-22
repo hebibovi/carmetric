@@ -17,7 +17,7 @@ export interface Preferences {
   currency: string;
 }
 
-import { PREFS_KEY } from "./keys";
+import { LANG_KEY, PREFS_KEY } from "./keys";
 
 export { PREFS_KEY };
 
@@ -39,8 +39,11 @@ export function defaultsForLocale(locale: string): Preferences {
   };
 }
 
-function browserLocale(): string {
-  return typeof navigator !== "undefined" && navigator.language ? navigator.language : "en-US";
+function defaultsLocale(): string {
+  // Many people in Azerbaijan use a phone set to English or Russian, so the Azerbaijani
+  // pages suggest manat and metric units whatever the browser language is.
+  if (document.documentElement.lang === "az") return "az-AZ";
+  return navigator.language || "en-US";
 }
 
 function sanitize(raw: unknown, fallback: Preferences): Preferences {
@@ -61,7 +64,7 @@ let cached: Preferences | null = null;
 const listeners = new Set<() => void>();
 
 function load(): Preferences {
-  const fallback = defaultsForLocale(browserLocale());
+  const fallback = defaultsForLocale(defaultsLocale());
   try {
     const stored = window.localStorage.getItem(PREFS_KEY);
     return stored ? sanitize(JSON.parse(stored), fallback) : fallback;
@@ -120,23 +123,17 @@ export function setPreferences(patch: Partial<Preferences>): void {
 export function clearPreferences(): void {
   try {
     window.localStorage.removeItem(PREFS_KEY);
+    window.localStorage.removeItem(LANG_KEY);
   } catch {
     // ignore
   }
-  cached = defaultsForLocale(browserLocale());
+  cached = defaultsForLocale(defaultsLocale());
   applyTheme(cached.theme);
   emit();
 }
 
 export function usePreferences(): Preferences {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-}
-
-const noopSubscribe = () => () => {};
-
-/** Browser locale for number formatting; "en-US" during server rendering. */
-export function useLocale(): string {
-  return useSyncExternalStore(noopSubscribe, browserLocale, () => "en-US");
 }
 
 /** Test helper: forget the cached snapshot. */

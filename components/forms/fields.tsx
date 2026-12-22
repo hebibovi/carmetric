@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { type ReactNode, useId } from "react";
 import { InputError, InputWarning } from "./InputError";
 
@@ -36,12 +37,13 @@ export function NumberField({
   error,
   warning,
   required,
-  optionalLabel = "optional",
+  optionalLabel,
   integer,
   placeholder,
   name,
 }: NumberFieldProps) {
   const id = useId();
+  const t = useT();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const warnId = `${id}-warn`;
@@ -64,7 +66,7 @@ export function NumberField({
         </label>
         {!required && (
           <span id={optId} className="text-sm text-muted">
-            {optionalLabel}
+            {optionalLabel ?? t("optional")}
           </span>
         )}
       </div>

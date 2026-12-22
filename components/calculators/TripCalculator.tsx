@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { calculateTrip, type TripField } from "@/lib/calculations/trip";
 import { fromLitres, UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
-import { toInputString } from "@/lib/formatting/format";
 import {
   CalculatorFormSection,
   CheckboxField,
@@ -24,6 +23,8 @@ import { CalculatorShell } from "./CalculatorShell";
 import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
+import { useT } from "@/lib/i18n/client";
+import type { MsgKey } from "@/lib/i18n/translate";
 import {
   CONSUMPTION_OPTIONS,
   DISTANCE_OPTIONS,
@@ -32,7 +33,7 @@ import {
   missingFields,
   PRICE_VOLUME_OPTIONS,
   VOLUME_SHORT,
-  VOLUME_WORD,
+  VOLUME_PER,
 } from "./shared";
 
 const FIELDS = [
@@ -45,7 +46,7 @@ const FIELDS = [
   "travellers",
 ] as const satisfies readonly TripField[];
 
-const LABELS: Record<TripField, string> = {
+const LABELS: Record<TripField, MsgKey> = {
   distance: "Distance",
   consumption: "Fuel consumption",
   fuelPrice: "Fuel price",
@@ -96,6 +97,7 @@ export function TripCalculator() {
   });
   const [returnJourney, setReturnJourney] = useState(true);
   const f = useFormatters();
+  const t = useT();
   const { numbers, units } = form;
 
   const outcome = useMemo(
@@ -115,10 +117,11 @@ export function TripCalculator() {
       }),
     [numbers, units, returnJourney],
   );
-  const { errors, warnings } = fieldMessages(form, outcome);
+  const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
   const r = outcome.ok ? outcome.result : null;
   const dist = units.distance;
+  const du = t(dist);
   const vol = units.priceVolume;
 
   const field = (name: TripField) => ({
@@ -134,23 +137,24 @@ export function TripCalculator() {
   const copyText =
     ready && r
       ? lines(
-          "CarMetric — Trip cost estimate",
-          `Distance driven: ${f.num(r.tripDistance, 1)} ${dist}${returnJourney ? " (return journey)" : ""}`,
-          `Fuel: ${f.num(fromLitres(r.fuelLitres, vol), 2)} ${VOLUME_SHORT[vol]} = ${f.money(r.fuelCost)}`,
-          `Tolls: ${f.money(r.tolls)}`,
-          `Parking: ${f.money(r.parking)}`,
-          `Other: ${f.money(r.otherCosts)}`,
-          `Total trip cost: ${f.money(r.totalTripCost)}`,
-          r.travellers > 1 && `Per person (${r.travellers}): ${f.money(r.costPerPerson)}`,
-          `Cost per ${dist}: ${f.unitPrice(r.costPerDistanceUnit)}`,
-          "Estimate based on your inputs; not a price quote.",
+          t("CarMetric — Trip cost estimate"),
+          `${t("Distance driven")}: ${f.num(r.tripDistance, 1)} ${du}${returnJourney ? ` (${t("return journey")})` : ""}`,
+          `${t("Fuel")}: ${f.num(fromLitres(r.fuelLitres, vol), 2)} ${t(VOLUME_SHORT[vol])} = ${f.money(r.fuelCost)}`,
+          `${t("Tolls")}: ${f.money(r.tolls)}`,
+          `${t("Parking")}: ${f.money(r.parking)}`,
+          `${t("Other")}: ${f.money(r.otherCosts)}`,
+          `${t("Total trip cost")}: ${f.money(r.totalTripCost)}`,
+          r.travellers > 1 &&
+            `${t("Per person ({n})", { n: r.travellers })}: ${f.money(r.costPerPerson)}`,
+          `${t("Cost per {unit}", { unit: du })}: ${f.unitPrice(r.costPerDistanceUnit)}`,
+          t("Estimate based on your inputs; not a price quote."),
         )
       : null;
 
   return (
     <CalculatorShell
       calculator="trip"
-      title="Trip cost"
+      title={t("Trip cost")}
       note={form.note}
       onReset={() => {
         form.reset();
@@ -161,92 +165,97 @@ export function TripCalculator() {
         setReturnJourney(true);
       }}
       copyText={copyText}
-      announcement={ready && r ? `Total trip cost ${f.money(r.totalTripCost)}` : ""}
+      announcement={ready && r ? `${t("Total trip cost")}: ${f.money(r.totalTripCost)}` : ""}
       form={
         <>
-          <CalculatorFormSection title="Route">
+          <CalculatorFormSection title={t("Route")}>
             <NumberField
-              label={returnJourney ? "One-way distance" : "Distance"}
+              label={t(returnJourney ? "One-way distance" : "Distance")}
               required
               {...field("distance")}
               suffix={
                 <InlineUnitSelect
-                  label="Distance unit"
+                  label={t("Distance unit")}
                   value={dist}
-                  options={DISTANCE_OPTIONS}
+                  options={t.options(DISTANCE_OPTIONS)}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
             />
             <div className="sm:pt-8">
               <CheckboxField
-                label="Return journey (double the distance)"
+                label={t("Return journey (double the distance)")}
                 checked={returnJourney}
                 onChange={setReturnJourney}
                 hint={
                   returnJourney
-                    ? "You’re driving there and back, so the distance is doubled."
-                    : "The distance is used exactly as entered."
+                    ? t("You’re driving there and back, so the distance is doubled.")
+                    : t("The distance is used exactly as entered.")
                 }
               />
             </div>
           </CalculatorFormSection>
-          <CalculatorFormSection title="Vehicle and fuel" description="MPG means US MPG.">
+          <CalculatorFormSection title={t("Vehicle and fuel")} description={t("MPG means US MPG.")}>
             <VehicleLookup
               kind="fuel"
               onSelect={(v) =>
-                form.setValue(
-                  "consumption",
-                  toInputString(fromLPer100Km(v.consumption.combined, units.consumption), 2),
-                )
+                form.fill("consumption", fromLPer100Km(v.consumption.combined, units.consumption))
               }
             />
             <NumberField
-              label="Fuel consumption"
+              label={t("Fuel consumption")}
               required
               {...field("consumption")}
               suffix={
                 <InlineUnitSelect
-                  label="Consumption unit"
+                  label={t("Consumption unit")}
                   value={units.consumption}
-                  options={CONSUMPTION_OPTIONS}
+                  options={t.options(CONSUMPTION_OPTIONS)}
                   onChange={(u) => form.setUnit("consumption", u)}
                 />
               }
             />
             <NumberField
-              label="Fuel price"
+              label={t("Fuel price")}
               required
               prefix={f.symbol}
               {...field("fuelPrice")}
-              hint={`In ${f.currency}. Entered manually — no live prices.`}
+              hint={t("In {currency}. Entered manually — no live prices.", {
+                currency: f.currency,
+              })}
               suffix={
                 <InlineUnitSelect
-                  label="Fuel price unit"
+                  label={t("Fuel price unit")}
                   value={vol}
-                  options={PRICE_VOLUME_OPTIONS}
+                  options={t.options(PRICE_VOLUME_OPTIONS)}
                   onChange={(u) => form.setUnit("priceVolume", u)}
                 />
               }
             />
           </CalculatorFormSection>
           <CalculatorFormSection
-            title="Other trip costs"
-            description="Enter totals for the whole trip, including the return leg if there is one. They are not doubled."
+            title={t("Other trip costs")}
+            description={t(
+              "Enter totals for the whole trip, including the return leg if there is one. They are not doubled.",
+            )}
           >
-            <NumberField label="Tolls (trip total)" prefix={f.symbol} {...field("tolls")} />
-            <NumberField label="Parking (trip total)" prefix={f.symbol} {...field("parking")} />
+            <NumberField label={t("Tolls (trip total)")} prefix={f.symbol} {...field("tolls")} />
             <NumberField
-              label="Other costs (trip total)"
+              label={t("Parking (trip total)")}
               prefix={f.symbol}
-              hint="Ferries, congestion charges, car wash…"
+              {...field("parking")}
+            />
+            <NumberField
+              label={t("Other costs (trip total)")}
+              prefix={f.symbol}
+              hint={t("Ferries, congestion charges, car wash…")}
               {...field("otherCosts")}
             />
             <NumberField
-              label="Travellers sharing the cost"
+              label={t("Travellers sharing the cost")}
               integer
               placeholder="1"
-              optionalLabel="optional, defaults to 1"
+              optionalLabel={t("optional, defaults to 1")}
               {...field("travellers")}
             />
           </CalculatorFormSection>
@@ -256,76 +265,80 @@ export function TripCalculator() {
         ready && r ? (
           <>
             <ResultSummaryCard
-              label="Total trip cost"
+              label={t("Total trip cost")}
               value={f.money(r.totalTripCost)}
-              sub={`${f.num(r.tripDistance, 1)} ${dist} driven${returnJourney ? ", there and back" : ""}`}
+              sub={t(returnJourney ? "{distance} driven, there and back" : "{distance} driven", {
+                distance: `${f.num(r.tripDistance, 1)} ${du}`,
+              })}
             />
             <StatGrid
               items={[
                 ...(r.travellers > 1
-                  ? [{ label: `Per person (${r.travellers})`, value: f.money(r.costPerPerson) }]
+                  ? [
+                      {
+                        label: t("Per person ({n})", { n: r.travellers }),
+                        value: f.money(r.costPerPerson),
+                      },
+                    ]
                   : []),
-                { label: "Fuel cost", value: f.money(r.fuelCost) },
+                { label: t("Fuel cost"), value: f.money(r.fuelCost) },
                 {
-                  label: "Fuel used",
-                  value: `${f.num(fromLitres(r.fuelLitres, vol), 2)} ${VOLUME_SHORT[vol]}`,
+                  label: t("Fuel used"),
+                  value: `${f.num(fromLitres(r.fuelLitres, vol), 2)} ${t(VOLUME_SHORT[vol])}`,
                 },
-                { label: `Total cost per ${dist}`, value: f.unitPrice(r.costPerDistanceUnit) },
+                {
+                  label: t("Total cost per {unit}", { unit: du }),
+                  value: f.unitPrice(r.costPerDistanceUnit),
+                },
               ]}
             />
-            <WarningList warnings={outcome.warnings.map((w) => w.message)} />
+            <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             <BreakdownList
-              title="Where the money goes"
+              title={t("Where the money goes")}
               items={[
-                { label: "Fuel", value: f.money(r.fuelCost), share: share(r.fuelCost) },
-                { label: "Tolls", value: f.money(r.tolls), share: share(r.tolls) },
-                { label: "Parking", value: f.money(r.parking), share: share(r.parking) },
-                { label: "Other", value: f.money(r.otherCosts), share: share(r.otherCosts) },
+                { label: t("Fuel"), value: f.money(r.fuelCost), share: share(r.fuelCost) },
+                { label: t("Tolls"), value: f.money(r.tolls), share: share(r.tolls) },
+                { label: t("Parking"), value: f.money(r.parking), share: share(r.parking) },
+                { label: t("Other"), value: f.money(r.otherCosts), share: share(r.otherCosts) },
               ]}
-              total={{ label: "Total", value: f.money(r.totalTripCost) }}
+              total={{ label: t("Total"), value: f.money(r.totalTripCost) }}
             />
             <FormulaDisclosure>
+              <FormulaLine>{`${t("Trip distance")} = ${returnJourney ? `${f.num(numbers.distance ?? 0, 2)} ${du} × 2 = ` : ""}${f.num(r.tripDistance, 2)} ${du} (${f.num(r.tripDistanceKm, 2)} ${t("km")})`}</FormulaLine>
               <FormulaLine>
-                Trip distance ={" "}
-                {returnJourney ? `${f.num(numbers.distance ?? 0, 2)} ${dist} × 2 = ` : ""}
-                {f.num(r.tripDistance, 2)} {dist} ({f.num(r.tripDistanceKm, 2)} km)
+                {t("Fuel = {km} km × consumption ÷ 100 = {litres} L → {cost}", {
+                  km: f.num(r.tripDistanceKm, 2),
+                  litres: f.num(r.fuelLitres, 3),
+                  cost: f.money(r.fuelCost),
+                })}
               </FormulaLine>
-              <FormulaLine>
-                Fuel = {f.num(r.tripDistanceKm, 2)} km × consumption ÷ 100 ={" "}
-                {f.num(r.fuelLitres, 3)} L → {f.money(r.fuelCost)}
-              </FormulaLine>
-              <FormulaLine>
-                Extras = {f.money(r.tolls)} + {f.money(r.parking)} + {f.money(r.otherCosts)} ={" "}
-                {f.money(r.additionalCosts)}
-              </FormulaLine>
-              <FormulaLine>
-                Total = {f.money(r.fuelCost)} + {f.money(r.additionalCosts)} ={" "}
-                {f.money(r.totalTripCost)}
-                {r.travellers > 1 &&
-                  `; ÷ ${r.travellers} travellers = ${f.money(r.costPerPerson)} each`}
-              </FormulaLine>
+              <FormulaLine>{`${t("Extras")} = ${f.money(r.tolls)} + ${f.money(r.parking)} + ${f.money(r.otherCosts)} = ${f.money(r.additionalCosts)}`}</FormulaLine>
+              <FormulaLine>{`${t("Total")} = ${f.money(r.fuelCost)} + ${f.money(r.additionalCosts)} = ${f.money(r.totalTripCost)}`}</FormulaLine>
+              {r.travellers > 1 && (
+                <FormulaLine>{`${t("Per person")} = ${f.money(r.totalTripCost)} ÷ ${r.travellers} = ${f.money(r.costPerPerson)}`}</FormulaLine>
+              )}
             </FormulaDisclosure>
             <PrintInputs
               items={[
                 {
-                  label: returnJourney ? "One-way distance" : "Distance",
-                  value: `${form.values.distance} ${dist}`,
+                  label: t(returnJourney ? "One-way distance" : "Distance"),
+                  value: `${form.values.distance} ${du}`,
                 },
                 {
-                  label: "Consumption",
-                  value: `${form.values.consumption} ${UNIT_LABELS[units.consumption]}`,
+                  label: t("Consumption"),
+                  value: `${form.values.consumption} ${t(UNIT_LABELS[units.consumption])}`,
                 },
                 {
-                  label: "Fuel price",
-                  value: `${f.unitPrice(numbers.fuelPrice ?? 0)} per ${VOLUME_WORD[vol]}`,
+                  label: t("Fuel price"),
+                  value: `${f.unitPrice(numbers.fuelPrice ?? 0)} ${t(VOLUME_PER[vol])}`,
                 },
-                { label: "Travellers", value: String(r.travellers) },
+                { label: t("Travellers"), value: String(r.travellers) },
               ]}
             />
           </>
         ) : (
           <EmptyResultState
-            missing={missingFields(outcome, LABELS)}
+            missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
             onLoadExample={() => {
               form.load(EXAMPLES);

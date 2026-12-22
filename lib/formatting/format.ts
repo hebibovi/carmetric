@@ -5,7 +5,14 @@
 
 const cache = new Map<string, Intl.NumberFormat>();
 
-function formatter(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+/**
+ * Chromium claims to support "az" but has no number data for it and prints 1,234.5.
+ * German uses the same pattern as Azerbaijani (1.234,5) and is available everywhere.
+ */
+const isAzerbaijani = (locale: string) => /^az\b/i.test(locale);
+
+function formatter(requested: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const locale = isAzerbaijani(requested) ? "de" : requested;
   const key = `${locale}|${JSON.stringify(options)}`;
   let fmt = cache.get(key);
   if (!fmt) {
@@ -57,9 +64,12 @@ export function formatNumber(
 
 export function formatPercent(fraction: number, maxFractionDigits = 1, locale = "en-US"): string {
   if (!Number.isFinite(fraction)) return "—";
-  return formatter(locale, { style: "percent", maximumFractionDigits: maxFractionDigits }).format(
-    clean(fraction),
-  );
+  const text = formatter(locale, {
+    style: "percent",
+    maximumFractionDigits: maxFractionDigits,
+  }).format(clean(fraction));
+  // Azerbaijani writes the sign without a space, unlike German.
+  return isAzerbaijani(locale) ? text.replace(/\s/g, "") : text;
 }
 
 /** Symbol (or code) for a currency, e.g. "$", "€", "AZN". */

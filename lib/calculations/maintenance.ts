@@ -1,3 +1,4 @@
+import type { MsgKey } from "@/lib/i18n/translate";
 import { type DistanceUnit, toKm } from "@/lib/conversions/units";
 import { type CalcOutcome, Validator } from "@/lib/validation/validator";
 
@@ -60,7 +61,7 @@ export interface MaintenanceResult {
   emptyItems: MaintenanceItemId[];
 }
 
-export const MAINTENANCE_ITEM_LABELS: Record<MaintenanceItemId, string> = {
+export const MAINTENANCE_ITEM_LABELS = {
   oil: "Oil & filter service",
   tyres: "Tyres",
   brakes: "Brake service",
@@ -69,7 +70,7 @@ export const MAINTENANCE_ITEM_LABELS: Record<MaintenanceItemId, string> = {
   inspection: "Inspection / registration service",
   repairs: "Repairs contingency",
   other: "Other maintenance",
-};
+} as const satisfies Record<MaintenanceItemId, MsgKey>;
 
 export function calculateMaintenance(
   input: MaintenanceInput,
@@ -88,8 +89,11 @@ export function calculateMaintenance(
   const emptyItems: MaintenanceItemId[] = [];
 
   for (const item of input.items) {
-    const label = MAINTENANCE_ITEM_LABELS[item.id];
-    const cost = v.optionalNonNegative(`${item.id}.cost`, item.cost, `${label} cost`);
+    const params = { item: { key: MAINTENANCE_ITEM_LABELS[item.id] } };
+    const cost = v.optionalNonNegative(`${item.id}.cost`, item.cost, {
+      key: "{item} cost",
+      params,
+    });
     if (item.cost === undefined) {
       emptyItems.push(item.id);
       continue;
@@ -109,11 +113,10 @@ export function calculateMaintenance(
     }
 
     if (item.basis === "months") {
-      const freq = v.positive(
-        `${item.id}.frequencyMonths`,
-        item.frequencyMonths,
-        `${label} frequency`,
-      );
+      const freq = v.positive(`${item.id}.frequencyMonths`, item.frequencyMonths, {
+        key: "{item} frequency",
+        params,
+      });
       if (freq === undefined) continue;
       const annual = (cost * 12) / freq;
       lines.push({
@@ -128,11 +131,10 @@ export function calculateMaintenance(
     }
 
     // distance basis
-    const interval = v.positive(
-      `${item.id}.intervalDistance`,
-      item.intervalDistance,
-      `${label} interval`,
-    );
+    const interval = v.positive(`${item.id}.intervalDistance`, item.intervalDistance, {
+      key: "{item} interval",
+      params,
+    });
     if (interval === undefined) continue;
     if (annualDistanceKm === undefined) {
       if (!v.hasError("annualDistance")) {

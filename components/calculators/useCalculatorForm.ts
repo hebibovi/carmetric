@@ -1,5 +1,7 @@
 "use client";
 
+import { useLang, useT } from "@/lib/i18n/client";
+import type { Msg, Translate } from "@/lib/i18n/translate";
 import { useCallback, useMemo, useState } from "react";
 import {
   convertConsumption,
@@ -36,8 +38,8 @@ function convertValue(dimension: UnitDimension, value: number, from: string, to:
   }
 }
 
-function unitLabel(unit: string): string {
-  return (UNIT_LABELS as Record<string, string>)[unit] ?? unit;
+function unitLabel(unit: AnyUnit): Msg {
+  return { key: UNIT_LABELS[unit] };
 }
 
 export interface UnitBinding<F extends string> {
@@ -63,31 +65,52 @@ function emptyValues<F extends string>(fields: readonly F[], initial?: Partial<R
   return out;
 }
 
+/** Program-written values use the decimal separator the reader is used to. */
+function withSeparator(value: string, decimalComma: boolean): string {
+  return decimalComma ? value.replace(".", ",") : value;
+}
+
+function localised<F extends string, V extends Partial<Record<F, string>>>(
+  values: V,
+  decimalComma: boolean,
+): V {
+  if (!decimalComma) return values;
+  return Object.fromEntries(
+    Object.entries(values).map(([k, v]) => [k, withSeparator(String(v), true)]),
+  ) as V;
+}
+
 /** Converts every bound field from `from` units to `to` units. Invalid values are left untouched. */
 function convertAll<F extends string, U extends Record<string, AnyUnit>>(
   values: Record<F, string>,
   from: U,
   to: U,
   bindings: { [K in keyof U]: UnitBinding<F> },
-): { values: Record<F, string>; changed: string[] } {
+  decimalComma: boolean,
+): { values: Record<F, string>; changed: Msg[] } {
   const next = { ...values };
-  const changed: string[] = [];
+  const changed: Msg[] = [];
   for (const key of Object.keys(bindings) as (keyof U)[]) {
     if (from[key] === to[key]) continue;
     const binding = bindings[key];
     let convertedAny = false;
     for (const field of binding.fields) {
-      const parsed = parseStrictNumber(values[field]);
+      const parsed = parseStrictNumber(values[field], decimalComma);
       if (parsed.kind !== "number") continue;
       const reciprocal =
         binding.dimension === "consumption" || binding.dimension === "evEfficiency";
       if (reciprocal && parsed.value <= 0) continue;
-      next[field] = toInputString(
-        convertValue(binding.dimension, parsed.value, from[key], to[key]),
+      next[field] = withSeparator(
+        toInputString(convertValue(binding.dimension, parsed.value, from[key], to[key])),
+        decimalComma,
       );
       convertedAny = true;
     }
-    if (convertedAny) changed.push(`${unitLabel(from[key])} to ${unitLabel(to[key])}`);
+    if (convertedAny)
+      changed.push({
+        key: "{from} to {to}",
+        params: { from: unitLabel(from[key]), to: unitLabel(to[key]) },
+      });
   }
   return { values: next, changed };
 }
@@ -97,8 +120,20 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
 ) {
   const { fields, initialUnits, bindings, unitsForSystem, initialValues } = config;
   const { unitSystem } = usePreferences();
+  const t = useT();
+  // Azerbaijani and Russian readers write 1,5; English readers write 1.5.
+  const decimalComma = useLang() !== "en";
+  const fresh = useCallback(
+    () => localised(emptyValues(fields, initialValues), decimalComma),
+    [fields, initialValues, decimalComma],
+  );
+  const convertedNote = useCallback(
+    (changed: Msg[]) =>
+      t("Converted entered values from {list}.", { list: changed.map((c) => t(c)).join(", ") }),
+    [t],
+  );
 
-  const [values, setValues] = useState(() => emptyValues(fields, initialValues));
+  const [values, setValues] = useState(fresh);
   const [units, setUnits] = useState<U>(initialUnits);
   const [touched, setTouched] = useState<Partial<Record<F, boolean>>>({});
   const [note, setNote] = useState("");
@@ -109,10 +144,16 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
   if (syncedSystem !== unitSystem) {
     setSyncedSystem(unitSystem);
     const target = unitsForSystem(unitSystem);
-    const { values: converted, changed } = convertAll(values, units, target, bindings);
+    const { values: converted, changed } = convertAll(
+      values,
+      units,
+      target,
+      bindings,
+      decimalComma,
+    );
     setUnits(target);
     setValues(converted);
-    if (changed.length) setNote(`Converted entered values from ${changed.join(", ")}.`);
+    if (changed.length) setNote(convertedNote(changed));
   }
 
   const setValue = useCallback((field: F, raw: string) => {
@@ -128,53 +169,65 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     <K extends keyof U>(key: K, unit: U[K]) => {
       if (units[key] === unit) return;
       const target = { ...units, [key]: unit };
-      const { values: converted, changed } = convertAll(values, units, target, bindings);
+      const { values: converted, changed } = convertAll(
+        values,
+        units,
+        target,
+        bindings,
+        decimalComma,
+      );
       setUnits(target);
       setValues(converted);
       setNote(
-        changed.length
-          ? `Converted entered values from ${changed.join(", ")}.`
-          : `Now using ${unitLabel(unit)}.`,
+        changed.length ? convertedNote(changed) : t("Now using {unit}.", { unit: unitLabel(unit) }),
       );
     },
-    [units, values, bindings],
+    [units, values, bindings, decimalComma, convertedNote, t],
   );
 
   const reset = useCallback(() => {
-    setValues(emptyValues(fields, initialValues));
+    setValues(fresh());
     setTouched({});
     setUnits(unitsForSystem(unitSystem));
-    setNote("Form cleared.");
-  }, [fields, initialValues, unitsForSystem, unitSystem]);
+    setNote(t("Form cleared."));
+  }, [fresh, unitsForSystem, unitSystem, t]);
 
   /** Fill the form with the illustrative example for the active unit system. */
   const load = useCallback(
     (examples: Record<UnitSystem, Partial<Record<F, string>>>) => {
-      setValues({ ...emptyValues(fields, initialValues), ...examples[unitSystem] });
+      setValues({ ...fresh(), ...localised(examples[unitSystem], decimalComma) });
       setUnits(unitsForSystem(unitSystem));
       setTouched({});
-      setNote("Illustrative example loaded — replace the values with your own.");
+      setNote(t("Illustrative example loaded — replace the values with your own."));
     },
-    [fields, initialValues, unitsForSystem, unitSystem],
+    [fresh, unitsForSystem, unitSystem, t, decimalComma],
+  );
+
+  /** Writes a computed number into a field, e.g. a consumption looked up by car model. */
+  const fill = useCallback(
+    (field: F, value: number, decimals = 2) =>
+      setValue(field, withSeparator(toInputString(value, decimals), decimalComma)),
+    [setValue, decimalComma],
   );
 
   const parsed = useMemo(() => {
     const numbers = {} as Record<F, number | undefined>;
     const parseErrors: Partial<Record<F, string>> = {};
     for (const f of fields) {
-      const res = parseStrictNumber(values[f]);
+      const res = parseStrictNumber(values[f], decimalComma);
       if (res.kind === "number") numbers[f] = res.value;
       else {
         numbers[f] = undefined;
-        if (res.kind === "invalid") parseErrors[f] = res.message;
+        if (res.kind === "invalid") parseErrors[f] = t(res.message);
       }
     }
     return { numbers, parseErrors };
-  }, [fields, values]);
+  }, [fields, values, decimalComma, t]);
 
   return {
     values,
     setValue,
+    fill,
     units,
     setUnit,
     touched,
@@ -204,6 +257,7 @@ export function fieldMessages<F extends string, R>(
     parseErrors: Partial<Record<string, string>>;
   },
   outcome: CalcOutcome<R, F> | undefined,
+  t: Translate,
 ): { errors: Partial<Record<F, string>>; warnings: Partial<Record<F, string>> } {
   const errors: Partial<Record<F, string>> = {};
   const warnings: Partial<Record<F, string>> = {};
@@ -215,12 +269,12 @@ export function fieldMessages<F extends string, R>(
       if (errors[issue.field]) continue;
       const raw = form.values[issue.field] ?? "";
       const show = issue.code !== "required" || form.touched[issue.field] || raw.trim() !== "";
-      if (show) errors[issue.field] = issue.message;
+      if (show) errors[issue.field] = t(issue.text);
     }
   }
   if (outcome) {
     for (const w of outcome.warnings as FieldIssue<F>[]) {
-      if (!errors[w.field] && !warnings[w.field]) warnings[w.field] = w.message;
+      if (!errors[w.field] && !warnings[w.field]) warnings[w.field] = t(w.text);
     }
   }
   return { errors, warnings };

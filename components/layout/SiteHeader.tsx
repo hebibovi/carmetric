@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { LocaleLink, useRoute, useT } from "@/lib/i18n/client";
 import { useEffect, useId, useRef, useState } from "react";
 import { CALCULATORS } from "@/lib/constants/calculators";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 import { CurrencySelector, ThemeToggle, UnitSystemSelect } from "./PreferenceControls";
 import { MobileNavigation } from "./MobileNavigation";
 
 function CalculatorsMenu() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = useRoute();
+  const t = useT();
   const menuId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const active = CALCULATORS.some((c) => c.href === pathname);
@@ -45,7 +46,7 @@ function CalculatorsMenu() {
           active ? "text-ink" : "text-muted"
         }`}
       >
-        Calculators
+        {t("Calculators")}
         <svg
           width="12"
           height="12"
@@ -64,15 +65,15 @@ function CalculatorsMenu() {
           <ul>
             {CALCULATORS.map((c) => (
               <li key={c.id}>
-                <Link
+                <LocaleLink
                   href={c.href}
                   onClick={() => setOpen(false)}
                   aria-current={pathname === c.href ? "page" : undefined}
                   className="block rounded-[var(--radius-control)] px-3 py-2.5 hover:bg-raised aria-[current=page]:bg-raised"
                 >
-                  <span className="block font-semibold text-ink">{c.title}</span>
-                  <span className="block text-sm text-muted">{c.tagline}</span>
-                </Link>
+                  <span className="block font-semibold text-ink">{t(c.title)}</span>
+                  <span className="block text-sm text-muted">{t(c.tagline)}</span>
+                </LocaleLink>
               </li>
             ))}
           </ul>
@@ -83,34 +84,39 @@ function CalculatorsMenu() {
 }
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const pathname = useRoute();
+  const t = useT();
   return (
     <header className="print-hide sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur supports-[backdrop-filter]:bg-bg/75">
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-accent px-3 py-2 font-semibold text-on-accent focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
       >
-        Skip to content
+        {t("Skip to content")}
       </a>
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label={t("Main")} className="ml-4 hidden items-center gap-1 lg:flex">
           <CalculatorsMenu />
-          <Link
+          <LocaleLink
             href="/how-we-calculate"
             aria-current={pathname === "/how-we-calculate" ? "page" : undefined}
             className="inline-flex h-10 items-center rounded-[var(--radius-control)] px-3 font-medium text-muted hover:text-ink aria-[current=page]:text-ink"
           >
-            How we calculate
-          </Link>
+            {t("How we calculate")}
+          </LocaleLink>
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
+          <LanguageSwitcher />
           <UnitSystemSelect compact />
           <CurrencySelector compact />
           <ThemeToggle />
         </div>
         <div className="ml-auto flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
+          <LanguageSwitcher />
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
           <MobileNavigation />
         </div>
       </div>

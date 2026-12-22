@@ -1,15 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { LocaleLink, useRoute, useT } from "@/lib/i18n/client";
 import { useEffect, useId, useRef, useState } from "react";
 import { CALCULATORS, INFO_PAGES } from "@/lib/constants/calculators";
-import { CurrencySelector, UnitSystemSelect } from "./PreferenceControls";
+import { CurrencySelector, ThemeToggle, UnitSystemSelect } from "./PreferenceControls";
 
 export function MobileNavigation() {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const pathname = usePathname();
+  const pathname = useRoute();
+  const t = useT();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -47,48 +47,53 @@ export function MobileNavigation() {
             <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" />
           )}
         </svg>
-        Menu
+        <span className="max-sm:sr-only">{t("Menu")}</span>
       </button>
       {open && (
         <div
           ref={panelRef}
           id={panelId}
-          className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-line bg-bg px-4 pt-4 pb-10"
+          // Not position: fixed. The header’s backdrop-filter would confine it to the header.
+          className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-bg px-4 pt-4 pb-10"
         >
-          <nav aria-label="Mobile">
-            <p className="text-sm text-muted">Calculators</p>
+          <nav aria-label={t("Mobile")}>
+            <p className="text-sm text-muted">{t("Calculators")}</p>
             <ul className="mt-2 flex flex-col">
               {CALCULATORS.map((c) => (
                 <li key={c.id}>
-                  <Link
+                  <LocaleLink
                     href={c.href}
                     onClick={() => setOpen(false)}
                     aria-current={pathname === c.href ? "page" : undefined}
                     className="flex min-h-12 items-center border-b border-line py-2 text-[1.1rem] font-medium text-ink aria-[current=page]:text-accent-text"
                   >
-                    {c.title}
-                  </Link>
+                    {t(c.title)}
+                  </LocaleLink>
                 </li>
               ))}
             </ul>
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
               {INFO_PAGES.map((p) => (
                 <li key={p.href}>
-                  <Link
+                  <LocaleLink
                     href={p.href}
                     onClick={() => setOpen(false)}
                     className="inline-flex min-h-11 items-center text-muted hover:text-ink"
                   >
-                    {p.label}
-                  </Link>
+                    {t(p.label)}
+                  </LocaleLink>
                 </li>
               ))}
             </ul>
           </nav>
           <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
-            <p className="text-sm text-muted">Preferences</p>
+            <p className="text-sm text-muted">{t("Preferences")}</p>
             <UnitSystemSelect />
             <CurrencySelector />
+            <div className="flex items-center gap-2 sm:hidden">
+              <span className="text-[0.95rem] text-muted">{t("Theme")}</span>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       )}

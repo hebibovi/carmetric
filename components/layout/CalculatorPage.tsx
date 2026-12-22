@@ -1,33 +1,23 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { CALCULATORS, getCalculator } from "@/lib/constants/calculators";
-import { absoluteUrl, OG_IMAGE, pagePath, SITE } from "@/lib/constants/site";
-import type { CalculatorContent } from "@/content/types";
+import { CALCULATORS, type CalculatorId, getCalculator } from "@/lib/constants/calculators";
+import { absoluteUrl } from "@/lib/constants/site";
+import { getContent } from "@/content";
+import { LocaleLink } from "@/lib/i18n/client";
+import { type Locale, localePath } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/dictionaries";
+import { inline } from "@/lib/i18n/markdown";
+import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "./JsonLd";
 
-export function calculatorMetadata(content: CalculatorContent): Metadata {
-  const meta = getCalculator(content.id);
-  return {
-    // Absolute: the spec titles already end with "| CarMetric".
-    title: { absolute: content.metaTitle },
+export function calculatorMetadata(id: CalculatorId, locale: Locale): Metadata {
+  const content = getContent(id, locale);
+  return pageMetadata({
+    locale,
+    path: getCalculator(id).href,
+    title: content.metaTitle,
     description: content.metaDescription,
-    alternates: { canonical: pagePath(meta.href) },
-    openGraph: {
-      type: "website",
-      siteName: SITE.name,
-      title: content.metaTitle,
-      description: content.metaDescription,
-      url: pagePath(meta.href),
-      images: [OG_IMAGE],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: content.metaTitle,
-      description: content.metaDescription,
-      images: [OG_IMAGE.url],
-    },
-  };
+  });
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -42,13 +32,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function CalculatorPage({
-  content,
+  id,
+  locale,
   children,
 }: {
-  content: CalculatorContent;
+  id: CalculatorId;
+  locale: Locale;
   children: ReactNode;
 }) {
-  const meta = getCalculator(content.id);
+  const t = getT(locale);
+  const content = getContent(id, locale);
+  const meta = getCalculator(id);
   const related = meta.related.map(getCalculator);
 
   return (
@@ -58,21 +52,31 @@ export function CalculatorPage({
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-            { "@type": "ListItem", position: 2, name: meta.name, item: absoluteUrl(meta.href) },
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: t("Home page"),
+              item: absoluteUrl(localePath(locale, "/")),
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: t(meta.name),
+              item: absoluteUrl(localePath(locale, meta.href)),
+            },
           ],
         }}
       />
-      <nav aria-label="Breadcrumb" className="print-hide pt-6 text-sm text-muted">
+      <nav aria-label={t("Breadcrumb")} className="print-hide pt-6 text-sm text-muted">
         <ol className="flex gap-2">
           <li>
-            <Link href="/" className="hover:text-ink">
-              Home
-            </Link>
+            <LocaleLink href="/" className="hover:text-ink">
+              {t("Home page")}
+            </LocaleLink>
           </li>
           <li aria-hidden="true">/</li>
           <li aria-current="page" className="text-ink">
-            {meta.name}
+            {t(meta.name)}
           </li>
         </ol>
       </nav>
@@ -89,16 +93,17 @@ export function CalculatorPage({
       {children}
 
       <div className="print-hide mt-16 flex flex-col gap-12">
-        <Section title="How it’s calculated">
+        <Section title={t("How it’s calculated")}>
           {content.formula}
-          <h3>Units and assumptions</h3>
+          <h3>{t("Units and assumptions")}</h3>
           {content.assumptions}
         </Section>
 
-        <Section title="Illustrative example">
+        <Section title={t("Illustrative example")}>
           <p className="text-sm text-muted">
-            Illustrative example — the numbers below are made up to show the method. They are not
-            current prices or typical costs for your area.
+            {t(
+              "Illustrative example — the numbers below are made up to show the method. They are not current prices or typical costs for your area.",
+            )}
           </p>
           {content.example.scenario}
           <dl className="not-prose mt-4 overflow-hidden rounded-[var(--radius-card)] border border-line">
@@ -115,7 +120,7 @@ export function CalculatorPage({
           {content.example.conclusion}
         </Section>
 
-        <Section title="Questions">
+        <Section title={t("Questions")}>
           <div className="flex flex-col gap-2">
             {content.faqs.map((faq) => (
               <details
@@ -139,28 +144,22 @@ export function CalculatorPage({
             id="related-heading"
             className="font-display text-[1.9rem] leading-[1.1] font-semibold text-ink"
           >
-            Related calculators
+            {t("Related calculators")}
           </h2>
           <ul className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
             {related.map((c) => (
               <li key={c.id}>
-                <RelatedCalculatorCard href={c.href} name={c.name} question={c.question} />
+                <RelatedCalculatorCard href={c.href} name={t(c.name)} question={t(c.question)} />
               </li>
             ))}
           </ul>
           <p className="mt-8 text-[0.95rem] text-muted">
-            See all {CALCULATORS.length} calculators on the{" "}
-            <Link href="/" className="text-accent-text underline underline-offset-4">
-              CarMetric home page
-            </Link>{" "}
-            or read{" "}
-            <Link
-              href="/how-we-calculate"
-              className="text-accent-text underline underline-offset-4"
-            >
-              how we calculate
-            </Link>
-            .
+            {inline(
+              t(
+                "See all {n} calculators on the [CarMetric home page](/) or read [how we calculate](/how-we-calculate).",
+                { n: CALCULATORS.length },
+              ),
+            )}
           </p>
         </section>
       </div>
@@ -178,12 +177,12 @@ export function RelatedCalculatorCard({
   question: string;
 }) {
   return (
-    <Link
+    <LocaleLink
       href={href}
       className="group block border-l-2 border-line-strong py-1 pl-4 hover:border-accent"
     >
       <span className="block font-semibold text-ink group-hover:text-accent-text">{name}</span>
       <span className="mt-1 block text-[0.95rem] text-muted">{question}</span>
-    </Link>
+    </LocaleLink>
   );
 }

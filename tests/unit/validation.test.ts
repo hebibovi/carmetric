@@ -35,10 +35,10 @@ describe("parseStrictNumber", () => {
 describe("Validator", () => {
   it("records required, positive, non-negative and integer errors", () => {
     const v = new Validator<"a" | "b" | "c" | "d">();
-    expect(v.positive("a", undefined, "A")).toBeUndefined();
-    expect(v.positive("b", 0, "B")).toBeUndefined();
-    expect(v.nonNegative("c", -1, "C")).toBeUndefined();
-    expect(v.number("d", 1.5, "D", { integer: true })).toBeUndefined();
+    expect(v.positive("a", undefined, "Distance")).toBeUndefined();
+    expect(v.positive("b", 0, "Tolls")).toBeUndefined();
+    expect(v.nonNegative("c", -1, "Parking")).toBeUndefined();
+    expect(v.number("d", 1.5, "Fees", { integer: true })).toBeUndefined();
     expect(v.errors.map((e) => e.code)).toEqual([
       "required",
       "must_be_positive",
@@ -48,20 +48,20 @@ describe("Validator", () => {
   });
   it("rejects non-finite values", () => {
     const v = new Validator<"a">();
-    v.positive("a", Number.POSITIVE_INFINITY, "A");
+    v.positive("a", Number.POSITIVE_INFINITY, "Distance");
     expect(v.errors[0]?.code).toBe("not_finite");
     const w = new Validator<"a">();
-    w.positive("a", Number.NaN, "A");
+    w.positive("a", Number.NaN, "Distance");
     expect(w.errors[0]?.code).toBe("not_finite");
   });
   it("enforces ranges", () => {
     const v = new Validator<"p">();
-    expect(v.number("p", 100, "P", { min: 0, max: 100, maxExclusive: true })).toBeUndefined();
+    expect(v.number("p", 100, "Price", { min: 0, max: 100, maxExclusive: true })).toBeUndefined();
     expect(v.errors[0]?.code).toBe("out_of_range");
   });
   it("keeps optional empty values undefined", () => {
     const v = new Validator<"x">();
-    expect(v.optionalNonNegative("x", undefined, "X")).toBeUndefined();
+    expect(v.optionalNonNegative("x", undefined, "Year")).toBeUndefined();
     expect(v.valid).toBe(true);
   });
 });

@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { calculateFuel, type FuelField } from "@/lib/calculations/fuel";
 import { fromLitres, UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
-import { toInputString } from "@/lib/formatting/format";
 import { CalculatorFormSection, InlineUnitSelect, NumberField } from "@/components/forms/fields";
 import {
   BreakdownList,
@@ -19,6 +18,8 @@ import { CalculatorShell } from "./CalculatorShell";
 import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
+import { useT } from "@/lib/i18n/client";
+import type { MsgKey } from "@/lib/i18n/translate";
 import {
   CONSUMPTION_OPTIONS,
   DISTANCE_OPTIONS,
@@ -27,11 +28,11 @@ import {
   missingFields,
   PRICE_VOLUME_OPTIONS,
   VOLUME_SHORT,
-  VOLUME_WORD,
+  VOLUME_PER,
 } from "./shared";
 
 const FIELDS = ["distance", "consumption", "fuelPrice"] as const satisfies readonly FuelField[];
-const LABELS: Record<FuelField, string> = {
+const LABELS: Record<FuelField, MsgKey> = {
   distance: "Distance",
   consumption: "Fuel consumption",
   fuelPrice: "Fuel price",
@@ -62,6 +63,7 @@ export function FuelCalculator() {
     unitsForSystem,
   });
   const f = useFormatters();
+  const t = useT();
   const { numbers, units } = form;
 
   const outcome = useMemo(
@@ -76,41 +78,42 @@ export function FuelCalculator() {
       }),
     [numbers, units],
   );
-  const { errors, warnings } = fieldMessages(form, outcome);
+  const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
   const r = outcome.ok ? outcome.result : null;
   const vol = units.priceVolume;
   const dist = units.distance;
+  const du = t(dist);
 
   const fuelInVolume = r ? fromLitres(r.fuelLitres, vol) : 0;
   const copyText =
     ready && r
       ? lines(
-          "CarMetric — Fuel cost estimate",
-          `Distance: ${f.num(numbers.distance ?? 0, 1)} ${dist}`,
-          `Consumption: ${form.values.consumption} ${UNIT_LABELS[units.consumption]}`,
-          `Fuel price: ${f.unitPrice(numbers.fuelPrice ?? 0)} per ${VOLUME_WORD[vol]}`,
-          `Fuel used: ${f.num(r.fuelLitres, 2)} L (${f.num(r.fuelGallons, 2)} US gal)`,
-          `Total fuel cost: ${f.money(r.fuelCost)}`,
-          `Cost per 100 ${dist}: ${f.money(r.costPer100DistanceUnit)}`,
-          "Estimate based on your inputs; not a price quote.",
+          t("CarMetric — Fuel cost estimate"),
+          `${t("Distance")}: ${f.num(numbers.distance ?? 0, 1)} ${du}`,
+          `${t("Consumption")}: ${form.values.consumption} ${t(UNIT_LABELS[units.consumption])}`,
+          `${t("Fuel price")}: ${f.unitPrice(numbers.fuelPrice ?? 0)} ${t(VOLUME_PER[vol])}`,
+          `${t("Fuel used")}: ${f.num(fuelInVolume, 2)} ${t(VOLUME_SHORT[vol])}`,
+          `${t("Total fuel cost")}: ${f.money(r.fuelCost)}`,
+          `${t("Cost per 100 {unit}", { unit: du })}: ${f.money(r.costPer100DistanceUnit)}`,
+          t("Estimate based on your inputs; not a price quote."),
         )
       : null;
 
   return (
     <CalculatorShell
       calculator="fuel"
-      title="Fuel cost"
+      title={t("Fuel cost")}
       note={form.note}
       onReset={form.reset}
       onLoadExample={() => form.load(EXAMPLES)}
       copyText={copyText}
-      announcement={ready && r ? `Total fuel cost ${f.money(r.fuelCost)}` : ""}
+      announcement={ready && r ? `${t("Total fuel cost")}: ${f.money(r.fuelCost)}` : ""}
       form={
         <>
-          <CalculatorFormSection title="Journey">
+          <CalculatorFormSection title={t("Journey")}>
             <NumberField
-              label="Distance"
+              label={t("Distance")}
               required
               value={form.values.distance}
               onChange={(v) => form.setValue("distance", v)}
@@ -119,29 +122,28 @@ export function FuelCalculator() {
               warning={warnings.distance}
               suffix={
                 <InlineUnitSelect
-                  label="Distance unit"
+                  label={t("Distance unit")}
                   value={dist}
-                  options={DISTANCE_OPTIONS}
+                  options={t.options(DISTANCE_OPTIONS)}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
             />
           </CalculatorFormSection>
           <CalculatorFormSection
-            title="Vehicle and fuel"
-            description="Use your car's real-world consumption and the price you actually pay. MPG means US MPG."
+            title={t("Vehicle and fuel")}
+            description={t(
+              "Use your car's real-world consumption and the price you actually pay. MPG means US MPG.",
+            )}
           >
             <VehicleLookup
               kind="fuel"
               onSelect={(v) =>
-                form.setValue(
-                  "consumption",
-                  toInputString(fromLPer100Km(v.consumption.combined, units.consumption), 2),
-                )
+                form.fill("consumption", fromLPer100Km(v.consumption.combined, units.consumption))
               }
             />
             <NumberField
-              label="Fuel consumption"
+              label={t("Fuel consumption")}
               required
               value={form.values.consumption}
               onChange={(v) => form.setValue("consumption", v)}
@@ -150,27 +152,29 @@ export function FuelCalculator() {
               warning={warnings.consumption}
               suffix={
                 <InlineUnitSelect
-                  label="Consumption unit"
+                  label={t("Consumption unit")}
                   value={units.consumption}
-                  options={CONSUMPTION_OPTIONS}
+                  options={t.options(CONSUMPTION_OPTIONS)}
                   onChange={(u) => form.setUnit("consumption", u)}
                 />
               }
             />
             <NumberField
-              label="Fuel price"
+              label={t("Fuel price")}
               required
               prefix={f.symbol}
               value={form.values.fuelPrice}
               onChange={(v) => form.setValue("fuelPrice", v)}
               onBlur={() => form.touch("fuelPrice")}
               error={errors.fuelPrice}
-              hint={`In ${f.currency}. Entered manually — no live prices.`}
+              hint={t("In {currency}. Entered manually — no live prices.", {
+                currency: f.currency,
+              })}
               suffix={
                 <InlineUnitSelect
-                  label="Fuel price unit"
+                  label={t("Fuel price unit")}
                   value={vol}
-                  options={PRICE_VOLUME_OPTIONS}
+                  options={t.options(PRICE_VOLUME_OPTIONS)}
                   onChange={(u) => form.setUnit("priceVolume", u)}
                 />
               }
@@ -182,77 +186,94 @@ export function FuelCalculator() {
         ready && r ? (
           <>
             <ResultSummaryCard
-              label="Total fuel cost"
+              label={t("Total fuel cost")}
               value={f.money(r.fuelCost)}
-              sub={`for ${f.num(numbers.distance ?? 0, 1)} ${dist}`}
+              sub={t("for {distance}", { distance: `${f.num(numbers.distance ?? 0, 1)} ${du}` })}
             />
             <StatGrid
               items={[
                 {
-                  label: "Fuel used",
-                  value: `${f.num(fuelInVolume, 2)} ${VOLUME_SHORT[vol]}`,
+                  label: t("Fuel used"),
+                  value: `${f.num(fuelInVolume, 2)} ${t(VOLUME_SHORT[vol])}`,
                   hint:
                     vol === "L"
-                      ? `${f.num(r.fuelGallons, 2)} US gal`
-                      : `${f.num(r.fuelLitres, 2)} L`,
+                      ? `${f.num(r.fuelGallons, 2)} ${t("US gal")}`
+                      : `${f.num(r.fuelLitres, 2)} ${t("L")}`,
                 },
-                { label: `Cost per 100 ${dist}`, value: f.money(r.costPer100DistanceUnit) },
-                { label: `Cost per ${dist}`, value: f.unitPrice(r.costPerDistanceUnit) },
                 {
-                  label: "Consumption",
-                  value: `${f.num(r.consumptionLPer100Km, 2)} L/100 km`,
-                  hint: `${f.num(100 / r.consumptionLPer100Km, 2)} km/L or ${f.num(
-                    235.214583 / r.consumptionLPer100Km,
-                    1,
-                  )} MPG (US)`,
+                  label: t("Cost per 100 {unit}", { unit: du }),
+                  value: f.money(r.costPer100DistanceUnit),
+                },
+                {
+                  label: t("Cost per {unit}", { unit: du }),
+                  value: f.unitPrice(r.costPerDistanceUnit),
+                },
+                {
+                  label: t("Consumption"),
+                  value: `${f.num(r.consumptionLPer100Km, 2)} ${t("L/100 km")}`,
+                  hint: t("{kml} km/L or {mpg} MPG (US)", {
+                    kml: f.num(100 / r.consumptionLPer100Km, 2),
+                    mpg: f.num(235.214583 / r.consumptionLPer100Km, 1),
+                  }),
                 },
               ]}
             />
-            <WarningList warnings={outcome.warnings.map((w) => w.message)} />
+            <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             <BreakdownList
-              title="Cost per distance"
+              title={t("Cost per distance")}
               items={[
-                { label: "Per 100 km", value: f.money(r.costPer100Km) },
-                { label: "Per 100 mi", value: f.money(r.costPer100Mi) },
+                { label: t("Per 100 km"), value: f.money(r.costPer100Km) },
+                { label: t("Per 100 mi"), value: f.money(r.costPer100Mi) },
               ]}
             />
             <FormulaDisclosure>
               <FormulaLine>
-                Fuel used = {f.num(r.distanceKm, 2)} km × {f.num(r.consumptionLPer100Km, 3)} L/100
-                km ÷ 100 = {f.num(r.fuelLitres, 3)} L
+                {t("Fuel used = {km} km × {rate} L/100 km ÷ 100 = {litres} L", {
+                  km: f.num(r.distanceKm, 2),
+                  rate: f.num(r.consumptionLPer100Km, 3),
+                  litres: f.num(r.fuelLitres, 3),
+                })}
               </FormulaLine>
               {vol === "gal" && (
                 <FormulaLine>
-                  Price per litre = {f.unitPrice(numbers.fuelPrice ?? 0)} ÷ 3.785411784 ={" "}
-                  {f.unitPrice(r.pricePerLitre)}
+                  {t("Price per litre = {gallon} ÷ 3.785411784 = {litre}", {
+                    gallon: f.unitPrice(numbers.fuelPrice ?? 0),
+                    litre: f.unitPrice(r.pricePerLitre),
+                  })}
                 </FormulaLine>
               )}
               <FormulaLine>
-                Fuel cost = {f.num(r.fuelLitres, 3)} L × {f.unitPrice(r.pricePerLitre)} ={" "}
-                {f.money(r.fuelCost)}
+                {t("Fuel cost = {litres} L × {price} = {cost}", {
+                  litres: f.num(r.fuelLitres, 3),
+                  price: f.unitPrice(r.pricePerLitre),
+                  cost: f.money(r.fuelCost),
+                })}
               </FormulaLine>
               <FormulaLine>
-                Cost per 100 km = {f.num(r.consumptionLPer100Km, 3)} ×{" "}
-                {f.unitPrice(r.pricePerLitre)} = {f.money(r.costPer100Km)}
+                {t("Cost per 100 km = {rate} × {price} = {cost}", {
+                  rate: f.num(r.consumptionLPer100Km, 3),
+                  price: f.unitPrice(r.pricePerLitre),
+                  cost: f.money(r.costPer100Km),
+                })}
               </FormulaLine>
             </FormulaDisclosure>
             <PrintInputs
               items={[
-                { label: "Distance", value: `${form.values.distance} ${dist}` },
+                { label: t("Distance"), value: `${form.values.distance} ${du}` },
                 {
-                  label: "Consumption",
-                  value: `${form.values.consumption} ${UNIT_LABELS[units.consumption]}`,
+                  label: t("Consumption"),
+                  value: `${form.values.consumption} ${t(UNIT_LABELS[units.consumption])}`,
                 },
                 {
-                  label: "Fuel price",
-                  value: `${f.unitPrice(numbers.fuelPrice ?? 0)} per ${VOLUME_WORD[vol]}`,
+                  label: t("Fuel price"),
+                  value: `${f.unitPrice(numbers.fuelPrice ?? 0)} ${t(VOLUME_PER[vol])}`,
                 },
               ]}
             />
           </>
         ) : (
           <EmptyResultState
-            missing={missingFields(outcome, LABELS)}
+            missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
             onLoadExample={() => form.load(EXAMPLES)}
           />

@@ -64,8 +64,19 @@
   --color-track: var(--track);
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
-  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
+}
+
+:root {
+  --font-body: var(--font-barlow);
+  --font-heading: var(--font-barlow-condensed);
+}
+
+/* Barlow has no Cyrillic. */
+:root:lang(ru) {
+  --font-body: var(--font-fira);
+  --font-heading: var(--font-fira-condensed);
 }
 
 html {

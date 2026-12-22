@@ -21,6 +21,9 @@ import {
 import { CalculatorShell } from "./CalculatorShell";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
+import { useLang, useT } from "@/lib/i18n/client";
+import { duration, monthCount } from "@/lib/i18n/duration";
+import type { MsgKey } from "@/lib/i18n/translate";
 import { hasNonRequiredErrors, lines, missingFields } from "./shared";
 
 const FIELDS = [
@@ -33,7 +36,7 @@ const FIELDS = [
   "extraMonthlyPayment",
 ] as const satisfies readonly LoanField[];
 
-const LABELS: Record<LoanField, string> = {
+const LABELS: Record<LoanField, MsgKey> = {
   vehiclePrice: "Vehicle price",
   downPayment: "Down payment",
   tradeInValue: "Trade-in value",
@@ -57,15 +60,6 @@ const EXAMPLE = {
 };
 const EXAMPLES = { metric: EXAMPLE, us: EXAMPLE };
 
-function months(n: number): string {
-  const y = Math.floor(n / 12);
-  const m = n % 12;
-  const parts = [];
-  if (y) parts.push(`${y} year${y === 1 ? "" : "s"}`);
-  if (m) parts.push(`${m} month${m === 1 ? "" : "s"}`);
-  return parts.join(" ") || "0 months";
-}
-
 export function LoanCalculator() {
   const form = useCalculatorForm({
     fields: FIELDS,
@@ -75,6 +69,8 @@ export function LoanCalculator() {
   });
   const [financeFees, setFinanceFees] = useState(false);
   const f = useFormatters();
+  const t = useT();
+  const lang = useLang();
   const { numbers } = form;
 
   const outcome = useMemo(
@@ -91,7 +87,7 @@ export function LoanCalculator() {
       }),
     [numbers, financeFees],
   );
-  const { errors, warnings } = fieldMessages(form, outcome);
+  const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
   const r = outcome.ok ? outcome.result : null;
 
@@ -107,16 +103,25 @@ export function LoanCalculator() {
   const copyText =
     ready && r
       ? lines(
-          "CarMetric — Auto loan estimate",
-          `Amount financed: ${f.money(r.amountFinanced)}`,
-          `APR: ${form.values.apr}% over ${r.termMonths} months`,
-          `Monthly payment: ${f.money(r.monthlyPayment)}`,
-          `Total interest: ${f.money(r.totalInterest)}`,
-          `Total of scheduled payments: ${f.money(r.totalScheduledPayments)}`,
-          r.upfrontFees > 0 && `Fees paid upfront: ${f.money(r.upfrontFees)}`,
+          t("CarMetric — Auto loan estimate"),
+          `${t("Amount financed")}: ${f.money(r.amountFinanced)}`,
+          `${t("APR")}: ${form.values.apr}%`,
+          `${t("Loan term")}: ${monthCount(r.termMonths, lang)}`,
+          `${t("Monthly payment")}: ${f.money(r.monthlyPayment)}`,
+          `${t("Total interest")}: ${f.money(r.totalInterest)}`,
+          `${t("Total of payments")}: ${f.money(r.totalScheduledPayments)}`,
+          r.upfrontFees > 0 && `${t("Fees paid upfront")}: ${f.money(r.upfrontFees)}`,
           r.extra &&
-            `With ${f.money(r.extra.extraMonthlyPayment)} extra per month: paid off in ${r.extra.payoffMonths} months, interest ${f.money(r.extra.totalInterest)} (saves ${f.money(r.extra.interestSaved)})`,
-          "Illustrative only; lender terms, taxes and fees may differ.",
+            t(
+              "With {extra} extra per month: paid off in {time}, interest {interest} (saves {saved})",
+              {
+                extra: f.money(r.extra.extraMonthlyPayment),
+                time: monthCount(r.extra.payoffMonths, lang),
+                interest: f.money(r.extra.totalInterest),
+                saved: f.money(r.extra.interestSaved),
+              },
+            ),
+          t("Illustrative only; lender terms, taxes and fees may differ."),
         )
       : null;
 
@@ -132,62 +137,71 @@ export function LoanCalculator() {
   return (
     <CalculatorShell
       calculator="loan"
-      title="Auto loan"
+      title={t("Auto loan")}
       note={form.note}
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
-      announcement={ready && r ? `Monthly payment ${f.money(r.monthlyPayment)}` : ""}
+      announcement={ready && r ? `${t("Monthly payment")}: ${f.money(r.monthlyPayment)}` : ""}
       form={
         <>
-          <CalculatorFormSection title="Price and what you put down">
-            <NumberField label="Vehicle price" required {...money} {...field("vehiclePrice")} />
-            <NumberField label="Down payment" {...money} {...field("downPayment")} />
+          <CalculatorFormSection title={t("Price and what you put down")}>
             <NumberField
-              label="Trade-in value"
+              label={t("Vehicle price")}
+              required
+              {...money}
+              {...field("vehiclePrice")}
+            />
+            <NumberField label={t("Down payment")} {...money} {...field("downPayment")} />
+            <NumberField
+              label={t("Trade-in value")}
               {...money}
               {...field("tradeInValue")}
-              hint="Net of any amount still owed on the trade-in."
+              hint={t("Net of any amount still owed on the trade-in.")}
             />
             <NumberField
-              label="Fees"
+              label={t("Fees")}
               {...money}
               {...field("fees")}
-              hint="Documentation, origination or dealer fees."
+              hint={t("Documentation, origination or dealer fees.")}
             />
             <div className="sm:col-span-2">
               <CheckboxField
-                label="Add fees to the loan"
+                label={t("Add fees to the loan")}
                 checked={financeFees}
                 onChange={setFinanceFees}
                 hint={
                   financeFees
-                    ? "Fees are financed and accrue interest."
-                    : "Fees are paid upfront and shown separately."
+                    ? t("Fees are financed and accrue interest.")
+                    : t("Fees are paid upfront and shown separately.")
                 }
               />
             </div>
           </CalculatorFormSection>
           <CalculatorFormSection
-            title="Loan terms"
-            description="Assumes a fixed APR with equal monthly payments."
+            title={t("Loan terms")}
+            description={t("Assumes a fixed APR with equal monthly payments.")}
           >
             <NumberField
-              label="APR"
+              label={t("APR")}
               required
               {...field("apr")}
               suffix={<UnitText>%</UnitText>}
-              hint="Annual percentage rate. 0 is allowed."
+              hint={t("Annual percentage rate. 0 is allowed.")}
             />
             <div className="flex flex-col gap-2">
               <NumberField
-                label="Loan term"
+                label={t("Loan term")}
                 required
                 integer
                 {...field("termMonths")}
-                suffix={<UnitText>months</UnitText>}
+                suffix={<UnitText>{t("months")}</UnitText>}
               />
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Common loan terms">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label={t("Common loan terms")}
+              >
                 {SUGGESTED_TERMS.map((t) => (
                   <button
                     key={t}
@@ -202,10 +216,10 @@ export function LoanCalculator() {
               </div>
             </div>
             <NumberField
-              label="Extra monthly payment"
+              label={t("Extra monthly payment")}
               {...money}
               {...field("extraMonthlyPayment")}
-              hint="See how much sooner you’d finish and the interest you’d save."
+              hint={t("See how much sooner you’d finish and the interest you’d save.")}
             />
           </CalculatorFormSection>
         </>
@@ -214,69 +228,76 @@ export function LoanCalculator() {
         ready && r ? (
           <>
             <ResultSummaryCard
-              label="Estimated monthly payment"
+              label={t("Estimated monthly payment")}
               value={f.money(r.monthlyPayment)}
-              sub={`for ${months(r.termMonths)} at ${form.values.apr}% APR`}
+              sub={t("for {term} at {apr}% APR", {
+                term: duration(r.termMonths, lang),
+                apr: form.values.apr,
+              })}
             />
             <StatGrid
               items={[
-                { label: "Amount financed", value: f.money(r.amountFinanced) },
-                { label: "Total interest", value: f.money(r.totalInterest) },
-                { label: "Total of payments", value: f.money(r.totalScheduledPayments) },
+                { label: t("Amount financed"), value: f.money(r.amountFinanced) },
+                { label: t("Total interest"), value: f.money(r.totalInterest) },
+                { label: t("Total of payments"), value: f.money(r.totalScheduledPayments) },
                 {
-                  label: "Paid upfront",
+                  label: t("Paid upfront"),
                   value: f.money(r.upfrontCash),
                   hint:
-                    r.upfrontFees > 0 ? `includes ${f.money(r.upfrontFees)} fees` : "down payment",
+                    r.upfrontFees > 0
+                      ? t("includes {fees} fees", { fees: f.money(r.upfrontFees) })
+                      : t("down payment"),
                 },
               ]}
             />
-            <WarningList warnings={outcome.warnings.map((w) => w.message)} />
+            <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             <BreakdownList
-              title="Total cost of the vehicle"
+              title={t("Total cost of the vehicle")}
               items={[
                 {
-                  label: "Principal repaid",
+                  label: t("Principal repaid"),
                   value: f.money(r.amountFinanced),
                   share: r.amountFinanced / r.totalCostOfVehicle,
                 },
                 {
-                  label: "Interest",
+                  label: t("Interest"),
                   value: f.money(r.totalInterest),
                   share: r.totalInterest / r.totalCostOfVehicle,
                 },
                 {
-                  label: "Down payment and trade-in",
+                  label: t("Down payment and trade-in"),
                   value: f.money(r.downPaymentAndTradeIn),
                   share: r.downPaymentAndTradeIn / r.totalCostOfVehicle,
                 },
                 ...(r.upfrontFees > 0
                   ? [
                       {
-                        label: "Fees paid upfront",
+                        label: t("Fees paid upfront"),
                         value: f.money(r.upfrontFees),
                         share: r.upfrontFees / r.totalCostOfVehicle,
                       },
                     ]
                   : []),
               ]}
-              total={{ label: "Total", value: f.money(r.totalCostOfVehicle) }}
+              total={{ label: t("Total"), value: f.money(r.totalCostOfVehicle) }}
             />
             {r.extra && (
               <div className="rounded-[var(--radius-control)] border border-line p-4">
                 <h3 className="font-semibold text-ink">
-                  With {f.money(r.extra.extraMonthlyPayment)} extra each month
+                  {t("With {extra} extra each month", {
+                    extra: f.money(r.extra.extraMonthlyPayment),
+                  })}
                 </h3>
                 <p className="mt-1 text-sm text-muted">
-                  A separate scenario — the scheduled payment above does not change.
+                  {t("A separate scenario — the scheduled payment above does not change.")}
                 </p>
                 <div className="mt-3">
                   <StatGrid
                     items={[
-                      { label: "Paid off in", value: months(r.extra.payoffMonths) },
-                      { label: "Time saved", value: months(r.extra.monthsSaved) },
-                      { label: "Interest", value: f.money(r.extra.totalInterest) },
-                      { label: "Interest saved", value: f.money(r.extra.interestSaved) },
+                      { label: t("Paid off in"), value: duration(r.extra.payoffMonths, lang) },
+                      { label: t("Time saved"), value: duration(r.extra.monthsSaved, lang) },
+                      { label: t("Interest"), value: f.money(r.extra.totalInterest) },
+                      { label: t("Interest saved"), value: f.money(r.extra.interestSaved) },
                     ]}
                   />
                 </div>
@@ -285,7 +306,7 @@ export function LoanCalculator() {
             {r.schedule.length > 0 && (
               <details className="group rounded-[var(--radius-control)] border border-line">
                 <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  Amortization by year
+                  {t("Amortization by year")}
                   <span aria-hidden="true" className="text-muted group-open:rotate-45">
                     +
                   </span>
@@ -293,21 +314,21 @@ export function LoanCalculator() {
                 <div className="overflow-x-auto border-t border-line">
                   <table className="tabular w-full text-sm">
                     <caption className="sr-only">
-                      Principal, interest and remaining balance for each year of the loan
+                      {t("Principal, interest and remaining balance for each year of the loan")}
                     </caption>
                     <thead>
                       <tr className="text-left text-muted">
                         <th scope="col" className="px-4 py-2 font-medium">
-                          Year
+                          {t("Year")}
                         </th>
                         <th scope="col" className="px-2 py-2 text-right font-medium">
-                          Principal
+                          {t("Principal")}
                         </th>
                         <th scope="col" className="px-2 py-2 text-right font-medium">
-                          Interest
+                          {t("Interest")}
                         </th>
                         <th scope="col" className="px-4 py-2 text-right font-medium">
-                          Balance
+                          {t("Balance")}
                         </th>
                       </tr>
                     </thead>
@@ -329,42 +350,49 @@ export function LoanCalculator() {
             )}
             <FormulaDisclosure>
               <FormulaLine>
-                Amount financed = price{financeFees ? " + fees" : ""} − down payment − trade-in ={" "}
-                {f.money(r.amountFinanced)}
+                {t(
+                  financeFees
+                    ? "Amount financed = price + fees − down payment − trade-in = {amount}"
+                    : "Amount financed = price − down payment − trade-in = {amount}",
+                  { amount: f.money(r.amountFinanced) },
+                )}
               </FormulaLine>
               <FormulaLine>
-                Monthly rate r = {form.values.apr}% ÷ 100 ÷ 12 = {f.num(r.monthlyRate, 6)}
+                {t("Monthly rate r = {apr}% ÷ 100 ÷ 12 = {rate}", {
+                  apr: form.values.apr,
+                  rate: f.num(r.monthlyRate, 6),
+                })}
               </FormulaLine>
+              <FormulaLine>{`${r.monthlyRate > 0 ? t("Payment = P × r × (1 + r)^n ÷ ((1 + r)^n − 1) with n = {n}", { n: r.termMonths }) : t("At 0% APR, payment = P ÷ n = {amount} ÷ {n}", { amount: f.money(r.amountFinanced), n: r.termMonths })} = ${f.money(r.monthlyPayment)}`}</FormulaLine>
               <FormulaLine>
-                {r.monthlyRate > 0
-                  ? `Payment = P × r × (1 + r)^n ÷ ((1 + r)^n − 1) with n = ${r.termMonths}`
-                  : `At 0% APR, payment = P ÷ n = ${f.money(r.amountFinanced)} ÷ ${r.termMonths}`}{" "}
-                = {f.money(r.monthlyPayment)}
-              </FormulaLine>
-              <FormulaLine>
-                Total interest = {f.money(r.monthlyPayment)} × {r.termMonths} −{" "}
-                {f.money(r.amountFinanced)} = {f.money(r.totalInterest)}
+                {t("Total interest = {payment} × {n} − {amount} = {interest}", {
+                  payment: f.money(r.monthlyPayment),
+                  n: r.termMonths,
+                  amount: f.money(r.amountFinanced),
+                  interest: f.money(r.totalInterest),
+                })}
               </FormulaLine>
             </FormulaDisclosure>
             <p className="text-sm text-muted">
-              Illustrative calculator only. Lender fees, taxes, compounding, payment timing and
-              lender-specific terms may differ.
+              {t(
+                "Illustrative calculator only. Lender fees, taxes, compounding, payment timing and lender-specific terms may differ.",
+              )}
             </p>
             <PrintInputs
               items={FIELDS.filter((k) => form.values[k].trim() !== "").map((k) => ({
-                label: LABELS[k],
+                label: t(LABELS[k]),
                 value:
                   k === "apr"
                     ? `${form.values[k]}%`
                     : k === "termMonths"
-                      ? `${form.values[k]} months`
+                      ? monthCount(r.termMonths, lang)
                       : f.money(numbers[k] ?? 0),
               }))}
             />
           </>
         ) : (
           <EmptyResultState
-            missing={missingFields(outcome, LABELS)}
+            missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
             onLoadExample={loadExample}
           />

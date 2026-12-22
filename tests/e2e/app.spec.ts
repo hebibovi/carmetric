@@ -1,7 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 import { CALCULATORS, INFO_PAGES } from "../../lib/constants/calculators";
+import { LOCALES, localePath } from "../../lib/i18n/config";
 
-const ALL_ROUTES = ["/", ...CALCULATORS.map((c) => c.href), ...INFO_PAGES.map((p) => p.href)];
+/** Every page in every language. The tests below use the English pages unless noted. */
+const PATHS = ["/", ...CALCULATORS.map((c) => c.href), ...INFO_PAGES.map((p) => p.href)];
+const ALL_ROUTES = LOCALES.flatMap((l) => PATHS.map((path) => localePath(l, path)));
+const isCalculator = (route: string) => CALCULATORS.some((c) => route.endsWith(c.href));
 
 /** Collects console errors and uncaught exceptions for a page. */
 function watchErrors(page: Page): string[] {
@@ -26,13 +30,13 @@ async function setMetricUsd(page: Page) {
 
 test("home page loads and links to every calculator", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/");
+  await page.goto("/en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Know what your car really costs.",
   );
   const list = page.getByRole("region", { name: "Calculators", exact: true });
   for (const c of CALCULATORS) {
-    await expect(list.locator(`a[href="${c.href}/"]`)).toBeVisible();
+    await expect(list.locator(`a[href="/en${c.href}/"]`)).toBeVisible();
   }
   expect(errors).toEqual([]);
 });
@@ -40,7 +44,7 @@ test("home page loads and links to every calculator", async ({ page }) => {
 test("home estimate: distance and car model give fuel used and cost", async ({ page }) => {
   const errors = watchErrors(page);
   await setMetricUsd(page);
-  await page.goto("/");
+  await page.goto("/en");
   await page.getByLabel("Distance", { exact: true }).fill("100");
   await page.getByLabel("Make").selectOption("Toyota");
   await page.getByLabel("Model").selectOption("Camry");
@@ -58,7 +62,7 @@ test("home estimate: distance and car model give fuel used and cost", async ({ p
 
 test("fuel: choosing a car fills in the consumption", async ({ page }) => {
   await setMetricUsd(page);
-  await page.goto("/fuel-cost-calculator");
+  await page.goto("/en/fuel-cost-calculator");
   await page.getByText("Don’t know your consumption? Find your car").click();
   await page.getByLabel("Make").selectOption("Toyota");
   await page.getByLabel("Model").selectOption("Prius");
@@ -71,7 +75,7 @@ test.describe("every calculator completes with valid inputs, without console err
     test(c.name, async ({ page }) => {
       const errors = watchErrors(page);
       await setMetricUsd(page);
-      await page.goto(c.href);
+      await page.goto(localePath("en", c.href));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByTestId("empty-result")).toBeVisible();
       await page.getByRole("button", { name: "Load example" }).click();
@@ -86,7 +90,7 @@ test.describe("every calculator completes with valid inputs, without console err
 
 test("fuel: manual entry, live updates and invalid input", async ({ page }) => {
   await setMetricUsd(page);
-  await page.goto("/fuel-cost-calculator");
+  await page.goto("/en/fuel-cost-calculator");
   await page.getByLabel("Distance", { exact: true }).fill("250");
   await page.getByLabel("Fuel consumption", { exact: true }).fill("6.5");
   await page.getByLabel("Fuel price", { exact: true }).fill("1.80");
@@ -104,7 +108,7 @@ test("fuel: manual entry, live updates and invalid input", async ({ page }) => {
 });
 
 test("loan: shows a clear error when down payment exceeds the price", async ({ page }) => {
-  await page.goto("/auto-loan-calculator");
+  await page.goto("/en/auto-loan-calculator");
   await page.getByLabel("Vehicle price", { exact: true }).fill("10000");
   await page.getByLabel("Down payment", { exact: true }).fill("15000");
   await page.getByLabel("APR", { exact: true }).fill("5");
@@ -116,7 +120,7 @@ test("loan: shows a clear error when down payment exceeds the price", async ({ p
 
 test("switching the global unit system converts values and keeps the result", async ({ page }) => {
   await setMetricUsd(page);
-  await page.goto("/fuel-cost-calculator");
+  await page.goto("/en/fuel-cost-calculator");
   await page.getByLabel("Distance", { exact: true }).fill("100");
   await page.getByLabel("Fuel consumption", { exact: true }).fill("8");
   await page.getByLabel("Fuel price", { exact: true }).fill("1.5");
@@ -130,13 +134,13 @@ test("switching the global unit system converts values and keeps the result", as
   await expect(page.getByText(/Converted entered values from km to mi/)).toBeVisible();
 
   // Preference persists to the next calculator.
-  await page.goto("/trip-cost-calculator");
+  await page.goto("/en/trip-cost-calculator");
   await expect(page.getByLabel("Distance unit")).toHaveValue("mi");
 });
 
 test("currency selection changes formatting only", async ({ page }) => {
   await setMetricUsd(page);
-  await page.goto("/fuel-cost-calculator");
+  await page.goto("/en/fuel-cost-calculator");
   await page.getByRole("button", { name: "Load example" }).click();
   await expect(page.getByTestId("result-headline")).toHaveText("$29.25");
   await page.getByRole("banner").getByLabel("Currency").selectOption("EUR");
@@ -144,7 +148,7 @@ test("currency selection changes formatting only", async ({ page }) => {
 });
 
 test("theme preference persists after refresh", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/en");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("banner").getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -155,25 +159,32 @@ test("theme preference persists after refresh", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("mobile layout has no horizontal overflow and the menu works", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  for (const route of ALL_ROUTES) {
-    await page.goto(route);
-    if (CALCULATORS.some((c) => c.href === route)) {
-      await page.getByRole("button", { name: "Load example" }).click();
+for (const locale of LOCALES) {
+  test(`mobile layout has no horizontal overflow (${locale})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const route of PATHS.map((path) => localePath(locale, path))) {
+      await page.goto(route);
+      if (isCalculator(route)) await page.locator("form button").first().click();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `horizontal overflow on ${route}`).toBeLessThanOrEqual(0);
     }
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow, `horizontal overflow on ${route}`).toBeLessThanOrEqual(0);
-  }
-  await page.goto("/");
+  });
+}
+
+test("the mobile menu works", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/en");
   await page.getByRole("button", { name: "Menu" }).click();
+  // The panel covers the page below the header.
+  const panel = await page.getByRole("navigation", { name: "Mobile" }).locator("..").boundingBox();
+  expect(panel?.height).toBeGreaterThan(700);
   await page
     .getByRole("navigation", { name: "Mobile" })
     .getByRole("link", { name: "Auto Loan" })
     .click();
-  await expect(page).toHaveURL(/auto-loan-calculator/);
+  await expect(page).toHaveURL(/en\/auto-loan-calculator/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Auto loan calculator");
 });
 
@@ -181,7 +192,7 @@ test("sitemap and robots.txt are reachable", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
   const xml = await sitemap.text();
-  for (const route of ALL_ROUTES.filter((r) => r !== "/")) expect(xml).toContain(route);
+  for (const route of ALL_ROUTES) expect(xml).toContain(route);
   const robots = await request.get("/robots.txt");
   expect(robots.ok()).toBe(true);
   expect(await robots.text()).toContain("Sitemap:");
@@ -197,8 +208,10 @@ test("each route has a unique title, description, canonical and one h1", async (
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(title, route).not.toBe("");
     expect(description, route).toBeTruthy();
-    expect(canonical, route).toMatch(new RegExp(`${route === "/" ? "" : route}/$`));
+    expect(canonical, route).toMatch(new RegExp(`${route}/$`));
     await expect(page.locator("h1"), route).toHaveCount(1);
+    await expect(page.locator("html"), route).toHaveAttribute("lang", route.slice(1, 3));
+    await expect(page.locator('link[rel="alternate"][hreflang]'), route).toHaveCount(4);
     titles.add(title);
     descriptions.add(description ?? "");
   }
@@ -223,7 +236,10 @@ test("all internal links resolve", async ({ page, request }) => {
 });
 
 test("unknown routes show the not-found page", async ({ page }) => {
-  const res = await page.goto("/does-not-exist");
-  expect(res?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("That page doesn’t exist");
+  for (const path of ["/does-not-exist", "/az/does-not-exist"]) {
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("404");
+    await expect(page.getByRole("link", { name: "Azərbaycanca" })).toBeVisible();
+  }
 });

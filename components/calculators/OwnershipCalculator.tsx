@@ -7,7 +7,6 @@ import {
   type OwnershipField,
 } from "@/lib/calculations/ownership";
 import { UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
-import { toInputString } from "@/lib/formatting/format";
 import {
   CalculatorFormSection,
   InlineUnitSelect,
@@ -29,6 +28,8 @@ import { CalculatorShell } from "./CalculatorShell";
 import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
+import { useT } from "@/lib/i18n/client";
+import type { MsgKey } from "@/lib/i18n/translate";
 import {
   CONSUMPTION_OPTIONS,
   DISTANCE_OPTIONS,
@@ -36,7 +37,7 @@ import {
   lines,
   missingFields,
   PRICE_VOLUME_OPTIONS,
-  VOLUME_WORD,
+  VOLUME_PER,
 } from "./shared";
 
 const FIELDS = [
@@ -55,7 +56,7 @@ const FIELDS = [
   "oneTimeFees",
 ] as const satisfies readonly OwnershipField[];
 
-const LABELS: Record<OwnershipField, string> = {
+const LABELS: Record<OwnershipField, MsgKey> = {
   annualDistance: "Annual distance",
   consumption: "Fuel consumption",
   fuelPrice: "Fuel price",
@@ -71,7 +72,7 @@ const LABELS: Record<OwnershipField, string> = {
   oneTimeFees: "One-time fees",
 };
 
-const CATEGORY_LABELS: Record<OwnershipCategory, string> = {
+const CATEGORY_LABELS: Record<OwnershipCategory, MsgKey> = {
   fuel: "Fuel",
   insurance: "Insurance",
   tax: "Tax & registration",
@@ -122,6 +123,7 @@ export function OwnershipCalculator() {
   });
   const [view, setView] = useState<View>("cash");
   const f = useFormatters();
+  const t = useT();
   const { numbers, units } = form;
 
   const outcome = useMemo(
@@ -146,10 +148,11 @@ export function OwnershipCalculator() {
       }),
     [numbers, units],
   );
-  const { errors, warnings } = fieldMessages(form, outcome);
+  const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
   const r = outcome.ok ? outcome.result : null;
   const dist = units.distance;
+  const du = t(dist);
 
   const field = (name: OwnershipField) => ({
     value: form.values[name],
@@ -161,13 +164,14 @@ export function OwnershipCalculator() {
   const money = { prefix: f.symbol };
 
   const printUnit = (k: OwnershipField): string => {
-    if (k === "annualDistance") return `${dist} per year`;
-    if (k === "consumption") return UNIT_LABELS[units.consumption];
-    if (k === "fuelPrice") return `${f.currency} per ${VOLUME_WORD[units.priceVolume]}`;
-    if (k === "ownershipYears") return "years";
-    if (k === "parkingPerMonth" || k === "financePerMonth") return `${f.currency} per month`;
+    if (k === "annualDistance") return `${du} ${t("per year")}`;
+    if (k === "consumption") return t(UNIT_LABELS[units.consumption]);
+    if (k === "fuelPrice") return `${f.currency} ${t(VOLUME_PER[units.priceVolume])}`;
+    if (k === "ownershipYears") return t("years");
+    if (k === "parkingPerMonth" || k === "financePerMonth")
+      return `${f.currency} ${t("per month")}`;
     if (k === "purchasePrice" || k === "resaleValue" || k === "oneTimeFees") return f.currency;
-    return `${f.currency} per year`;
+    return `${f.currency} ${t("per year")}`;
   };
   const active = r ? (view === "cash" ? r.cashFlow : r.economic) : null;
   const other = r ? (view === "cash" ? r.economic : r.cashFlow) : null;
@@ -175,48 +179,51 @@ export function OwnershipCalculator() {
   const copyText =
     ready && r
       ? lines(
-          "CarMetric — Car ownership cost estimate",
-          `Annual distance: ${f.num(numbers.annualDistance ?? 0, 0)} ${dist}`,
-          `Monthly cash outflow: ${f.money(r.cashFlow.monthly)} (${f.money(r.cashFlow.annual)} per year)`,
+          t("CarMetric — Car ownership cost estimate"),
+          `${t("Annual distance")}: ${f.num(numbers.annualDistance ?? 0, 0)} ${du}`,
+          `${t("Monthly cash outflow")}: ${f.money(r.cashFlow.monthly)} (${f.money(r.cashFlow.annual)} ${t("per year")})`,
           ...r.cashFlow.lines.map(
-            (l) => `  ${CATEGORY_LABELS[l.category]}: ${f.money(l.monthly)}/month`,
+            (l) => `  ${t(CATEGORY_LABELS[l.category])}: ${f.money(l.monthly)}`,
           ),
-          `Estimated economic cost: ${f.money(r.economic.monthly)}/month (${f.money(r.economic.annual)} per year)`,
+          `${t("Estimated economic cost per month")}: ${f.money(r.economic.monthly)} (${f.money(r.economic.annual)} ${t("per year")})`,
           ...r.economic.lines.map(
-            (l) => `  ${CATEGORY_LABELS[l.category]}: ${f.money(l.monthly)}/month`,
+            (l) => `  ${t(CATEGORY_LABELS[l.category])}: ${f.money(l.monthly)}`,
           ),
           r.depreciationIncluded
-            ? "Economic cost includes estimated depreciation and excludes loan payments."
-            : "Depreciation not included (purchase price and resale value needed).",
-          "Estimate based on your inputs; not financial advice.",
+            ? t("Economic cost includes estimated depreciation and excludes loan payments.")
+            : t("Depreciation not included (purchase price and resale value needed)."),
+          t("Estimate based on your inputs; not financial advice."),
         )
       : null;
 
   return (
     <CalculatorShell
       calculator="ownership"
-      title="Ownership cost"
+      title={t("Ownership cost")}
       note={form.note}
       onReset={form.reset}
       onLoadExample={() => form.load(EXAMPLES)}
       copyText={copyText}
       announcement={
         ready && r
-          ? `Monthly cash outflow ${f.money(r.cashFlow.monthly)}, economic cost ${f.money(r.economic.monthly)} per month`
+          ? t("Monthly cash outflow {cash}, economic cost {economic} per month", {
+              cash: f.money(r.cashFlow.monthly),
+              economic: f.money(r.economic.monthly),
+            })
           : ""
       }
       form={
         <>
-          <CalculatorFormSection title="Driving and fuel" description="MPG means US MPG.">
+          <CalculatorFormSection title={t("Driving and fuel")} description={t("MPG means US MPG.")}>
             <NumberField
-              label="Distance per year"
+              label={t("Distance per year")}
               required
               {...field("annualDistance")}
               suffix={
                 <InlineUnitSelect
-                  label="Distance unit"
+                  label={t("Distance unit")}
                   value={dist}
-                  options={DISTANCE_OPTIONS}
+                  options={t.options(DISTANCE_OPTIONS)}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
@@ -224,107 +231,110 @@ export function OwnershipCalculator() {
             <VehicleLookup
               kind="fuel"
               onSelect={(v) =>
-                form.setValue(
-                  "consumption",
-                  toInputString(fromLPer100Km(v.consumption.combined, units.consumption), 2),
-                )
+                form.fill("consumption", fromLPer100Km(v.consumption.combined, units.consumption))
               }
             />
             <NumberField
-              label="Fuel consumption"
+              label={t("Fuel consumption")}
               required
               {...field("consumption")}
               suffix={
                 <InlineUnitSelect
-                  label="Consumption unit"
+                  label={t("Consumption unit")}
                   value={units.consumption}
-                  options={CONSUMPTION_OPTIONS}
+                  options={t.options(CONSUMPTION_OPTIONS)}
                   onChange={(u) => form.setUnit("consumption", u)}
                 />
               }
             />
             <NumberField
-              label="Fuel price"
+              label={t("Fuel price")}
               required
               {...money}
               {...field("fuelPrice")}
-              hint={`In ${f.currency}. Entered manually — no live prices.`}
+              hint={t("In {currency}. Entered manually — no live prices.", {
+                currency: f.currency,
+              })}
               suffix={
                 <InlineUnitSelect
-                  label="Fuel price unit"
+                  label={t("Fuel price unit")}
                   value={units.priceVolume}
-                  options={PRICE_VOLUME_OPTIONS}
+                  options={t.options(PRICE_VOLUME_OPTIONS)}
                   onChange={(u) => form.setUnit("priceVolume", u)}
                 />
               }
             />
           </CalculatorFormSection>
           <CalculatorFormSection
-            title="Recurring costs"
-            description="Leave a field empty if it doesn’t apply. Note which period each one uses."
+            title={t("Recurring costs")}
+            description={t(
+              "Leave a field empty if it doesn’t apply. Note which period each one uses.",
+            )}
           >
             <NumberField
-              label="Insurance"
+              label={t("Insurance")}
               {...money}
               {...field("insurancePerYear")}
-              suffix={<UnitText>per year</UnitText>}
+              suffix={<UnitText>{t("per year")}</UnitText>}
             />
             <NumberField
-              label="Tax / registration"
+              label={t("Tax / registration")}
               {...money}
               {...field("taxPerYear")}
-              suffix={<UnitText>per year</UnitText>}
+              suffix={<UnitText>{t("per year")}</UnitText>}
             />
             <NumberField
-              label="Maintenance"
+              label={t("Maintenance")}
               {...money}
               {...field("maintenancePerYear")}
-              suffix={<UnitText>per year</UnitText>}
-              hint="Use the maintenance calculator to estimate this."
+              suffix={<UnitText>{t("per year")}</UnitText>}
+              hint={t("Use the maintenance calculator to estimate this.")}
             />
             <NumberField
-              label="Parking"
+              label={t("Parking")}
               {...money}
               {...field("parkingPerMonth")}
-              suffix={<UnitText>per month</UnitText>}
+              suffix={<UnitText>{t("per month")}</UnitText>}
             />
             <NumberField
-              label="Loan / finance payment"
+              label={t("Loan / finance payment")}
               {...money}
               {...field("financePerMonth")}
-              suffix={<UnitText>per month</UnitText>}
-              hint="Counted in cash outflow only, never alongside depreciation."
+              suffix={<UnitText>{t("per month")}</UnitText>}
+              hint={t("Counted in cash outflow only, never alongside depreciation.")}
             />
             <NumberField
-              label="Other costs"
+              label={t("Other costs")}
               {...money}
               {...field("otherPerYear")}
-              suffix={<UnitText>per year</UnitText>}
-              hint="Tolls, cleaning, roadside cover, estimated loan interest…"
+              suffix={<UnitText>{t("per year")}</UnitText>}
+              hint={t("Tolls, cleaning, roadside cover, estimated loan interest…")}
             />
           </CalculatorFormSection>
           <CalculatorFormSection
-            title="Purchase and resale"
-            description="Optional. Used to estimate depreciation and to spread one-time fees over the time you keep the car."
+            title={t("Purchase and resale")}
+            description={t(
+              "Optional. Used to estimate depreciation and to spread one-time fees over the time you keep the car.",
+            )}
           >
-            <NumberField label="Purchase price" {...money} {...field("purchasePrice")} />
+            <NumberField label={t("Purchase price")} {...money} {...field("purchasePrice")} />
             <NumberField
-              label="Expected resale value"
+              label={t("Expected resale value")}
               {...money}
               {...field("resaleValue")}
-              hint="What you expect to sell it for at the end. Use 0 if none."
+              hint={t("What you expect to sell it for at the end. Use 0 if none.")}
             />
             <NumberField
-              label="Ownership period"
+              label={t("Ownership period")}
               {...field("ownershipYears")}
-              suffix={<UnitText>years</UnitText>}
-              optionalLabel="needed with purchase details"
+              suffix={<UnitText>{t("years")}</UnitText>}
+              optionalLabel={t("needed with purchase details")}
             />
             <NumberField
-              label="One-time purchase fees"
+              label={t("One-time purchase fees")}
               {...money}
               {...field("oneTimeFees")}
-              hint="Dealer, registration or transfer fees paid once."
+              hint={t("Dealer, registration or transfer fees paid once.")}
             />
           </CalculatorFormSection>
         </>
@@ -334,94 +344,115 @@ export function OwnershipCalculator() {
           <>
             <div className="print:hidden">
               <SegmentedUnitControl
-                legend="Cost view"
+                legend={t("Cost view")}
                 value={view}
                 onChange={setView}
                 options={[
-                  { value: "cash", label: "Cash outflow" },
-                  { value: "economic", label: "Economic cost" },
+                  { value: "cash", label: t("Cash outflow") },
+                  { value: "economic", label: t("Economic cost") },
                 ]}
               />
             </div>
             <ResultSummaryCard
-              label={view === "cash" ? "Monthly cash outflow" : "Estimated economic cost per month"}
+              label={
+                view === "cash" ? t("Monthly cash outflow") : t("Estimated economic cost per month")
+              }
               value={f.money(active.monthly)}
               sub={
                 view === "cash"
-                  ? "Money leaving your account: running costs, loan payments and spread fees."
+                  ? t("Money leaving your account: running costs, loan payments and spread fees.")
                   : r.depreciationIncluded
-                    ? "What owning the car really uses up: running costs, spread fees and depreciation — loan payments excluded."
-                    : "Running costs and spread fees. Add purchase price and resale value to include depreciation."
+                    ? t(
+                        "What owning the car really uses up: running costs, spread fees and depreciation — loan payments excluded.",
+                      )
+                    : t(
+                        "Running costs and spread fees. Add purchase price and resale value to include depreciation.",
+                      )
               }
             />
             <StatGrid
               items={[
-                { label: "Per year", value: f.money(active.annual) },
-                { label: `Per ${dist}`, value: f.unitPrice(active.costPerDistanceUnit) },
+                { label: t("Per year"), value: f.money(active.annual) },
                 {
-                  label: view === "cash" ? "Economic cost / month" : "Cash outflow / month",
+                  label: t("Per {unit}", { unit: du }),
+                  value: f.unitPrice(active.costPerDistanceUnit),
+                },
+                {
+                  label: view === "cash" ? t("Economic cost / month") : t("Cash outflow / month"),
                   value: f.money(other.monthly),
                 },
                 {
-                  label: "Fuel share of cash outflow",
+                  label: t("Fuel share of cash outflow"),
                   value: f.pct(r.fuelShareOfCashFlow, 0),
                 },
               ]}
             />
-            <WarningList warnings={outcome.warnings.map((w) => w.message)} />
+            <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             <BreakdownList
-              title={view === "cash" ? "Cash outflow per month" : "Economic cost per month"}
+              title={view === "cash" ? t("Cash outflow per month") : t("Economic cost per month")}
               items={active.lines.map((l) => ({
-                label: CATEGORY_LABELS[l.category],
+                label: t(CATEGORY_LABELS[l.category]),
                 value: f.money(l.monthly),
                 share: l.share,
                 note:
                   l.category === "depreciation" && r.appreciation
-                    ? "Negative: resale value above purchase price (optimistic)."
+                    ? t("Negative: resale value above purchase price (optimistic).")
                     : undefined,
               }))}
-              total={{ label: "Total per month", value: f.money(active.monthly) }}
+              total={{ label: t("Total per month"), value: f.money(active.monthly) }}
             />
             <p className="text-sm text-muted">
-              The two views are never added together: loan payments repay the purchase price, and
-              depreciation is the part of that price you lose. The real interest/principal split and
-              the actual resale price can change the economic result.
+              {t(
+                "The two views are never added together: loan payments repay the purchase price, and depreciation is the part of that price you lose. The real interest/principal split and the actual resale price can change the economic result.",
+              )}
             </p>
             <FormulaDisclosure>
               <FormulaLine>
-                Fuel per year = {f.num(r.annualDistanceKm, 0)} km × consumption ÷ 100 ={" "}
-                {f.num(r.annualFuelLitres, 1)} L → {f.money(r.annualFuelCost)}
+                {t("Fuel per year = {km} km × consumption ÷ 100 = {litres} L → {cost}", {
+                  km: f.num(r.annualDistanceKm, 0),
+                  litres: f.num(r.annualFuelLitres, 1),
+                  cost: f.money(r.annualFuelCost),
+                })}
               </FormulaLine>
               <FormulaLine>
-                Running costs per year = fuel + insurance + tax + maintenance + parking × 12 + other
-                = {f.money(r.annualRunningCost)}
+                {t(
+                  "Running costs per year = fuel + insurance + tax + maintenance + parking × 12 + other = {cost}",
+                  { cost: f.money(r.annualRunningCost) },
+                )}
               </FormulaLine>
               <FormulaLine>
-                Cash outflow = running + finance × 12 + one-time fees ÷ years ={" "}
-                {f.money(r.cashFlow.annual)}/year
+                {t(
+                  "Cash outflow = running + finance × 12 + one-time fees ÷ years = {cost} per year",
+                  { cost: f.money(r.cashFlow.annual) },
+                )}
               </FormulaLine>
               {r.monthlyDepreciation !== undefined && (
                 <FormulaLine>
-                  Depreciation = ({f.money(numbers.purchasePrice ?? 0)} −{" "}
-                  {f.money(numbers.resaleValue ?? 0)}) ÷ ({numbers.ownershipYears} × 12) ={" "}
-                  {f.money(r.monthlyDepreciation)}/month
+                  {t("Depreciation = ({price} − {resale}) ÷ ({years} × 12) = {cost} per month", {
+                    price: f.money(numbers.purchasePrice ?? 0),
+                    resale: f.money(numbers.resaleValue ?? 0),
+                    years: f.num(numbers.ownershipYears ?? 0),
+                    cost: f.money(r.monthlyDepreciation),
+                  })}
                 </FormulaLine>
               )}
               <FormulaLine>
-                Economic cost = running + one-time fees ÷ years + depreciation ={" "}
-                {f.money(r.economic.annual)}/year
+                {t(
+                  "Economic cost = running + one-time fees ÷ years + depreciation = {cost} per year",
+                  { cost: f.money(r.economic.annual) },
+                )}
               </FormulaLine>
             </FormulaDisclosure>
             <PrintInputs
               items={FIELDS.filter((k) => form.values[k].trim() !== "").map((k) => ({
-                label: LABELS[k],
+                label: t(LABELS[k]),
                 value: `${form.values[k]} ${printUnit(k)}`.trim(),
               }))}
             />
           </>
         ) : (
           <EmptyResultState
-            missing={missingFields(outcome, LABELS)}
+            missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
             onLoadExample={() => form.load(EXAMPLES)}
           />

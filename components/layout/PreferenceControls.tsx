@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useId } from "react";
 import { CURRENCIES } from "@/lib/constants/currencies";
 import { setPreferences, usePreferences } from "@/lib/storage/preferences";
@@ -12,10 +13,11 @@ const selectClass =
 export function UnitSystemSelect({ compact }: { compact?: boolean }) {
   const { unitSystem } = usePreferences();
   const id = useId();
+  const t = useT();
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className={compact ? "sr-only" : "text-[0.95rem] text-muted"}>
-        Units
+        {t("Units")}
       </label>
       <select
         id={id}
@@ -27,8 +29,8 @@ export function UnitSystemSelect({ compact }: { compact?: boolean }) {
           track("unit_system_changed", { unitSystem: next });
         }}
       >
-        <option value="metric">Metric (km, L)</option>
-        <option value="us">US (mi, gal)</option>
+        <option value="metric">{t("Metric (km, L)")}</option>
+        <option value="us">{t("US (mi, gal)")}</option>
       </select>
     </div>
   );
@@ -37,10 +39,11 @@ export function UnitSystemSelect({ compact }: { compact?: boolean }) {
 export function CurrencySelector({ compact }: { compact?: boolean }) {
   const { currency } = usePreferences();
   const id = useId();
+  const t = useT();
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className={compact ? "sr-only" : "text-[0.95rem] text-muted"}>
-        Currency
+        {t("Currency")}
       </label>
       <select
         id={id}
@@ -50,7 +53,7 @@ export function CurrencySelector({ compact }: { compact?: boolean }) {
       >
         {CURRENCIES.map((c) => (
           <option key={c.code} value={c.code}>
-            {compact ? c.code : `${c.code} — ${c.name}`}
+            {compact ? c.code : `${c.code} — ${t(c.name)}`}
           </option>
         ))}
       </select>
@@ -60,7 +63,9 @@ export function CurrencySelector({ compact }: { compact?: boolean }) {
 
 export function ThemeToggle() {
   const { theme } = usePreferences();
+  const t = useT();
   const next = theme === "dark" ? "light" : "dark";
+  const label = t(next === "light" ? "Switch to light theme" : "Switch to dark theme");
   return (
     <button
       type="button"
@@ -69,8 +74,8 @@ export function ThemeToggle() {
         track("theme_changed", { theme: next });
       }}
       className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] border border-line-strong text-ink hover:border-accent"
-      aria-label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
+      aria-label={label}
+      title={label}
       data-testid="theme-toggle"
     >
       {theme === "dark" ? (

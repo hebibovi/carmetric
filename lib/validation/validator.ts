@@ -6,6 +6,8 @@
  * returns a typed CalcOutcome.
  */
 
+import { type Msg, type MsgKey, translate } from "@/lib/i18n/translate";
+
 export const EPSILON = 1e-9;
 
 export type IssueCode =
@@ -21,7 +23,10 @@ export type IssueCode =
 export interface FieldIssue<F extends string = string> {
   field: F;
   code: IssueCode;
+  /** English text, for logs and tests. */
   message: string;
+  /** The same message in translatable form, for display. */
+  text: Msg;
 }
 
 export type CalcOutcome<R, F extends string = string> =
@@ -38,6 +43,8 @@ interface RangeOptions {
   integer?: boolean;
 }
 
+const asMsg = (m: MsgKey | Msg): Msg => (typeof m === "string" ? { key: m } : m);
+
 export class Validator<F extends string> {
   readonly errors: FieldIssue<F>[] = [];
   readonly warnings: FieldIssue<F>[] = [];
@@ -50,12 +57,18 @@ export class Validator<F extends string> {
     return this.errors.length === 0;
   }
 
-  error(field: F, code: IssueCode, message: string): void {
-    if (!this.hasError(field)) this.errors.push({ field, code, message });
+  error(field: F, code: IssueCode, message: MsgKey | Msg): void {
+    if (this.hasError(field)) return;
+    this.errors.push({ field, code, message: translate(null, message), text: asMsg(message) });
   }
 
-  warn(field: F, message: string): void {
-    this.warnings.push({ field, code: "unusual_value", message });
+  warn(field: F, message: MsgKey | Msg): void {
+    this.warnings.push({
+      field,
+      code: "unusual_value",
+      message: translate(null, message),
+      text: asMsg(message),
+    });
   }
 
   /**
@@ -65,19 +78,20 @@ export class Validator<F extends string> {
   number(
     field: F,
     value: number | undefined,
-    label: string,
+    label: MsgKey | Msg,
     opts: RangeOptions & { required?: boolean } = {},
   ): number | undefined {
+    const params = { label: asMsg(label) };
     if (value === undefined) {
-      if (opts.required) this.error(field, "required", `${label} is required.`);
+      if (opts.required) this.error(field, "required", { key: "{label} is required.", params });
       return undefined;
     }
     if (!Number.isFinite(value)) {
-      this.error(field, "not_finite", `${label} must be a finite number.`);
+      this.error(field, "not_finite", { key: "{label} must be a finite number.", params });
       return undefined;
     }
     if (opts.integer && !Number.isInteger(value)) {
-      this.error(field, "must_be_integer", `${label} must be a whole number.`);
+      this.error(field, "must_be_integer", { key: "{label} must be a whole number.", params });
       return undefined;
     }
     const { min, max, minExclusive, maxExclusive } = opts;
@@ -88,13 +102,17 @@ export class Validator<F extends string> {
           this.error(
             field,
             minExclusive ? "must_be_positive" : "must_be_non_negative",
-            minExclusive ? `${label} must be greater than 0.` : `${label} cannot be negative.`,
+            minExclusive
+              ? { key: "{label} must be greater than 0.", params }
+              : { key: "{label} cannot be negative.", params },
           );
         } else {
           this.error(
             field,
             "out_of_range",
-            `${label} must be ${minExclusive ? "greater than" : "at least"} ${min}.`,
+            minExclusive
+              ? { key: "{label} must be greater than {limit}.", params: { ...params, limit: min } }
+              : { key: "{label} must be at least {limit}.", params: { ...params, limit: min } },
           );
         }
         return undefined;
@@ -106,7 +124,9 @@ export class Validator<F extends string> {
         this.error(
           field,
           "out_of_range",
-          `${label} must be ${maxExclusive ? "less than" : "at most"} ${max}.`,
+          maxExclusive
+            ? { key: "{label} must be less than {limit}.", params: { ...params, limit: max } }
+            : { key: "{label} must be at most {limit}.", params: { ...params, limit: max } },
         );
         return undefined;
       }
@@ -115,30 +135,34 @@ export class Validator<F extends string> {
   }
 
   /** Required, finite, > 0. */
-  positive(field: F, value: number | undefined, label: string): number | undefined {
+  positive(field: F, value: number | undefined, label: MsgKey | Msg): number | undefined {
     return this.number(field, value, label, { required: true, min: 0, minExclusive: true });
   }
 
   /** Required, finite, >= 0. */
-  nonNegative(field: F, value: number | undefined, label: string): number | undefined {
+  nonNegative(field: F, value: number | undefined, label: MsgKey | Msg): number | undefined {
     return this.number(field, value, label, { required: true, min: 0 });
   }
 
   /** Optional, finite, >= 0. Empty stays undefined. */
-  optionalNonNegative(field: F, value: number | undefined, label: string): number | undefined {
+  optionalNonNegative(
+    field: F,
+    value: number | undefined,
+    label: MsgKey | Msg,
+  ): number | undefined {
     return this.number(field, value, label, { min: 0 });
   }
 
   /** Optional, finite, > 0. Empty stays undefined. */
-  optionalPositive(field: F, value: number | undefined, label: string): number | undefined {
+  optionalPositive(field: F, value: number | undefined, label: MsgKey | Msg): number | undefined {
     return this.number(field, value, label, { min: 0, minExclusive: true });
   }
 
-  warnAbove(field: F, value: number | undefined, threshold: number, message: string): void {
+  warnAbove(field: F, value: number | undefined, threshold: number, message: MsgKey): void {
     if (value !== undefined && value > threshold) this.warn(field, message);
   }
 
-  warnBelow(field: F, value: number | undefined, threshold: number, message: string): void {
+  warnBelow(field: F, value: number | undefined, threshold: number, message: MsgKey): void {
     if (value !== undefined && value < threshold) this.warn(field, message);
   }
 

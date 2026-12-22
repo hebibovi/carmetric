@@ -1,3 +1,5 @@
+import type { MsgKey } from "@/lib/i18n/translate";
+
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/$/, "");
@@ -9,9 +11,9 @@ function resolveSiteUrl(): string {
 
 export const SITE = {
   name: "CarMetric",
-  tagline: "Know what your car really costs.",
+  /** Message key; translate before use. */
   description:
-    "Pick your car and distance to see fuel use and cost. Free trip, ownership, loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.",
+    "Pick your car and distance to see fuel use and cost. Free trip, ownership, loan, maintenance, EV and Azerbaijan customs calculators, no sign-up." satisfies MsgKey,
   url: resolveSiteUrl(),
   /** Change before launch: public contact address shown on /contact. */
   contactEmail: "hello@carmetric.app",

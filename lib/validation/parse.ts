@@ -1,3 +1,5 @@
+import type { MsgKey } from "@/lib/i18n/translate";
+
 /**
  * Strict numeric parsing for user input.
  *
@@ -5,15 +7,19 @@
  * ".5", "-3". Rejects anything else — including thousands separators ("1,234"),
  * decimal commas ("1,5"), trailing text ("12km"), exponents and Infinity — rather than
  * guessing what the user meant.
+ *
+ * With `decimalComma` (Azerbaijani and Russian pages, where "1,5" is the normal way to
+ * write one and a half) a single comma is also a decimal separator.
  */
 
 export type ParseResult =
-  { kind: "empty" } | { kind: "number"; value: number } | { kind: "invalid"; message: string };
+  { kind: "empty" } | { kind: "number"; value: number } | { kind: "invalid"; message: MsgKey };
 
 const STRICT_DECIMAL = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 
-export function parseStrictNumber(raw: string): ParseResult {
-  const text = raw.trim();
+export function parseStrictNumber(raw: string, decimalComma = false): ParseResult {
+  const trimmed = raw.trim();
+  const text = decimalComma && !trimmed.includes(".") ? trimmed.replace(",", ".") : trimmed;
   if (text === "") return { kind: "empty" };
 
   if (!STRICT_DECIMAL.test(text)) {

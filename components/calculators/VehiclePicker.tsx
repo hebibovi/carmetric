@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
+import type { MsgKey, Translate } from "@/lib/i18n/translate";
 import { useMemo, useRef, useState } from "react";
 import { SelectField } from "@/components/forms/fields";
 import {
@@ -14,6 +16,34 @@ import {
 
 const opt = (v: string) => ({ value: v, label: v });
 const MAKE_OPTIONS = MAKES.map((m) => ({ value: m.slug, label: m.name }));
+
+const VARIANT_WORDS = {
+  turbo: "turbo",
+  diesel: "diesel",
+  hybrid: "hybrid",
+  "plug-in hybrid": "plug-in hybrid",
+  electric: "electric",
+  manual: "manual",
+  automatic: "automatic",
+  CVT: "CVT",
+  AWD: "AWD",
+} as const satisfies Record<string, MsgKey>;
+
+/** Translates "2.0 L, 4 cyl, turbo, automatic" word by word; unknown parts are kept. */
+export function variantLabel(label: string, t: Translate): string {
+  if (!label) return t("Standard");
+  return label
+    .split(", ")
+    .map((part) => {
+      const cylinders = /^(\d+) cyl$/.exec(part);
+      if (cylinders) return t("{n} cyl", { n: cylinders[1] });
+      const litres = /^([\d.]+) L$/.exec(part);
+      if (litres) return `${litres[1]} ${t("L")}`;
+      const known = VARIANT_WORDS[part as keyof typeof VARIANT_WORDS];
+      return known ? t(known) : part;
+    })
+    .join(", ");
+}
 
 /** Keeps only models/years that have a variant of the requested kind. */
 function filterCatalog(catalog: MakeCatalog, kind: "any" | "fuel" | "electric"): MakeCatalog {
@@ -36,6 +66,7 @@ export function VehiclePicker({
   onSelect: (vehicle: Vehicle | null) => void;
   kind?: "any" | "fuel" | "electric";
 }) {
+  const t = useT();
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
@@ -95,34 +126,34 @@ export function VehiclePicker({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <SelectField
-        label="Make"
+        label={t("Make")}
         value={make}
-        placeholder="Choose make"
+        placeholder={t("Choose make")}
         options={MAKE_OPTIONS}
         onChange={pickMake}
       />
       <SelectField
-        label="Model"
+        label={t("Model")}
         value={model}
-        placeholder={status === "loading" ? "Loading…" : "Choose model"}
+        placeholder={t(status === "loading" ? "Loading…" : "Choose model")}
         disabled={models.length === 0}
         options={models.map(opt)}
         onChange={pickModel}
       />
       <SelectField
-        label="Year"
+        label={t("Year")}
         value={year}
-        placeholder="Choose year"
+        placeholder={t("Choose year")}
         disabled={!model}
         options={years.map(opt)}
         onChange={(y) => pickYear(model, y)}
       />
       <SelectField
-        label="Engine"
+        label={t("Engine")}
         value={variant}
-        placeholder="Choose engine"
+        placeholder={t("Choose engine")}
         disabled={!year}
-        options={variants.map((v, i) => ({ value: String(i), label: v.label || "Standard" }))}
+        options={variants.map((v, i) => ({ value: String(i), label: variantLabel(v.label, t) }))}
         onChange={(i) => {
           setVariant(i);
           emit(model, year, Number(i));
@@ -131,18 +162,26 @@ export function VehiclePicker({
       <div role="status" className="text-sm empty:hidden sm:col-span-2">
         {status === "failed" && (
           <span className="text-danger">
-            The car list could not be loaded. Check your connection and choose the make again.
+            {t(
+              "The car list could not be loaded. Check your connection and choose the make again.",
+            )}
           </span>
         )}
         {status === "idle" && catalog && models.length === 0 && (
           <span className="text-muted">
-            No {kind === "electric" ? "electric" : "petrol or diesel"} models listed for this make.
+            {t(
+              kind === "electric"
+                ? "No electric models listed for this make."
+                : "No petrol or diesel models listed for this make.",
+            )}
           </span>
         )}
       </div>
       <p className="text-sm text-muted sm:col-span-2">
-        US EPA test figures for cars sold in the USA, {CATALOG_YEARS.from}–{CATALOG_YEARS.to}. Your
-        real consumption can differ.
+        {t(
+          "US EPA test figures for cars sold in the USA, {from}–{to}. Your real consumption can differ.",
+          CATALOG_YEARS,
+        )}
       </p>
     </div>
   );
@@ -156,10 +195,11 @@ export function VehicleLookup({
   kind: "fuel" | "electric";
   onSelect: (vehicle: Vehicle) => void;
 }) {
+  const t = useT();
   return (
     <details className="rounded-[var(--radius-control)] border border-line-strong sm:col-span-2">
       <summary className="cursor-pointer px-4 py-3 font-medium text-ink">
-        Don’t know your consumption? Find your car
+        {t("Don’t know your consumption? Find your car")}
       </summary>
       <div className="border-t border-line p-4">
         <VehiclePicker kind={kind} onSelect={(v) => v && onSelect(v)} />

@@ -1,8 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { CALCULATORS, INFO_PAGES } from "../../lib/constants/calculators";
+import { LOCALES, localePath } from "../../lib/i18n/config";
 
-const ROUTES = ["/", ...CALCULATORS.map((c) => c.href), ...INFO_PAGES.map((p) => p.href)];
+const PATHS = ["/", ...CALCULATORS.map((c) => c.href), ...INFO_PAGES.map((p) => p.href)];
+const ROUTES = [...LOCALES.flatMap((l) => PATHS.map((path) => localePath(l, path))), "/not-found"];
 
 for (const theme of ["dark", "light"] as const) {
   test.describe(`accessibility (${theme} theme)`, () => {
@@ -18,8 +20,8 @@ for (const theme of ["dark", "light"] as const) {
     for (const route of ROUTES) {
       test(route, async ({ page }) => {
         await page.goto(route);
-        if (CALCULATORS.some((c) => c.href === route)) {
-          await page.getByRole("button", { name: "Load example" }).click();
+        if (CALCULATORS.some((c) => route.endsWith(c.href))) {
+          await page.locator("form button").first().click();
           await expect(page.getByTestId("result-headline")).toBeVisible();
         }
         const results = await new AxeBuilder({ page })

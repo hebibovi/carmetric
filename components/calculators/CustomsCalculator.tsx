@@ -33,6 +33,9 @@ import {
 import { CalculatorShell } from "./CalculatorShell";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
+import { useT } from "@/lib/i18n/client";
+import { inline } from "@/lib/i18n/markdown";
+import type { MsgKey } from "@/lib/i18n/translate";
 import { hasNonRequiredErrors, lines, missingFields } from "./shared";
 
 const FIELDS = [
@@ -42,21 +45,21 @@ const FIELDS = [
   "engineCc",
   "otherFees",
 ] as const satisfies readonly CustomsField[];
-const LABELS: Record<CustomsField, string> = {
+const LABELS: Record<CustomsField, MsgKey> = {
   carPrice: "Car price",
   shipping: "Transport and insurance",
   usdRate: "Exchange rate",
   engineCc: "Engine capacity",
   otherFees: "Other fees",
 };
-const FUEL_OPTIONS: readonly Option<CustomsFuel>[] = [
+const FUEL_OPTIONS: readonly { value: CustomsFuel; label: MsgKey }[] = [
   { value: "petrol", label: "Petrol" },
   { value: "diesel", label: "Diesel" },
   { value: "hybrid", label: "Hybrid (petrol)" },
   { value: "hybridDiesel", label: "Hybrid (diesel)" },
   { value: "electric", label: "Electric" },
 ];
-const AGE_OPTIONS: readonly Option<CarAge>[] = [
+const AGE_OPTIONS: readonly { value: CarAge; label: MsgKey }[] = [
   { value: "upTo1", label: "Up to 1 year" },
   { value: "from1To3", label: "Over 1, up to 3 years" },
   { value: "from3To4", label: "Over 3, up to 4 years" },
@@ -94,6 +97,7 @@ export function CustomsCalculator() {
   const [freeTradeOrigin, setFreeTradeOrigin] = useState(false);
   const [vatExempt, setVatExempt] = useState(false);
   const f = useFormatters();
+  const t = useT();
   // Customs charges are always in manat, whatever display currency is selected.
   const azn = (n: number) => formatCurrency(n, "AZN", f.locale);
   const { numbers } = form;
@@ -111,7 +115,7 @@ export function CustomsCalculator() {
       }),
     [numbers, priceCurrency, fuel, age, freeTradeOrigin, vatExempt],
   );
-  const { errors, warnings } = fieldMessages(form, outcome);
+  const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
   const r = outcome.ok ? outcome.result : null;
 
@@ -134,10 +138,10 @@ export function CustomsCalculator() {
     resetChoices();
   }
 
-  const ageLabel = AGE_OPTIONS.find((o) => o.value === age)?.label ?? "";
-  const fuelLabel = FUEL_OPTIONS.find((o) => o.value === fuel)?.label ?? "";
-  const charges = r
-    ? [
+  const ageLabel = t.options(AGE_OPTIONS).find((o) => o.value === age)?.label ?? "";
+  const fuelLabel = t.options(FUEL_OPTIONS).find((o) => o.value === fuel)?.label ?? "";
+  const charges: { label: MsgKey; amount: number }[] = r
+    ? ([
         { label: "Import duty", amount: r.duty },
         { label: "Excise", amount: r.excise },
         { label: "VAT", amount: r.vat },
@@ -146,26 +150,29 @@ export function CustomsCalculator() {
         { label: "Vehicle certificate", amount: r.certificateFee },
         { label: "Electronic service", amount: r.electronicServiceFee },
         { label: "Other fees", amount: r.otherFees },
-      ].filter((c) => c.amount > 0 || ["Import duty", "Excise", "VAT"].includes(c.label))
+      ].filter((c) => c.amount > 0 || ["Import duty", "Excise", "VAT"].includes(c.label)) as {
+        label: MsgKey;
+        amount: number;
+      }[])
     : [];
 
   const copyText =
     ready && r
       ? lines(
-          "CarMetric — Azerbaijan car customs estimate",
-          `Car: ${fuelLabel}${electric ? "" : `, ${form.values.engineCc} cm³`}, ${ageLabel.toLowerCase()}`,
-          `Customs value: ${azn(r.customsValue)}`,
-          ...charges.map((c) => `${c.label}: ${azn(c.amount)}`),
-          `Total customs charges: ${azn(r.totalCharges)}`,
-          `Car with transport and customs: ${azn(r.landedCost)}`,
-          "Estimate only; the State Customs Committee sets the final amount.",
+          t("CarMetric — Azerbaijan car customs estimate"),
+          `${t("Car")}: ${fuelLabel}${electric ? "" : `, ${form.values.engineCc} ${t("cm³")}`}, ${ageLabel.toLocaleLowerCase(f.locale)}`,
+          `${t("Customs value")}: ${azn(r.customsValue)}`,
+          ...charges.map((c) => `${t(c.label)}: ${azn(c.amount)}`),
+          `${t("Total customs charges")}: ${azn(r.totalCharges)}`,
+          `${t("Car, transport and customs")}: ${azn(r.landedCost)}`,
+          t("Estimate only; the State Customs Committee sets the final amount."),
         )
       : null;
 
   return (
     <CalculatorShell
       calculator="customs"
-      title="Customs cost"
+      title={t("Customs cost")}
       note={form.note}
       onReset={() => {
         form.reset();
@@ -173,46 +180,48 @@ export function CustomsCalculator() {
       }}
       onLoadExample={loadExample}
       copyText={copyText}
-      announcement={ready && r ? `Total customs charges ${azn(r.totalCharges)}` : ""}
+      announcement={ready && r ? `${t("Total customs charges")}: ${azn(r.totalCharges)}` : ""}
       form={
         <>
-          <CalculatorFormSection title="The car">
+          <CalculatorFormSection title={t("The car")}>
             <div className="sm:col-span-2">
               <SegmentedUnitControl
-                legend="Fuel type"
+                legend={t("Fuel type")}
                 value={fuel}
-                options={FUEL_OPTIONS}
+                options={t.options(FUEL_OPTIONS)}
                 onChange={setFuel}
               />
             </div>
             <SelectField
-              label="Age"
+              label={t("Age")}
               value={age}
-              options={AGE_OPTIONS}
+              options={t.options(AGE_OPTIONS)}
               onChange={setAge}
-              hint="Counted from the production date."
+              hint={t("Counted from the production date.")}
             />
             {!electric && (
               <NumberField
-                label="Engine capacity"
+                label={t("Engine capacity")}
                 required
                 {...field("engineCc")}
-                hint="In cm³: a 1.6 L engine is about 1600."
-                suffix={<UnitText>cm³</UnitText>}
+                hint={t("In cm³: a 1.6 L engine is about 1600.")}
+                suffix={<UnitText>{t("cm³")}</UnitText>}
               />
             )}
           </CalculatorFormSection>
           <CalculatorFormSection
-            title="Customs value"
-            description="Customs may use its own valuation if the declared price looks too low."
+            title={t("Customs value")}
+            description={t(
+              "Customs may use its own valuation if the declared price looks too low.",
+            )}
           >
             <NumberField
-              label="Car price"
+              label={t("Car price")}
               required
               {...field("carPrice")}
               suffix={
                 <InlineUnitSelect
-                  label="Price currency"
+                  label={t("Price currency")}
                   value={priceCurrency}
                   options={CURRENCY_OPTIONS}
                   onChange={setPriceCurrency}
@@ -220,36 +229,40 @@ export function CustomsCalculator() {
               }
             />
             <NumberField
-              label="Transport and insurance"
+              label={t("Transport and insurance")}
               {...field("shipping")}
-              hint="Up to the Azerbaijani border."
+              hint={t("Up to the Azerbaijani border.")}
               suffix={<UnitText>{priceCurrency}</UnitText>}
             />
             <NumberField
-              label="Exchange rate"
+              label={t("Exchange rate")}
               required
               {...field("usdRate")}
-              hint="Manat for 1 US dollar. Duty is set in dollars."
+              hint={t("Manat for 1 US dollar. Duty is set in dollars.")}
               suffix={<UnitText>AZN</UnitText>}
             />
           </CalculatorFormSection>
-          <CalculatorFormSection title="Exemptions and extras">
+          <CalculatorFormSection title={t("Exemptions and extras")}>
             <CheckboxField
-              label="Free-trade origin"
+              label={t("Free-trade origin")}
               checked={freeTradeOrigin}
               onChange={setFreeTradeOrigin}
-              hint="No import duty if the car was made in, and is shipped from, the same free-trade partner country and has a CT-1 certificate."
+              hint={t(
+                "No import duty if the car was made in, and is shipped from, the same free-trade partner country and has a CT-1 certificate.",
+              )}
             />
             <CheckboxField
-              label="Exempt from VAT"
+              label={t("Exempt from VAT")}
               checked={vatExempt}
               onChange={setVatExempt}
-              hint="Only if customs has confirmed it. The general exemption for electric and hybrid cars has ended."
+              hint={t(
+                "Only if customs has confirmed it. The general exemption for electric and hybrid cars has ended.",
+              )}
             />
             <NumberField
-              label="Other fees"
+              label={t("Other fees")}
               {...field("otherFees")}
-              hint="Broker, expertise, registration, plates."
+              hint={t("Broker, expertise, registration, plates.")}
               suffix={<UnitText>AZN</UnitText>}
             />
           </CalculatorFormSection>
@@ -259,77 +272,56 @@ export function CustomsCalculator() {
         ready && r ? (
           <>
             <ResultSummaryCard
-              label="Total customs charges"
+              label={t("Total customs charges")}
               value={azn(r.totalCharges)}
-              sub="Paid on top of the car and its transport"
+              sub={t("Paid on top of the car and its transport")}
             />
             <StatGrid
               items={[
-                { label: "Customs value", value: azn(r.customsValue) },
-                { label: "Car, transport and customs", value: azn(r.landedCost) },
+                { label: t("Customs value"), value: azn(r.customsValue) },
+                { label: t("Car, transport and customs"), value: azn(r.landedCost) },
               ]}
             />
-            <WarningList warnings={outcome.warnings.map((w) => w.message)} />
+            <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             <BreakdownList
-              title="What you pay"
+              title={t("What you pay")}
               items={charges.map((c) => ({
-                label: c.label,
+                label: t(c.label),
                 value: azn(c.amount),
                 share: c.amount / r.totalCharges,
               }))}
-              total={{ label: "Total", value: azn(r.totalCharges) }}
+              total={{ label: t("Total"), value: azn(r.totalCharges) }}
             />
             <FormulaDisclosure>
-              <FormulaLine>
-                Customs value = {azn(r.carPrice)} + {azn(r.shipping)} = {azn(r.customsValue)}
-              </FormulaLine>
-              <FormulaLine>
-                Duty ={" "}
-                {freeTradeOrigin
-                  ? "none (free-trade origin)"
-                  : r.dutyUsdPerCc === undefined
-                    ? `customs value × ${f.pct(CUSTOMS_AZ.electricDuty[age === "upTo1" || age === "from1To3" ? "new" : "used"], 0)} = ${azn(r.duty)}`
-                    : `${f.num(numbers.engineCc ?? 0, 0)} cm³ × $${r.dutyUsdPerCc} × ${numbers.usdRate} = ${azn(r.duty)}`}
-              </FormulaLine>
-              <FormulaLine>
-                Excise ={" "}
-                {electric
-                  ? "none for electric cars"
-                  : `${azn(r.exciseBase)} by engine size × ${r.exciseCoefficient} for age = ${azn(r.excise)}`}
-              </FormulaLine>
-              <FormulaLine>
-                VAT ={" "}
-                {vatExempt
-                  ? "exempt"
-                  : `(${azn(r.customsValue)} + ${azn(r.duty)} + ${azn(r.excise)} + ${azn(r.clearanceFee + r.certificateFee)} fees) × ${f.pct(CUSTOMS_AZ.vatRate, 0)} = ${azn(r.vat)}`}
-              </FormulaLine>
+              <FormulaLine>{`${t("Customs value")} = ${azn(r.carPrice)} + ${azn(r.shipping)} = ${azn(r.customsValue)}`}</FormulaLine>
+              <FormulaLine>{`${t("Import duty")} = ${freeTradeOrigin ? t("none (free-trade origin)") : r.dutyUsdPerCc === undefined ? `${t("customs value")} × ${f.pct(CUSTOMS_AZ.electricDuty[age === "upTo1" || age === "from1To3" ? "new" : "used"], 0)} = ${azn(r.duty)}` : `${f.num(numbers.engineCc ?? 0, 0)} ${t("cm³")} × $${f.num(r.dutyUsdPerCc)} × ${f.num(numbers.usdRate ?? 0, 4)} = ${azn(r.duty)}`}`}</FormulaLine>
+              <FormulaLine>{`${t("Excise")} = ${electric ? t("none for electric cars") : t("{base} by engine size × {coefficient} for age = {total}", { base: azn(r.exciseBase), coefficient: f.num(r.exciseCoefficient), total: azn(r.excise) })}`}</FormulaLine>
+              <FormulaLine>{`${t("VAT")} = ${vatExempt ? t("exempt") : t("({value} + {duty} + {excise} + {fees} fees) × {rate} = {total}", { value: azn(r.customsValue), duty: azn(r.duty), excise: azn(r.excise), fees: azn(r.clearanceFee + r.certificateFee), rate: f.pct(CUSTOMS_AZ.vatRate, 0), total: azn(r.vat) })}`}</FormulaLine>
             </FormulaDisclosure>
             <p className="text-sm text-muted">
-              Rates for {CUSTOMS_AZ.asOf}. Confirm the amount on the{" "}
-              <a
-                href={CUSTOMS_AZ.officialCalculatorUrl}
-                className="text-accent-text underline underline-offset-4"
-                rel="noreferrer"
-                target="_blank"
-              >
-                State Customs Committee site
-              </a>{" "}
-              before you buy.
+              {inline(
+                t(
+                  "Rates for {year}. Confirm the amount on the [State Customs Committee site]({url}) before you buy.",
+                  { year: CUSTOMS_AZ.asOf, url: CUSTOMS_AZ.officialCalculatorUrl },
+                ),
+              )}
             </p>
             <PrintInputs
               items={[
-                { label: "Fuel type", value: fuelLabel },
-                { label: "Age", value: ageLabel },
+                { label: t("Fuel type"), value: fuelLabel },
+                { label: t("Age"), value: ageLabel },
                 ...(electric
                   ? []
-                  : [{ label: "Engine capacity", value: `${form.values.engineCc} cm³` }]),
-                { label: "Car price", value: `${form.values.carPrice} ${priceCurrency}` },
+                  : [
+                      { label: t("Engine capacity"), value: `${form.values.engineCc} ${t("cm³")}` },
+                    ]),
+                { label: t("Car price"), value: `${form.values.carPrice} ${priceCurrency}` },
               ]}
             />
           </>
         ) : (
           <EmptyResultState
-            missing={missingFields(outcome, LABELS)}
+            missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
             onLoadExample={loadExample}
           />

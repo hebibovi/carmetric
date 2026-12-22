@@ -1,4 +1,6 @@
-import type { Option } from "@/components/forms/fields";
+type Option<T extends string> = { value: T; label: MsgKey };
+
+import type { Msg, MsgKey, Translate } from "@/lib/i18n/translate";
 import type {
   ConsumptionUnit,
   DistanceUnit,
@@ -30,16 +32,22 @@ export const EV_EFFICIENCY_OPTIONS: readonly Option<EvEfficiencyUnit>[] = [
   { value: "kWh/100mi", label: "kWh/100 mi" },
 ];
 
-export const VOLUME_WORD: Record<VolumeUnit, string> = { L: "litre", gal: "US gallon" };
-export const VOLUME_SHORT: Record<VolumeUnit, string> = { L: "L", gal: "gal" };
+export const VOLUME_PER: Record<VolumeUnit, MsgKey> = { L: "per litre", gal: "per US gallon" };
+export const VOLUME_SHORT: Record<VolumeUnit, MsgKey> = { L: "L", gal: "gal" };
 
 /** Labels of required fields that are still empty, for the empty-result state. */
 export function missingFields<F extends string, R>(
   outcome: CalcOutcome<R, F>,
-  labels: Partial<Record<F, string>>,
+  labels: Partial<Record<F, MsgKey | Msg>>,
+  t: Translate,
 ): string[] {
   if (outcome.ok) return [];
-  return outcome.errors.filter((e) => e.code === "required").map((e) => labels[e.field] ?? e.field);
+  return outcome.errors
+    .filter((e) => e.code === "required")
+    .map((e) => {
+      const label = labels[e.field];
+      return label ? t(label) : e.field;
+    });
 }
 
 export function hasNonRequiredErrors<R, F extends string>(

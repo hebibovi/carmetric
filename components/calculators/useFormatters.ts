@@ -8,12 +8,13 @@ import {
   formatPercent,
   formatUnitPrice,
 } from "@/lib/formatting/format";
-import { useLocale, usePreferences } from "@/lib/storage/preferences";
+import { useNumberLocale } from "@/lib/i18n/client";
+import { usePreferences } from "@/lib/storage/preferences";
 
-/** Formatting helpers bound to the user's locale and selected currency. */
+/** Formatting helpers bound to the page language and selected currency. */
 export function useFormatters() {
   const { currency } = usePreferences();
-  const locale = useLocale();
+  const locale = useNumberLocale();
   return useMemo(
     () => ({
       currency,

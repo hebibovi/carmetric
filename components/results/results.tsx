@@ -1,5 +1,6 @@
 "use client";
 
+import { useNumberLocale, useT } from "@/lib/i18n/client";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatPercent } from "@/lib/formatting/format";
 import { track } from "@/lib/analytics";
@@ -62,6 +63,7 @@ export function BreakdownList({
   items: BreakdownItem[];
   total?: { label: string; value: string };
 }) {
+  const locale = useNumberLocale();
   return (
     <div>
       <h3 className="text-[0.95rem] font-semibold text-ink">{title}</h3>
@@ -73,7 +75,7 @@ export function BreakdownList({
                 {item.label}
                 {item.share !== undefined && (
                   <span className="tabular ml-2 text-sm text-muted">
-                    {formatPercent(item.share, 0)}
+                    {formatPercent(item.share, 0, locale)}
                   </span>
                 )}
               </span>
@@ -105,10 +107,11 @@ export function BreakdownList({
 }
 
 export function FormulaDisclosure({ children }: { children: ReactNode }) {
+  const t = useT();
   return (
     <details className="group rounded-[var(--radius-control)] border border-line bg-bg/40 print:hidden">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-        How this was calculated
+        {t("How this was calculated")}
         <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-45">
           +
         </span>
@@ -134,14 +137,15 @@ export function EmptyResultState({
   hasErrors: boolean;
   onLoadExample: () => void;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-4" data-testid="empty-result">
       <p className="font-display text-[1.6rem] leading-tight font-semibold text-ink">
-        {hasErrors ? "Fix the highlighted fields" : "Your result appears here"}
+        {t(hasErrors ? "Fix the highlighted fields" : "Your result appears here")}
       </p>
       {missing.length > 0 && (
         <div>
-          <p className="text-[0.95rem] text-muted">Still needed:</p>
+          <p className="text-[0.95rem] text-muted">{t("Still needed:")}</p>
           <ul className="mt-1.5 flex flex-wrap gap-2">
             {missing.map((m) => (
               <li
@@ -155,20 +159,21 @@ export function EmptyResultState({
         </div>
       )}
       <p className="text-[0.95rem] text-muted">
-        Results update as you type. Enter the prices you actually pay.
+        {t("Results update as you type. Enter the prices you actually pay.")}
       </p>
       <button
         type="button"
         onClick={onLoadExample}
         className="w-fit text-[0.95rem] font-medium text-accent-text underline underline-offset-4 hover:no-underline print:hidden"
       >
-        Try an illustrative example
+        {t("Try an illustrative example")}
       </button>
     </div>
   );
 }
 
 export function WarningList({ warnings }: { warnings: string[] }) {
+  const t = useT();
   if (warnings.length === 0) return null;
   return (
     <ul className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-warning/40 bg-warning/10 p-3 text-sm text-ink">
@@ -178,7 +183,7 @@ export function WarningList({ warnings }: { warnings: string[] }) {
             ?
           </span>
           <span>
-            <span className="sr-only">Check: </span>
+            <span className="sr-only">{t("Check:")} </span>
             {w}
           </span>
         </li>
@@ -197,6 +202,7 @@ export function CopyResultButton({
   text: string | null;
   calculator: CalculatorId;
 }) {
+  const t = useT();
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -217,18 +223,18 @@ export function CopyResultButton({
   return (
     <>
       <button type="button" className={buttonClass} disabled={!text} onClick={copy}>
-        {status === "copied" ? "Copied" : "Copy result"}
+        {t(status === "copied" ? "Copied" : "Copy result")}
       </button>
       <span role="status" aria-live="polite" className="sr-only">
         {status === "copied"
-          ? "Result copied to clipboard."
+          ? t("Result copied to clipboard.")
           : status === "failed"
-            ? "Copy failed. Select the result text and copy it manually."
+            ? t("Copy failed. Select the result text and copy it manually.")
             : ""}
       </span>
       {status === "failed" && (
         <span className="text-sm text-danger" aria-hidden="true">
-          Copy failed — select and copy manually.
+          {t("Copy failed — select and copy manually.")}
         </span>
       )}
     </>
@@ -236,6 +242,7 @@ export function CopyResultButton({
 }
 
 export function PrintResultButton({ disabled }: { disabled?: boolean }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -243,17 +250,18 @@ export function PrintResultButton({ disabled }: { disabled?: boolean }) {
       disabled={disabled}
       onClick={() => window.print()}
     >
-      Print
+      {t("Print")}
     </button>
   );
 }
 
 /** Inputs summary, shown only when printing so the printout is self-explanatory. */
 export function PrintInputs({ items }: { items: { label: string; value: string }[] }) {
+  const t = useT();
   if (items.length === 0) return null;
   return (
     <div className="hidden print:block">
-      <h3 className="font-semibold">Inputs used</h3>
+      <h3 className="font-semibold">{t("Inputs used")}</h3>
       <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
         {items.map((i) => (
           <div key={i.label} className="contents">

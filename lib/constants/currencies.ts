@@ -1,6 +1,8 @@
+import type { MsgKey } from "@/lib/i18n/translate";
+
 export interface CurrencyOption {
   code: string;
-  name: string;
+  name: MsgKey;
 }
 
 /** Suggested ISO 4217 currencies. Extend this list freely. */

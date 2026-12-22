@@ -1,12 +1,15 @@
-import Link from "next/link";
+"use client";
+
+import { LocaleLink, useT } from "@/lib/i18n/client";
 
 /** Gauge-arc mark + wordmark. */
 export function Logo() {
+  const t = useT();
   return (
-    <Link
+    <LocaleLink
       href="/"
       className="flex items-center gap-2.5 rounded-md text-ink"
-      aria-label="CarMetric home"
+      aria-label={t("CarMetric home")}
     >
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <path
@@ -30,6 +33,6 @@ export function Logo() {
       <span className="font-display text-[1.45rem] leading-none font-semibold tracking-tight">
         CarMetric
       </span>
-    </Link>
+    </LocaleLink>
   );
 }

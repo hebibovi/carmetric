@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   // every route without clashing with the about/ folder Next also writes.
   trailingSlash: true,
   images: { unoptimized: true },
+  // Every page lives under /[lang], so the 404 page is a document of its own.
+  experimental: { globalNotFound: true },
   turbopack: {
     rules: {
       "*.css": {

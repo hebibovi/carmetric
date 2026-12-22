@@ -29,13 +29,15 @@ import {
 import { CalculatorShell } from "./CalculatorShell";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
+import { useT } from "@/lib/i18n/client";
+import type { Msg, MsgKey } from "@/lib/i18n/translate";
 import { DISTANCE_OPTIONS, hasNonRequiredErrors, lines, missingFields } from "./shared";
 
 interface ItemConfig {
   id: MaintenanceItemId;
   bases: readonly MaintenanceBasis[];
   defaultBasis: MaintenanceBasis;
-  hint?: string;
+  hint?: MsgKey;
 }
 
 const ITEMS: readonly ItemConfig[] = [
@@ -73,11 +75,14 @@ const FIELDS = [
   ]),
 ] as MaintenanceField[];
 
-const LABELS: Partial<Record<MaintenanceField, string>> = { annualDistance: "Annual distance" };
+const LABELS: Partial<Record<MaintenanceField, MsgKey | Msg>> = {
+  annualDistance: "Annual distance",
+};
 for (const i of ITEMS) {
-  LABELS[`${i.id}.cost`] = `${MAINTENANCE_ITEM_LABELS[i.id]} cost`;
-  LABELS[`${i.id}.frequencyMonths`] = `${MAINTENANCE_ITEM_LABELS[i.id]} frequency`;
-  LABELS[`${i.id}.intervalDistance`] = `${MAINTENANCE_ITEM_LABELS[i.id]} interval`;
+  const params = { item: { key: MAINTENANCE_ITEM_LABELS[i.id] } };
+  LABELS[`${i.id}.cost`] = { key: "{item} cost", params };
+  LABELS[`${i.id}.frequencyMonths`] = { key: "{item} frequency", params };
+  LABELS[`${i.id}.intervalDistance`] = { key: "{item} interval", params };
 }
 
 const unitsForSystem = (system: "metric" | "us") => ({
@@ -125,7 +130,7 @@ const EXAMPLES = {
   },
 };
 
-const BASIS_LABEL: Record<MaintenanceBasis, string> = {
+const BASIS_LABEL: Record<MaintenanceBasis, MsgKey> = {
   months: "By time",
   distance: "By distance",
   annual: "Per year",
@@ -143,8 +148,10 @@ export function MaintenanceCalculator() {
   const [bases, setBases] = useState(DEFAULT_BASES);
   const [period, setPeriod] = useState<Period>("monthly");
   const f = useFormatters();
+  const t = useT();
   const { numbers, units } = form;
   const dist = units.distance;
+  const du = t(dist);
 
   const outcome = useMemo(
     () =>
@@ -161,7 +168,7 @@ export function MaintenanceCalculator() {
       }),
     [numbers, dist, bases],
   );
-  const { errors, warnings } = fieldMessages(form, outcome);
+  const { errors, warnings } = fieldMessages(form, outcome, t);
   const r = outcome.ok ? outcome.result : null;
   const hasAnyItem = r ? r.lines.length > 0 || r.notIncluded.length > 0 : false;
   const ready = outcome.ok && !form.hasParseErrors && hasAnyItem;
@@ -176,25 +183,32 @@ export function MaintenanceCalculator() {
 
   const describe = (id: MaintenanceItemId) => {
     const basis = bases[id];
-    if (basis === "months") return `every ${f.num(numbers[`${id}.frequencyMonths`] ?? 0)} months`;
+    if (basis === "months")
+      return t("every {n} months", { n: f.num(numbers[`${id}.frequencyMonths`] ?? 0) });
     if (basis === "distance")
-      return `every ${f.num(numbers[`${id}.intervalDistance`] ?? 0, 0)} ${dist}`;
-    return "per year";
+      return t("every {distance}", {
+        distance: `${f.num(numbers[`${id}.intervalDistance`] ?? 0, 0)} ${du}`,
+      });
+    return t("per year");
   };
+
+  const notIncluded = (r?.notIncluded ?? [])
+    .map((n) => t(MAINTENANCE_ITEM_LABELS[n.id]))
+    .join(", ");
 
   const copyText =
     ready && r
       ? lines(
-          "CarMetric — Maintenance budget",
-          `Monthly budget: ${f.money(r.monthlyBudget)}`,
-          `Annual budget: ${f.money(r.annualBudget)}`,
+          t("CarMetric — Maintenance budget"),
+          `${t("Monthly budget")}: ${f.money(r.monthlyBudget)}`,
+          `${t("Annual budget")}: ${f.money(r.annualBudget)}`,
           ...r.lines.map(
             (l) =>
-              `  ${MAINTENANCE_ITEM_LABELS[l.id]}: ${f.money(l.annual)}/year (${f.money(l.eventCost)} ${describe(l.id)})`,
+              `  ${t(MAINTENANCE_ITEM_LABELS[l.id])}: ${f.money(l.annual)} ${t("per year")} (${f.money(l.eventCost)} ${describe(l.id)})`,
           ),
           r.notIncluded.length > 0 &&
-            `Not included (needs annual distance): ${r.notIncluded.map((n) => MAINTENANCE_ITEM_LABELS[n.id]).join(", ")}`,
-          "Budgeting estimate only — not a service schedule or mechanical diagnosis.",
+            t("Not included (needs annual distance): {items}", { items: notIncluded }),
+          t("Budgeting estimate only — not a service schedule or mechanical diagnosis."),
         )
       : null;
 
@@ -210,42 +224,47 @@ export function MaintenanceCalculator() {
   return (
     <CalculatorShell
       calculator="maintenance"
-      title="Maintenance budget"
+      title={t("Maintenance budget")}
       note={form.note}
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
       announcement={
         ready && r
-          ? `Maintenance budget ${f.money(r.monthlyBudget)} per month, ${f.money(r.annualBudget)} per year`
+          ? t("Maintenance budget {monthly} per month, {annual} per year", {
+              monthly: f.money(r.monthlyBudget),
+              annual: f.money(r.annualBudget),
+            })
           : ""
       }
       form={
         <>
           <CalculatorFormSection
-            title="Your driving"
-            description="Only needed for items you budget by distance."
+            title={t("Your driving")}
+            description={t("Only needed for items you budget by distance.")}
           >
             <NumberField
-              label="Distance per year"
+              label={t("Distance per year")}
               {...field("annualDistance")}
               suffix={
                 <InlineUnitSelect
-                  label="Distance unit"
+                  label={t("Distance unit")}
                   value={dist}
-                  options={DISTANCE_OPTIONS}
+                  options={t.options(DISTANCE_OPTIONS)}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
             />
           </CalculatorFormSection>
           <CalculatorFormSection
-            title="Service items"
-            description="Enter what each job costs you and how often you expect it. Use your owner’s manual and your garage’s quotes — CarMetric does not supply service intervals. Leave an item empty to skip it."
+            title={t("Service items")}
+            description={t(
+              "Enter what each job costs you and how often you expect it. Use your owner’s manual and your garage’s quotes — CarMetric does not supply service intervals. Leave an item empty to skip it.",
+            )}
           >
             {ITEMS.map((item) => {
               const basis = bases[item.id];
-              const label = MAINTENANCE_ITEM_LABELS[item.id];
+              const label = t(MAINTENANCE_ITEM_LABELS[item.id]);
               return (
                 <fieldset
                   key={item.id}
@@ -255,34 +274,34 @@ export function MaintenanceCalculator() {
                   {item.bases.length > 1 && (
                     <div className="sm:col-span-2">
                       <SegmentedUnitControl
-                        legend={`How ${label.toLowerCase()} recurs`}
+                        legend={t("{item}: how it recurs", { item: label })}
                         hideLegend
                         value={basis}
-                        options={item.bases.map((b) => ({ value: b, label: BASIS_LABEL[b] }))}
+                        options={item.bases.map((b) => ({ value: b, label: t(BASIS_LABEL[b]) }))}
                         onChange={(b) => setBases((prev) => ({ ...prev, [item.id]: b }))}
                       />
                     </div>
                   )}
                   <NumberField
-                    label={basis === "annual" ? "Amount per year" : "Cost each time"}
+                    label={basis === "annual" ? t("Amount per year") : t("Cost each time")}
                     prefix={f.symbol}
-                    hint={item.hint}
+                    hint={item.hint && t(item.hint)}
                     {...field(`${item.id}.cost`)}
                   />
                   {basis === "months" && (
                     <NumberField
-                      label="Every"
-                      optionalLabel="needed with a cost"
+                      label={t("Every")}
+                      optionalLabel={t("needed with a cost")}
                       {...field(`${item.id}.frequencyMonths`)}
-                      suffix={<UnitText>months</UnitText>}
+                      suffix={<UnitText>{t("months")}</UnitText>}
                     />
                   )}
                   {basis === "distance" && (
                     <NumberField
-                      label="Every"
-                      optionalLabel="needed with a cost"
+                      label={t("Every")}
+                      optionalLabel={t("needed with a cost")}
                       {...field(`${item.id}.intervalDistance`)}
-                      suffix={<UnitText>{dist}</UnitText>}
+                      suffix={<UnitText>{du}</UnitText>}
                     />
                   )}
                 </fieldset>
@@ -296,77 +315,90 @@ export function MaintenanceCalculator() {
           <>
             <div className="print:hidden">
               <SegmentedUnitControl
-                legend="Planning period"
+                legend={t("Planning period")}
                 value={period}
                 onChange={setPeriod}
                 options={[
-                  { value: "monthly", label: "Monthly" },
-                  { value: "annual", label: "Annual" },
+                  { value: "monthly", label: t("Monthly") },
+                  { value: "annual", label: t("Annual") },
                 ]}
               />
             </div>
             <ResultSummaryCard
-              label={period === "monthly" ? "Set aside each month" : "Budget per year"}
+              label={period === "monthly" ? t("Set aside each month") : t("Budget per year")}
               value={f.money(period === "monthly" ? r.monthlyBudget : r.annualBudget)}
               sub={
                 period === "monthly"
-                  ? `${f.money(r.annualBudget)} per year`
-                  : `${f.money(r.monthlyBudget)} per month`
+                  ? `${f.money(r.annualBudget)} ${t("per year")}`
+                  : `${f.money(r.monthlyBudget)} ${t("per month")}`
               }
             />
             <StatGrid
               items={[
-                { label: "Items included", value: String(r.lines.length) },
+                { label: t("Items included"), value: String(r.lines.length) },
                 ...(r.costPerDistanceUnit !== undefined
-                  ? [{ label: `Per ${dist} driven`, value: f.unitPrice(r.costPerDistanceUnit) }]
+                  ? [
+                      {
+                        label: t("Per {unit} driven", { unit: du }),
+                        value: f.unitPrice(r.costPerDistanceUnit),
+                      },
+                    ]
                   : []),
               ]}
             />
             {r.notIncluded.length > 0 && (
               <WarningList
                 warnings={[
-                  `Not included — add your annual distance to estimate: ${r.notIncluded
-                    .map((n) => MAINTENANCE_ITEM_LABELS[n.id])
-                    .join(", ")}.`,
+                  t("Not included — add your annual distance to estimate: {items}.", {
+                    items: notIncluded,
+                  }),
                 ]}
               />
             )}
-            <WarningList warnings={outcome.warnings.map((w) => w.message)} />
+            <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             <BreakdownList
-              title={period === "monthly" ? "Per month, by item" : "Per year, by item"}
+              title={period === "monthly" ? t("Per month, by item") : t("Per year, by item")}
               items={r.lines.map((l) => ({
-                label: MAINTENANCE_ITEM_LABELS[l.id],
+                label: t(MAINTENANCE_ITEM_LABELS[l.id]),
                 value: f.money(period === "monthly" ? l.monthly : l.annual),
                 share: r.annualBudget > 0 ? l.annual / r.annualBudget : 0,
                 note:
                   l.basis === "annual"
-                    ? "Annual amount"
+                    ? t("Annual amount")
                     : `${f.money(l.eventCost)} ${describe(l.id)}, ${
                         Math.abs(l.eventsPerYear - 1) < 1e-9
-                          ? "once a year"
-                          : `about ${f.num(l.eventsPerYear, 2)} times a year`
+                          ? t("once a year")
+                          : t("about {n} times a year", { n: f.num(l.eventsPerYear, 2) })
                       }`,
               }))}
             />
             <FormulaDisclosure>
-              <FormulaLine>By time: annual cost = cost × 12 ÷ months between services.</FormulaLine>
               <FormulaLine>
-                By distance: annual cost = cost × annual distance ÷ distance between services.
+                {t("By time: annual cost = cost × 12 ÷ months between services.")}
               </FormulaLine>
               <FormulaLine>
-                Per year amounts are used as entered, never annualised twice.
+                {t(
+                  "By distance: annual cost = cost × annual distance ÷ distance between services.",
+                )}
               </FormulaLine>
               <FormulaLine>
-                Monthly budget = {f.money(r.annualBudget)} ÷ 12 = {f.money(r.monthlyBudget)}
+                {t("Per year amounts are used as entered, never annualised twice.")}
+              </FormulaLine>
+              <FormulaLine>
+                {t("Monthly budget = {annual} ÷ 12 = {monthly}", {
+                  annual: f.money(r.annualBudget),
+                  monthly: f.money(r.monthlyBudget),
+                })}
               </FormulaLine>
             </FormulaDisclosure>
             <p className="text-sm text-muted">
-              Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and
-              use. This is a budgeting estimate, not a service schedule or mechanical diagnosis.
+              {t(
+                "Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and use. This is a budgeting estimate, not a service schedule or mechanical diagnosis.",
+              )}
             </p>
             <PrintInputs
               items={r.lines.map((l) => ({
-                label: MAINTENANCE_ITEM_LABELS[l.id],
+                label: t(MAINTENANCE_ITEM_LABELS[l.id]),
                 value: `${f.money(l.eventCost)} ${describe(l.id)}`,
               }))}
             />
@@ -375,8 +407,8 @@ export function MaintenanceCalculator() {
           <EmptyResultState
             missing={
               outcome.ok && !hasAnyItem
-                ? ["At least one item cost"]
-                : missingFields(outcome, LABELS)
+                ? [t("At least one item cost")]
+                : missingFields(outcome, LABELS, t)
             }
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
             onLoadExample={loadExample}

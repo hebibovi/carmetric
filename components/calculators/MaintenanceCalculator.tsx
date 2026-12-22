@@ -44,11 +44,11 @@ const ITEMS: readonly ItemConfig[] = [
   { id: "oil", bases: ["months", "distance"], defaultBasis: "months" },
   {
     id: "tyres",
-    bases: ["distance", "months"],
+    bases: ["months", "distance"],
     defaultBasis: "distance",
     hint: "Cost of a full set.",
   },
-  { id: "brakes", bases: ["distance", "months"], defaultBasis: "distance" },
+  { id: "brakes", bases: ["months", "distance"], defaultBasis: "distance" },
   { id: "battery", bases: ["months", "distance"], defaultBasis: "months" },
   {
     id: "fluids",
@@ -268,7 +268,7 @@ export function MaintenanceCalculator() {
               return (
                 <fieldset
                   key={item.id}
-                  className="grid gap-4 rounded-[var(--radius-control)] border border-line p-4 sm:col-span-2 sm:grid-cols-2"
+                  className="field-grid grid gap-4 rounded-[var(--radius-control)] border border-line p-4 sm:col-span-2 sm:grid-cols-2"
                 >
                   <legend className="px-1 font-semibold text-ink">{label}</legend>
                   {item.bases.length > 1 && (

@@ -8,7 +8,7 @@ import { track } from "@/lib/analytics";
 import type { UnitSystem } from "@/lib/conversions/units";
 
 const selectClass =
-  "h-10 cursor-pointer rounded-[var(--radius-control)] border border-line-strong bg-surface px-2.5 text-[0.95rem] text-ink outline-none hover:border-accent focus-visible:border-accent";
+  "select-arrow h-11 min-w-0 cursor-pointer truncate rounded-[var(--radius-control)] border border-control bg-surface pr-8 pl-3 text-base text-ink outline-none hover:border-focus focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus lg:h-10 lg:text-[0.95rem]";
 
 export function UnitSystemSelect({ compact }: { compact?: boolean }) {
   const { unitSystem } = usePreferences();
@@ -73,7 +73,7 @@ export function ThemeToggle() {
         setPreferences({ theme: next });
         track("theme_changed", { theme: next });
       }}
-      className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] border border-line-strong text-ink hover:border-accent"
+      className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] border border-line-strong text-ink hover:border-focus"
       aria-label={label}
       title={label}
       data-testid="theme-toggle"

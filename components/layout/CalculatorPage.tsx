@@ -179,7 +179,7 @@ export function RelatedCalculatorCard({
   return (
     <LocaleLink
       href={href}
-      className="group block border-l-2 border-line-strong py-1 pl-4 hover:border-accent"
+      className="group block border-l-2 border-line-strong py-1 pl-4 hover:border-focus"
     >
       <span className="block font-semibold text-ink group-hover:text-accent-text">{name}</span>
       <span className="mt-1 block text-[0.95rem] text-muted">{question}</span>

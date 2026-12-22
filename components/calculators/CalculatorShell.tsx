@@ -49,7 +49,7 @@ export function CalculatorShell({
             <button
               type="button"
               onClick={onLoadExample}
-              className="h-10 rounded-[var(--radius-control)] border border-line-strong px-4 text-[0.95rem] font-medium text-ink hover:border-accent"
+              className="h-10 rounded-[var(--radius-control)] border border-line-strong px-4 text-[0.95rem] font-medium text-ink hover:border-focus"
             >
               {t("Load example")}
             </button>

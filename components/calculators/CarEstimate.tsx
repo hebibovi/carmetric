@@ -155,7 +155,7 @@ export function CarEstimate() {
                 key={p.id}
                 type="button"
                 onClick={() => form.fill("fuelPrice", fromPricePerLitre(p.pricePerLitre, vol))}
-                className="min-h-9 rounded-full border border-line-strong px-3 text-ink hover:border-accent"
+                className="min-h-9 rounded-full border border-line-strong px-3 text-ink hover:border-focus"
               >
                 {t(p.label)} {formatNumber(p.pricePerLitre, 2, f.locale, 2)}
               </button>

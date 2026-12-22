@@ -189,32 +189,32 @@ export function LoanCalculator() {
               suffix={<UnitText>%</UnitText>}
               hint={t("Annual percentage rate. 0 is allowed.")}
             />
-            <div className="flex flex-col gap-2">
-              <NumberField
-                label={t("Loan term")}
-                required
-                integer
-                {...field("termMonths")}
-                suffix={<UnitText>{t("months")}</UnitText>}
-              />
-              <div
-                className="flex flex-wrap gap-1.5"
-                role="group"
-                aria-label={t("Common loan terms")}
-              >
-                {SUGGESTED_TERMS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={form.values.termMonths === String(t)}
-                    onClick={() => form.setValue("termMonths", String(t))}
-                    className="h-9 min-w-11 rounded-full border border-line-strong px-2.5 text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <NumberField
+              label={t("Loan term")}
+              required
+              integer
+              {...field("termMonths")}
+              suffix={<UnitText>{t("months")}</UnitText>}
+              shortcuts={
+                <div
+                  className="flex flex-wrap gap-1.5"
+                  role="group"
+                  aria-label={t("Common loan terms")}
+                >
+                  {SUGGESTED_TERMS.map((months) => (
+                    <button
+                      key={months}
+                      type="button"
+                      aria-pressed={form.values.termMonths === String(months)}
+                      onClick={() => form.setValue("termMonths", String(months))}
+                      className="h-10 min-w-11 rounded-full border border-control px-2.5 text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
+                    >
+                      {months}
+                    </button>
+                  ))}
+                </div>
+              }
+            />
             <NumberField
               label={t("Extra monthly payment")}
               {...money}

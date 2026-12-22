@@ -124,7 +124,7 @@ export function VehiclePicker({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="field-grid grid grid-cols-1 gap-4 sm:grid-cols-2">
       <SelectField
         label={t("Make")}
         value={make}
@@ -197,9 +197,25 @@ export function VehicleLookup({
 }) {
   const t = useT();
   return (
-    <details className="rounded-[var(--radius-control)] border border-line-strong sm:col-span-2">
-      <summary className="cursor-pointer px-4 py-3 font-medium text-ink">
+    <details className="group rounded-[var(--radius-control)] border border-control sm:col-span-2">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
         {t("Don’t know your consumption? Find your car")}
+        <svg
+          width="12"
+          height="8"
+          viewBox="0 0 12 8"
+          aria-hidden="true"
+          className="shrink-0 transition-transform group-open:rotate-180"
+        >
+          <path
+            d="m1.5 1.5 4.5 4.5 4.5-4.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </summary>
       <div className="border-t border-line p-4">
         <VehiclePicker kind={kind} onSelect={(v) => v && onSelect(v)} />

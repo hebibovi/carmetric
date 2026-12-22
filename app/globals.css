@@ -10,6 +10,9 @@
   --surface-raised: #191f1b;
   --border: #28312b;
   --border-strong: #3a463e;
+  /* Edges of form controls: at least 3:1 against the surface. */
+  --control: #63716a;
+  --focus: #b7f34a;
   --text: #f2f5f1;
   --muted: #9aa59c;
   --accent: #b7f34a;
@@ -33,6 +36,8 @@
   --surface-raised: #efeee6;
   --border: #dcdbd0;
   --border-strong: #c4c3b6;
+  --control: #87867a;
+  --focus: #3d6a07;
   --text: #151a16;
   --muted: #5b625c;
   --accent: #b7f34a;
@@ -52,6 +57,8 @@
   --color-raised: var(--surface-raised);
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
+  --color-control: var(--control);
+  --color-focus: var(--focus);
   --color-ink: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
@@ -102,8 +109,55 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* One arrow for every select, instead of a different one per browser. */
+.select-arrow {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23909c94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  background-position: right 0.8rem center;
+  background-repeat: no-repeat;
+}
+
+/*
+ * Label, control and hint share rows with the neighbouring field, so controls stay
+ * level when one label wraps or only one field has a hint.
+ */
+@media (min-width: 40rem) {
+  .field-grid {
+    row-gap: 1rem;
+  }
+  .field-grid > .field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0.375rem;
+  }
+  .field-grid > .field > :first-child {
+    align-self: end;
+  }
+}
+
+.checkbox {
+  appearance: none;
+  border: 1.5px solid var(--control);
+  border-radius: 6px;
+  background: var(--surface) center / 14px no-repeat;
+}
+.checkbox:hover {
+  border-color: var(--focus);
+}
+.checkbox:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%230b0d0c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E");
+}
+@media (forced-colors: active) {
+  .checkbox {
+    appearance: auto;
+  }
 }
 
 /* Long-form content (methodology, FAQs, legal pages). */

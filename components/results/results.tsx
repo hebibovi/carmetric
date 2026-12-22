@@ -193,7 +193,7 @@ export function WarningList({ warnings }: { warnings: string[] }) {
 }
 
 const buttonClass =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-line-strong bg-surface px-4 text-[0.95rem] font-medium text-ink transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-line-strong bg-surface px-4 text-[0.95rem] font-medium text-ink transition-colors hover:border-focus disabled:cursor-not-allowed disabled:opacity-50";
 
 export function CopyResultButton({
   text,

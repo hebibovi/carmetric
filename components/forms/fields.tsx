@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useRef } from "react";
 import { InputError, InputWarning } from "./InputError";
 
 const controlBase =
@@ -17,6 +17,8 @@ export interface NumberFieldProps {
   /** Usually the currency symbol. */
   prefix?: ReactNode;
   hint?: ReactNode;
+  /** Buttons that fill in common values. */
+  shortcuts?: ReactNode;
   error?: string;
   warning?: string;
   required?: boolean;
@@ -34,6 +36,7 @@ export function NumberField({
   suffix,
   prefix,
   hint,
+  shortcuts,
   error,
   warning,
   required,
@@ -43,6 +46,7 @@ export function NumberField({
   name,
 }: NumberFieldProps) {
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const t = useT();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -59,7 +63,7 @@ export function NumberField({
       .join(" ") || undefined;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="field flex min-w-0 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-[0.95rem]">
         <label htmlFor={id} className="font-medium text-ink">
           {label}
@@ -71,16 +75,26 @@ export function NumberField({
         )}
       </div>
       <div
-        className={`flex items-stretch overflow-hidden rounded-[var(--radius-control)] border bg-surface transition-colors focus-within:border-accent ${
-          error ? "border-danger" : "border-line-strong"
+        className={`flex items-stretch overflow-hidden rounded-[var(--radius-control)] border bg-surface transition-colors has-[input:focus]:ring-1 ${
+          error
+            ? "border-danger has-[input:focus]:ring-danger"
+            : "border-control has-[input:focus]:border-focus has-[input:focus]:ring-focus"
         }`}
       >
         {prefix && (
-          <span className="flex items-center pl-3 text-muted select-none" aria-hidden="true">
+          <span
+            className="flex cursor-text items-center pl-3 text-muted select-none"
+            aria-hidden="true"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              inputRef.current?.focus();
+            }}
+          >
             {prefix}
           </span>
         )}
         <input
+          ref={inputRef}
           id={id}
           name={name}
           type="text"
@@ -102,16 +116,19 @@ export function NumberField({
           </span>
         )}
       </div>
-      {hint && (
-        <p id={hintId} className="text-sm text-muted">
-          {hint}
-        </p>
-      )}
-      {error ? (
-        <InputError id={errorId}>{error}</InputError>
-      ) : warning ? (
-        <InputWarning id={warnId}>{warning}</InputWarning>
-      ) : null}
+      <div className="flex flex-col gap-1.5 empty:hidden">
+        {shortcuts}
+        {hint && (
+          <p id={hintId} className="text-sm text-muted">
+            {hint}
+          </p>
+        )}
+        {error ? (
+          <InputError id={errorId}>{error}</InputError>
+        ) : warning ? (
+          <InputWarning id={warnId}>{warning}</InputWarning>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -141,14 +158,7 @@ export function InlineUnitSelect<T extends string>({
   return (
     <select
       aria-label={label}
-      className="h-full cursor-pointer appearance-none bg-raised py-0 pr-8 pl-3 text-[0.95rem] text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-      style={{
-        backgroundImage:
-          "linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%)",
-        backgroundPosition: "right 14px center, right 9px center",
-        backgroundSize: "5px 5px, 5px 5px",
-        backgroundRepeat: "no-repeat",
-      }}
+      className="select-arrow h-full cursor-pointer bg-raised py-0 pr-9 pl-3 text-base text-ink sm:text-[0.95rem] outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
     >
@@ -181,7 +191,7 @@ export function SelectField<T extends string>({
 }) {
   const id = useId();
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="field flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-[0.95rem] font-medium text-ink">
         {label}
       </label>
@@ -191,7 +201,7 @@ export function SelectField<T extends string>({
         disabled={disabled}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(e) => onChange(e.target.value as T)}
-        className="h-12 w-full min-w-0 disabled:cursor-not-allowed disabled:opacity-60 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-ink outline-none focus:border-accent"
+        className="select-arrow h-12 w-full min-w-0 cursor-pointer truncate rounded-[var(--radius-control)] border border-control bg-surface pr-9 pl-3 text-ink outline-none focus:border-focus focus:ring-1 focus:ring-focus disabled:cursor-not-allowed disabled:border-line-strong disabled:text-muted"
       >
         {placeholder && (
           <option value="" disabled>
@@ -233,13 +243,13 @@ export function SegmentedUnitControl<T extends string>({
       <legend className={hideLegend ? "sr-only" : "mb-1.5 text-[0.95rem] font-medium text-ink"}>
         {legend}
       </legend>
-      <div className="inline-flex w-fit flex-wrap rounded-[var(--radius-control)] border border-line-strong bg-surface p-1">
+      <div className="flex w-full flex-wrap rounded-[var(--radius-control)] border border-control bg-surface p-1 sm:w-fit">
         {options.map((o) => {
           const checked = o.value === value;
           return (
             <label
               key={o.value}
-              className={`relative cursor-pointer rounded-[9px] px-3.5 py-2 text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[9px] px-3.5 py-2 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
                 checked ? "bg-accent font-semibold text-on-accent" : "text-muted hover:text-ink"
               }`}
             >
@@ -280,7 +290,7 @@ export function CheckboxField({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-1 size-5 shrink-0 cursor-pointer accent-[var(--accent-strong)]"
+        className="checkbox mt-0.5 size-6 shrink-0 cursor-pointer"
       />
       <div>
         <label htmlFor={id} className="cursor-pointer font-medium text-ink">
@@ -312,7 +322,7 @@ export function CalculatorFormSection({
         {title}
       </h2>
       {description && <p className="mt-1 max-w-[62ch] text-[0.95rem] text-muted">{description}</p>}
-      <div className="mt-4 grid gap-5 sm:grid-cols-2">{children}</div>
+      <div className="field-grid mt-4 grid gap-5 sm:grid-cols-2">{children}</div>
     </section>
   );
 }

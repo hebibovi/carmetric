@@ -20,6 +20,11 @@ export default function Page() {
         every other value you enter are not sent to CarMetric or anyone else, and they are not saved
         — reload the page and they are gone.
       </p>
+      <p>
+        When you choose a car make, your browser downloads that make’s consumption file from this
+        site. The host can therefore see which make’s file was requested, but not the model, the
+        year or anything you type.
+      </p>
 
       <h2>What is stored in your browser</h2>
       <p>

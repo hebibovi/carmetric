@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { calculateFuel, type FuelField } from "@/lib/calculations/fuel";
-import { fromLitres, UNIT_LABELS, unitDefaultsFor } from "@/lib/conversions/units";
+import { fromLitres, UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
+import { toInputString } from "@/lib/formatting/format";
 import { CalculatorFormSection, InlineUnitSelect, NumberField } from "@/components/forms/fields";
 import {
   BreakdownList,
@@ -15,6 +16,7 @@ import {
   WarningList,
 } from "@/components/results/results";
 import { CalculatorShell } from "./CalculatorShell";
+import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
 import {
@@ -129,6 +131,15 @@ export function FuelCalculator() {
             title="Vehicle and fuel"
             description="Use your car's real-world consumption and the price you actually pay. MPG means US MPG."
           >
+            <VehicleLookup
+              kind="fuel"
+              onSelect={(v) =>
+                form.setValue(
+                  "consumption",
+                  toInputString(fromLPer100Km(v.consumption.combined, units.consumption), 2),
+                )
+              }
+            />
             <NumberField
               label="Fuel consumption"
               required

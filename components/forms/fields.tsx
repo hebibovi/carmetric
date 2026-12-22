@@ -165,26 +165,37 @@ export function SelectField<T extends string>({
   options,
   onChange,
   hint,
+  placeholder,
+  disabled,
 }: {
   label: string;
   value: T;
   options: readonly Option<T>[];
   onChange: (value: T) => void;
   hint?: string;
+  /** Shown as an unselectable first entry while `value` is empty. */
+  placeholder?: string;
+  disabled?: boolean;
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-[0.95rem] font-medium text-ink">
         {label}
       </label>
       <select
         id={id}
         value={value}
+        disabled={disabled}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(e) => onChange(e.target.value as T)}
-        className="h-12 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-ink outline-none focus:border-accent"
+        className="h-12 w-full min-w-0 disabled:cursor-not-allowed disabled:opacity-60 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-ink outline-none focus:border-accent"
       >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

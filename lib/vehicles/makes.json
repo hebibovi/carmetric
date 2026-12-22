@@ -1,0 +1,318 @@
+{
+  "minYear": 2000,
+  "maxYear": 2020,
+  "makes": [
+    {
+      "name": "Acura",
+      "slug": "acura"
+    },
+    {
+      "name": "Alfa Romeo",
+      "slug": "alfa-romeo"
+    },
+    {
+      "name": "Aston Martin",
+      "slug": "aston-martin"
+    },
+    {
+      "name": "Audi",
+      "slug": "audi"
+    },
+    {
+      "name": "Azure Dynamics",
+      "slug": "azure-dynamics"
+    },
+    {
+      "name": "Bentley",
+      "slug": "bentley"
+    },
+    {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    {
+      "name": "BMW Alpina",
+      "slug": "bmw-alpina"
+    },
+    {
+      "name": "Bugatti",
+      "slug": "bugatti"
+    },
+    {
+      "name": "Buick",
+      "slug": "buick"
+    },
+    {
+      "name": "BYD",
+      "slug": "byd"
+    },
+    {
+      "name": "Cadillac",
+      "slug": "cadillac"
+    },
+    {
+      "name": "Chevrolet",
+      "slug": "chevrolet"
+    },
+    {
+      "name": "Chrysler",
+      "slug": "chrysler"
+    },
+    {
+      "name": "CODA Automotive",
+      "slug": "coda-automotive"
+    },
+    {
+      "name": "Daewoo",
+      "slug": "daewoo"
+    },
+    {
+      "name": "Dodge",
+      "slug": "dodge"
+    },
+    {
+      "name": "Ferrari",
+      "slug": "ferrari"
+    },
+    {
+      "name": "Fiat",
+      "slug": "fiat"
+    },
+    {
+      "name": "Fisker",
+      "slug": "fisker"
+    },
+    {
+      "name": "Ford",
+      "slug": "ford"
+    },
+    {
+      "name": "Genesis",
+      "slug": "genesis"
+    },
+    {
+      "name": "GMC",
+      "slug": "gmc"
+    },
+    {
+      "name": "Honda",
+      "slug": "honda"
+    },
+    {
+      "name": "Hummer",
+      "slug": "hummer"
+    },
+    {
+      "name": "Hyundai",
+      "slug": "hyundai"
+    },
+    {
+      "name": "Infiniti",
+      "slug": "infiniti"
+    },
+    {
+      "name": "Isuzu",
+      "slug": "isuzu"
+    },
+    {
+      "name": "Jaguar",
+      "slug": "jaguar"
+    },
+    {
+      "name": "Jeep",
+      "slug": "jeep"
+    },
+    {
+      "name": "Karma",
+      "slug": "karma"
+    },
+    {
+      "name": "Kia",
+      "slug": "kia"
+    },
+    {
+      "name": "Koenigsegg",
+      "slug": "koenigsegg"
+    },
+    {
+      "name": "Lamborghini",
+      "slug": "lamborghini"
+    },
+    {
+      "name": "Land Rover",
+      "slug": "land-rover"
+    },
+    {
+      "name": "Lexus",
+      "slug": "lexus"
+    },
+    {
+      "name": "Lincoln",
+      "slug": "lincoln"
+    },
+    {
+      "name": "London Taxi",
+      "slug": "london-taxi"
+    },
+    {
+      "name": "Lotus",
+      "slug": "lotus"
+    },
+    {
+      "name": "Mahindra",
+      "slug": "mahindra"
+    },
+    {
+      "name": "Maserati",
+      "slug": "maserati"
+    },
+    {
+      "name": "Maybach",
+      "slug": "maybach"
+    },
+    {
+      "name": "Mazda",
+      "slug": "mazda"
+    },
+    {
+      "name": "McLaren Automotive",
+      "slug": "mclaren-automotive"
+    },
+    {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    {
+      "name": "Mercury",
+      "slug": "mercury"
+    },
+    {
+      "name": "MINI",
+      "slug": "mini"
+    },
+    {
+      "name": "Mitsubishi",
+      "slug": "mitsubishi"
+    },
+    {
+      "name": "Mobility Ventures LLC",
+      "slug": "mobility-ventures-llc"
+    },
+    {
+      "name": "Morgan",
+      "slug": "morgan"
+    },
+    {
+      "name": "Nissan",
+      "slug": "nissan"
+    },
+    {
+      "name": "Oldsmobile",
+      "slug": "oldsmobile"
+    },
+    {
+      "name": "Pagani",
+      "slug": "pagani"
+    },
+    {
+      "name": "Plymouth",
+      "slug": "plymouth"
+    },
+    {
+      "name": "Pontiac",
+      "slug": "pontiac"
+    },
+    {
+      "name": "Porsche",
+      "slug": "porsche"
+    },
+    {
+      "name": "Qvale",
+      "slug": "qvale"
+    },
+    {
+      "name": "Ram",
+      "slug": "ram"
+    },
+    {
+      "name": "Rolls-Royce",
+      "slug": "rolls-royce"
+    },
+    {
+      "name": "Roush Performance",
+      "slug": "roush-performance"
+    },
+    {
+      "name": "RUF Automobile",
+      "slug": "ruf-automobile"
+    },
+    {
+      "name": "Saab",
+      "slug": "saab"
+    },
+    {
+      "name": "Saleen Performance",
+      "slug": "saleen-performance"
+    },
+    {
+      "name": "Saturn",
+      "slug": "saturn"
+    },
+    {
+      "name": "Scion",
+      "slug": "scion"
+    },
+    {
+      "name": "Shelby",
+      "slug": "shelby"
+    },
+    {
+      "name": "smart",
+      "slug": "smart"
+    },
+    {
+      "name": "Spyker",
+      "slug": "spyker"
+    },
+    {
+      "name": "SRT",
+      "slug": "srt"
+    },
+    {
+      "name": "STI",
+      "slug": "sti"
+    },
+    {
+      "name": "Subaru",
+      "slug": "subaru"
+    },
+    {
+      "name": "Suzuki",
+      "slug": "suzuki"
+    },
+    {
+      "name": "Tecstar, LP",
+      "slug": "tecstar-lp"
+    },
+    {
+      "name": "Tesla",
+      "slug": "tesla"
+    },
+    {
+      "name": "Toyota",
+      "slug": "toyota"
+    },
+    {
+      "name": "Volkswagen",
+      "slug": "volkswagen"
+    },
+    {
+      "name": "Volvo",
+      "slug": "volvo"
+    },
+    {
+      "name": "VPG",
+      "slug": "vpg"
+    }
+  ]
+}

@@ -24,26 +24,46 @@ async function setMetricUsd(page: Page) {
   });
 }
 
-test("home page loads and links to all six calculators", async ({ page }) => {
+test("home page loads and links to every calculator", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Know what your car really costs.",
   );
-  const list = page.getByRole("region", { name: "Pick the question you’re asking" });
+  const list = page.getByRole("region", { name: "Calculators", exact: true });
   for (const c of CALCULATORS) {
     await expect(list.locator(`a[href="${c.href}/"]`)).toBeVisible();
   }
   expect(errors).toEqual([]);
 });
 
-test("home quick estimate calculates", async ({ page }) => {
+test("home estimate: distance and car model give fuel used and cost", async ({ page }) => {
+  const errors = watchErrors(page);
   await setMetricUsd(page);
   await page.goto("/");
   await page.getByLabel("Distance", { exact: true }).fill("100");
-  await page.getByLabel("Consumption", { exact: true }).fill("5");
+  await page.getByLabel("Make").selectOption("Toyota");
+  await page.getByLabel("Model").selectOption("Camry");
+  await page.getByLabel("Year").selectOption("2015");
+  await page.getByLabel("Engine").selectOption({ index: 1 });
+  const car = page.getByRole("region", { name: "How much will your car use?" });
+  await expect(page.getByTestId("estimate-used")).toHaveText(/^[89]\.\d L$/);
+  await expect(car).toContainText("Add a price");
   await page.getByLabel("Fuel price", { exact: true }).fill("2");
-  await expect(page.getByTestId("quick-result")).toHaveText("$10.00");
+  await expect(car).toContainText(/\$1[6-9]\.\d{2}/);
+  await page.getByLabel("Make").selectOption("Honda");
+  await expect(page.getByTestId("estimate-used")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("fuel: choosing a car fills in the consumption", async ({ page }) => {
+  await setMetricUsd(page);
+  await page.goto("/fuel-cost-calculator");
+  await page.getByText("Don’t know your consumption? Find your car").click();
+  await page.getByLabel("Make").selectOption("Toyota");
+  await page.getByLabel("Model").selectOption("Prius");
+  await page.getByLabel("Year").selectOption("2010");
+  await expect(page.getByLabel("Fuel consumption", { exact: true })).toHaveValue("4.7");
 });
 
 test.describe("every calculator completes with valid inputs, without console errors", () => {
@@ -55,7 +75,9 @@ test.describe("every calculator completes with valid inputs, without console err
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByTestId("empty-result")).toBeVisible();
       await page.getByRole("button", { name: "Load example" }).click();
-      await expect(page.getByTestId("result-headline")).toHaveText(/^\$[\d,]+\.\d{2}$/);
+      await expect(page.getByTestId("result-headline")).toHaveText(
+        c.id === "customs" ? /^AZN\s[\d,]+\.\d{2}$/ : /^\$[\d,]+\.\d{2}$/,
+      );
       await expect(page.getByRole("button", { name: "Copy result" })).toBeEnabled();
       expect(errors).toEqual([]);
     });
@@ -149,7 +171,7 @@ test("mobile layout has no horizontal overflow and the menu works", async ({ pag
   await page.getByRole("button", { name: "Menu" }).click();
   await page
     .getByRole("navigation", { name: "Mobile" })
-    .getByRole("link", { name: "Auto Loan Calculator" })
+    .getByRole("link", { name: "Auto Loan" })
     .click();
   await expect(page).toHaveURL(/auto-loan-calculator/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Auto loan calculator");

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { calculateEv, type EvField, type EvPricingMode } from "@/lib/calculations/ev";
-import { fromKm, UNIT_LABELS, unitDefaultsFor } from "@/lib/conversions/units";
+import { fromKm, UNIT_LABELS, unitDefaultsFor, fromKWhPer100Km } from "@/lib/conversions/units";
+import { toInputString } from "@/lib/formatting/format";
 import {
   CalculatorFormSection,
   CheckboxField,
@@ -22,6 +23,7 @@ import {
   WarningList,
 } from "@/components/results/results";
 import { CalculatorShell } from "./CalculatorShell";
+import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
 import {
@@ -225,6 +227,17 @@ export function EvCalculator() {
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
+            />
+            <VehicleLookup
+              kind="electric"
+              onSelect={(v) => {
+                form.setValue(
+                  "efficiency",
+                  toInputString(fromKWhPer100Km(v.consumption.combined, units.efficiency), 2),
+                );
+                // EPA figures are measured at the wall, so losses are already included.
+                form.setValue("chargingLossPercent", "0");
+              }}
             />
             <NumberField
               label="EV efficiency"

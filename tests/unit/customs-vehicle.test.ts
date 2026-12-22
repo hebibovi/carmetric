@@ -1,0 +1,153 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  calculateCustoms,
+  clearanceFeeFor,
+  type CustomsInput,
+  exciseForEngine,
+} from "@/lib/calculations/customs";
+import { calculateVehicleTrip } from "@/lib/calculations/vehicle";
+import { type MakeCatalog, MAKES, variantsOf, yearsOf } from "@/lib/vehicles/catalog";
+
+const base: CustomsInput = {
+  carPrice: 12000,
+  shipping: 1500,
+  priceCurrency: "USD",
+  usdRate: 1.7,
+  engineCc: 2000,
+  fuel: "petrol",
+  age: "from4To7",
+  freeTradeOrigin: false,
+  vatExempt: false,
+  otherFees: undefined,
+};
+function customs(change: Partial<CustomsInput> = {}) {
+  const out = calculateCustoms({ ...base, ...change });
+  if (!out.ok) throw new Error(JSON.stringify(out.errors));
+  return out.result;
+}
+
+describe("customs", () => {
+  it("adds up a five-year-old 2.0 petrol car", () => {
+    const r = customs();
+    expect(r.customsValue).toBeCloseTo(22950);
+    expect(r.duty).toBeCloseTo(4080);
+    expect(r.excise).toBeCloseTo(600);
+    expect(r.vat).toBeCloseTo(5000.4);
+    // 120 clearance + 30 certificate + 35.40 electronic service + 400 utilisation
+    expect(r.totalCharges).toBeCloseTo(10265.8);
+    expect(r.landedCost).toBeCloseTo(33215.8);
+  });
+
+  it("switches duty bands just above 1500 cm³ and by age", () => {
+    expect(customs({ engineCc: 1500 }).dutyUsdPerCc).toBe(0.7);
+    expect(customs({ engineCc: 1501 }).dutyUsdPerCc).toBe(1.2);
+    expect(customs({ engineCc: 1500, age: "upTo1" }).dutyUsdPerCc).toBe(0.4);
+    expect(customs({ engineCc: 1501, age: "upTo1" }).dutyUsdPerCc).toBe(0.7);
+    expect(customs({ engineCc: 1501, age: "from1To3" }).dutyUsdPerCc).toBe(1.2);
+  });
+
+  it.each([
+    [2000, false, 600],
+    [2500, false, 3100],
+    [3000, true, 5600],
+    [3500, false, 12100],
+    [3500, true, 13100],
+    [4500, false, 36100],
+    [4500, true, 40600],
+    [5500, false, 88600],
+    [5500, true, 100600],
+  ])("excise for %i cm³ (over 3 years: %s) is %i AZN", (cc, used, expected) => {
+    expect(exciseForEngine(cc, used)).toBeCloseTo(expected);
+  });
+
+  it("applies the over-7 coefficients and utilisation fee", () => {
+    expect(customs({ age: "over7" }).excise).toBeCloseTo(900);
+    expect(customs({ age: "over7", fuel: "diesel" }).excise).toBeCloseTo(1200);
+    expect(customs({ age: "over7", fuel: "hybridDiesel" }).excise).toBeCloseTo(1200);
+    expect(customs({ fuel: "diesel" }).excise).toBeCloseTo(600);
+    expect(customs({ age: "over7" }).utilisationFee).toBe(700);
+    expect(customs({ age: "from3To4" }).utilisationFee).toBe(0);
+  });
+
+  it("treats electric cars separately and needs no engine size", () => {
+    const fresh = customs({ fuel: "electric", engineCc: undefined, age: "from1To3" });
+    expect([fresh.duty, fresh.excise]).toEqual([0, 0]);
+    expect(fresh.vat).toBeCloseTo((22950 + 120 + 30) * 0.18);
+    expect(customs({ fuel: "electric", engineCc: undefined }).duty).toBeCloseTo(3442.5);
+  });
+
+  it("honours exemptions and manat prices", () => {
+    expect(customs({ freeTradeOrigin: true }).duty).toBe(0);
+    expect(customs({ vatExempt: true }).vat).toBe(0);
+    expect(customs({ priceCurrency: "AZN" }).customsValue).toBe(13500);
+  });
+
+  it("uses inclusive clearance fee tiers", () => {
+    expect([1000, 1001, 10000, 50000, 50001, 500001, 2e6].map(clearanceFeeFor)).toEqual([
+      15, 60, 60, 120, 200, 600, 1000,
+    ]);
+  });
+
+  it("rejects missing engine size and warns when litres are entered", () => {
+    expect(calculateCustoms({ ...base, engineCc: undefined }).ok).toBe(false);
+    expect(calculateCustoms({ ...base, engineCc: 2 }).warnings).toHaveLength(1);
+  });
+});
+
+describe("vehicle trip", () => {
+  const petrol = {
+    fuel: "petrol" as const,
+    consumption: { combined: 8, city: 10, highway: 6 },
+  };
+  const input = {
+    vehicle: petrol,
+    mix: "combined" as const,
+    distance: 250,
+    distanceUnit: "km" as const,
+    energyPrice: 1.15,
+  };
+
+  it("computes fuel, cost and CO₂", () => {
+    const out = calculateVehicleTrip(input);
+    if (!out.ok) throw new Error("expected a result");
+    expect(out.result.energyUsed).toBeCloseTo(20);
+    expect(out.result.cost).toBeCloseTo(23);
+    expect(out.result.tailpipeCo2Kg).toBeCloseTo(46.95, 1);
+  });
+
+  it("works without a price and follows the driving mix", () => {
+    const out = calculateVehicleTrip({ ...input, mix: "city", energyPrice: undefined });
+    if (!out.ok) throw new Error("expected a result");
+    expect(out.result.energyUsed).toBeCloseTo(25);
+    expect(out.result.cost).toBeUndefined();
+  });
+
+  it("needs a car and a distance", () => {
+    expect(calculateVehicleTrip({ ...input, vehicle: null }).ok).toBe(false);
+    expect(calculateVehicleTrip({ ...input, distance: undefined }).ok).toBe(false);
+  });
+});
+
+describe("vehicle data files", () => {
+  it("has one valid file per make, with plausible figures", () => {
+    const files = readdirSync("public/data/vehicles");
+    expect(files.sort()).toEqual(MAKES.map((m) => `${m.slug}.json`).sort());
+    const bad: string[] = [];
+    for (const file of files) {
+      const data = JSON.parse(readFileSync(`public/data/vehicles/${file}`, "utf8")) as MakeCatalog;
+      for (const model of Object.keys(data)) {
+        for (const year of yearsOf(data, model)) {
+          for (const v of variantsOf(data, model, year)) {
+            const max = v.fuel === "electric" ? 70 : 40;
+            const min = v.fuel === "electric" ? 10 : 3.5;
+            for (const n of Object.values(v.consumption)) {
+              if (!(n >= min && n <= max)) bad.push(`${file} ${model} ${year} ${v.label}: ${n}`);
+            }
+          }
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});

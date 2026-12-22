@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { calculateTrip, type TripField } from "@/lib/calculations/trip";
-import { fromLitres, UNIT_LABELS, unitDefaultsFor } from "@/lib/conversions/units";
+import { fromLitres, UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
+import { toInputString } from "@/lib/formatting/format";
 import {
   CalculatorFormSection,
   CheckboxField,
@@ -20,6 +21,7 @@ import {
   WarningList,
 } from "@/components/results/results";
 import { CalculatorShell } from "./CalculatorShell";
+import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
 import {
@@ -190,6 +192,15 @@ export function TripCalculator() {
             </div>
           </CalculatorFormSection>
           <CalculatorFormSection title="Vehicle and fuel" description="MPG means US MPG.">
+            <VehicleLookup
+              kind="fuel"
+              onSelect={(v) =>
+                form.setValue(
+                  "consumption",
+                  toInputString(fromLPer100Km(v.consumption.combined, units.consumption), 2),
+                )
+              }
+            />
             <NumberField
               label="Fuel consumption"
               required

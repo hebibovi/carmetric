@@ -6,7 +6,8 @@ import {
   type OwnershipCategory,
   type OwnershipField,
 } from "@/lib/calculations/ownership";
-import { UNIT_LABELS, unitDefaultsFor } from "@/lib/conversions/units";
+import { UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
+import { toInputString } from "@/lib/formatting/format";
 import {
   CalculatorFormSection,
   InlineUnitSelect,
@@ -25,6 +26,7 @@ import {
   WarningList,
 } from "@/components/results/results";
 import { CalculatorShell } from "./CalculatorShell";
+import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
 import {
@@ -217,6 +219,15 @@ export function OwnershipCalculator() {
                   options={DISTANCE_OPTIONS}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
+              }
+            />
+            <VehicleLookup
+              kind="fuel"
+              onSelect={(v) =>
+                form.setValue(
+                  "consumption",
+                  toInputString(fromLPer100Km(v.consumption.combined, units.consumption), 2),
+                )
               }
             />
             <NumberField

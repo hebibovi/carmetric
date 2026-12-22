@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { InfoPage, infoMetadata } from "@/components/layout/InfoPage";
 import { CALCULATORS } from "@/lib/constants/calculators";
+import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
+import { CATALOG_YEARS } from "@/lib/vehicles/catalog";
 import { KM_PER_MILE, LITRES_PER_US_GALLON, MPG_US_FACTOR } from "@/lib/conversions/units";
 
 export const metadata = infoMetadata(
@@ -67,6 +69,16 @@ export default function Page() {
         euros.
       </p>
 
+      <h2>Consumption by car model</h2>
+      <p>
+        Figures come from the US Environmental Protection Agency’s public fuel economy data for cars
+        sold in the USA from {CATALOG_YEARS.from} to {CATALOG_YEARS.to}, converted from MPG to L/100
+        km. Versions with the same engine, gearbox and drive are averaged. Electric cars use kWh
+        measured at the wall, so charging losses are already included; set the loss to 0% if you use
+        that figure in the EV calculator. Exhaust CO₂ is 8.887 kg per US gallon of petrol and 10.18
+        kg per US gallon of diesel.
+      </p>
+
       <h2>Fuel cost</h2>
       <p>
         Fuel used = distance (km) × consumption (L/100 km) ÷ 100. Fuel cost = fuel used × price per
@@ -122,9 +134,17 @@ export default function Page() {
         with your own figures.
       </p>
 
+      <h2>Azerbaijan customs</h2>
+      <p>
+        Duty is charged per cm³ of engine capacity in US dollars, excise per cm³ in manat, and VAT
+        at 18% on customs value, duty, excise, clearance fee and certificate. Electronic service and
+        utilisation fees are added. The calculator page lists every rate. They are {CUSTOMS_AZ.asOf}{" "}
+        rates, and the State Customs Committee has the final word.
+      </p>
+
       <h2>What we don’t do</h2>
       <ul>
-        <li>No live fuel or electricity prices, exchange rates or vehicle databases.</li>
+        <li>No live fuel or electricity prices or exchange rates.</li>
         <li>No manufacturer service schedules or mechanical diagnosis.</li>
         <li>No financial, lending, tax or insurance advice.</li>
       </ul>

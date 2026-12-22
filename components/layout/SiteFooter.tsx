@@ -20,7 +20,7 @@ export function SiteFooter() {
             {CALCULATORS.map((c) => (
               <li key={c.id}>
                 <Link href={c.href} className="text-muted hover:text-ink">
-                  {c.name}
+                  {c.title}
                 </Link>
               </li>
             ))}

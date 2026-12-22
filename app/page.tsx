@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { QuickFuelEstimate } from "@/components/calculators/QuickFuelEstimate";
+import { CarEstimate } from "@/components/calculators/CarEstimate";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { CALCULATORS } from "@/lib/constants/calculators";
 import { SITE } from "@/lib/constants/site";
@@ -29,8 +29,8 @@ export default function Home() {
             Know what your car really costs.
           </h1>
           <p className="mt-6 max-w-[52ch] text-[1.2rem] leading-relaxed text-muted">
-            Six free calculators for fuel, trips, ownership, loans, maintenance and EV charging. No
-            account. Your numbers stay in your browser, and every result shows the maths behind it.
+            Enter how far you drive and pick your car: we look up its consumption and work out the
+            fuel and the cost. Seven free calculators cover the rest, including customs. No account.
           </p>
           <ul className="mt-8 flex flex-col gap-2 text-[1rem] text-ink">
             <li className="flex gap-3">
@@ -39,7 +39,7 @@ export default function Home() {
             </li>
             <li className="flex gap-3">
               <span aria-hidden="true" className="mt-2.5 h-0.5 w-4 shrink-0 bg-accent" />
-              You enter the prices you actually pay — nothing is guessed or pre-filled.
+              You enter the prices you actually pay, and your numbers stay in your browser.
             </li>
             <li className="flex gap-3">
               <span aria-hidden="true" className="mt-2.5 h-0.5 w-4 shrink-0 bg-accent" />
@@ -47,7 +47,7 @@ export default function Home() {
             </li>
           </ul>
         </div>
-        <QuickFuelEstimate />
+        <CarEstimate />
       </section>
 
       <section aria-labelledby="calculators-heading" className="border-t border-line pt-12">
@@ -55,7 +55,7 @@ export default function Home() {
           id="calculators-heading"
           className="font-display text-[clamp(2rem,4vw,2.75rem)] leading-tight font-semibold"
         >
-          Pick the question you’re asking
+          Calculators
         </h2>
         <ul className="mt-8 divide-y divide-line border-y border-line">
           {CALCULATORS.map((c) => (
@@ -65,11 +65,14 @@ export default function Home() {
                 className="group grid gap-1 py-6 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-8"
               >
                 <span className="font-display text-[1.65rem] leading-tight font-semibold text-ink group-hover:text-accent-text">
-                  {c.question}
+                  {c.title}
                 </span>
-                <span className="text-[1rem] text-muted">{c.summary}</span>
-                <span className="mt-2 text-[0.95rem] font-medium text-accent-text sm:mt-0">
-                  {c.name}
+                <span className="text-[1rem] text-muted">{c.tagline}</span>
+                <span
+                  aria-hidden="true"
+                  className="hidden text-[1.25rem] text-accent-text sm:block"
+                >
+                  →
                 </span>
               </Link>
             </li>
@@ -97,8 +100,8 @@ export default function Home() {
           <div>
             <h3 className="font-semibold text-ink">No live-price claims</h3>
             <p className="mt-2 text-[0.95rem] text-muted">
-              Fuel and electricity prices change daily. You type them in; we never pretend to know
-              them.
+              Fuel and electricity prices change daily. You choose the price; we never claim it is
+              live.
             </p>
           </div>
           <div>

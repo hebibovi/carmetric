@@ -1,7 +1,7 @@
 # CarMetric
 
-**Know what your car really costs.** Six free, no-login car cost calculators that run entirely
-in the browser:
+**Know what your car really costs.** Pick a car and a distance to see
+its fuel use, plus seven free, no-login car cost calculators that run entirely in the browser:
 
 | Route                   | Calculator                                                                    |
 | ----------------------- | ----------------------------------------------------------------------------- |
@@ -11,6 +11,7 @@ in the browser:
 | `/auto-loan-calculator` | Monthly payment, total interest, amortization, payoff with extra payments     |
 | `/car-maintenance-cost` | Monthly/annual budget from time- or distance-based service items              |
 | `/ev-charging-cost`     | Charging cost with losses, home/public split, session cost, petrol comparison |
+| `/customs-calculator`   | Duty, excise, VAT and fees for importing a car into Azerbaijan                |
 
 Plus `/`, `/how-we-calculate`, `/about`, `/privacy`, `/disclaimer`, `/contact`, `/sitemap.xml`
 and `/robots.txt`.
@@ -63,7 +64,7 @@ lib/
   constants/            Calculator registry, currencies, site config
   analytics.ts          Disabled analytics placeholder (typed events, never input values)
 tests/
-  unit/                 Conversions, parsing/validation/formatting, all six calculation modules
+  unit/                 Conversions, parsing/validation/formatting, all calculation modules
   components/           React Testing Library tests for calculators, theme toggle, mobile menu
   e2e/                  Playwright journeys, SEO checks, link check, mobile overflow, axe scans
 ```
@@ -98,13 +99,20 @@ Where the spec left room, these defaults were chosen:
   Distance-based items without an annual distance are listed as “not included”.
 - **EV:** empty charging loss means 0% (labelled on the field); 30%+ warns; 100%+ is rejected.
 - **Examples** are loaded by a “Load example” button (one set per unit system), clearly labelled
-  illustrative. Forms never start with pre-filled prices.
+  illustrative. Forms never start with pre-filled prices; AZN fuel prices are offered as
+  suggestions.
 - **Unit defaults** come from the browser locale (US/LR/MM → miles and US gallons). Currency is
   suggested from the locale region. No IP lookup or geolocation.
 - **No FAQ structured data** (no longer eligible for most sites); visible FAQs plus
   `BreadcrumbList` and `WebSite` JSON-LD only.
 - Validation is a small in-house module instead of Zod; breakdown bars are CSS, not a chart
   library.
+
+## Data that needs updating
+
+- **Car consumption** (`public/data/vehicles`, `lib/vehicles/makes.json`): US EPA fuel economy data, currently 2000–2020. Download the newest `vehicles.csv` from <https://www.fueleconomy.gov/feg/download.shtml> and run `node scripts/build-vehicles.mjs vehicles.csv`.
+- **Azerbaijan customs rates**: `lib/constants/customs-az.ts` (sources are listed in the file).
+- **Azerbaijan fuel prices**: `lib/constants/fuel-prices.ts`.
 
 ## Known limitations
 

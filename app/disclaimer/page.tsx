@@ -27,9 +27,11 @@ export default function Page() {
       </p>
       <h2>No live data</h2>
       <p>
-        CarMetric does not provide live fuel or electricity prices, exchange rates, vehicle data or
-        insurance quotes. Example values on the site are illustrative only and are clearly labelled.
-        Choosing a currency changes formatting only; no currency conversion takes place.
+        CarMetric does not provide live fuel or electricity prices, exchange rates or insurance
+        quotes. Consumption by car model comes from US EPA tests, and customs rates and suggested
+        Azerbaijani fuel prices are fixed figures that can go out of date. Example values on the
+        site are illustrative only and are clearly labelled. Choosing a currency changes formatting
+        only; no currency conversion takes place.
       </p>
       <h2>Accuracy</h2>
       <p>

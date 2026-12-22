@@ -70,8 +70,8 @@ function CalculatorsMenu() {
                   aria-current={pathname === c.href ? "page" : undefined}
                   className="block rounded-[var(--radius-control)] px-3 py-2.5 hover:bg-raised aria-[current=page]:bg-raised"
                 >
-                  <span className="block font-semibold text-ink">{c.name}</span>
-                  <span className="block text-sm text-muted">{c.question}</span>
+                  <span className="block font-semibold text-ink">{c.title}</span>
+                  <span className="block text-sm text-muted">{c.tagline}</span>
                 </Link>
               </li>
             ))}

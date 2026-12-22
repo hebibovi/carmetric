@@ -66,7 +66,7 @@ export function MobileNavigation() {
                     aria-current={pathname === c.href ? "page" : undefined}
                     className="flex min-h-12 items-center border-b border-line py-2 text-[1.1rem] font-medium text-ink aria-[current=page]:text-accent-text"
                   >
-                    {c.name}
+                    {c.title}
                   </Link>
                 </li>
               ))}

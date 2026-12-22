@@ -155,7 +155,7 @@ export function EmptyResultState({
         </div>
       )}
       <p className="text-[0.95rem] text-muted">
-        Results update as you type. Prices are never pre-filled — enter what you actually pay.
+        Results update as you type. Enter the prices you actually pay.
       </p>
       <button
         type="button"

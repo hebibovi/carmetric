@@ -21,9 +21,10 @@ export const fuelContent: CalculatorContent = {
   h1: "Fuel cost calculator",
   intro: (
     <p>
-      Enter a distance, your car’s fuel consumption and the price you pay at the pump. You’ll see
-      how much fuel you’ll burn, what it costs, and the cost per 100 km or 100 miles. Nothing is
-      sent anywhere — the maths runs in your browser.
+      Enter a distance, your car’s fuel consumption and the price you pay at the pump. Don’t know
+      the consumption? Find your car by make and model. You’ll see how much fuel you’ll burn, what
+      it costs, and the cost per 100 km or 100 miles. Nothing is sent anywhere — the maths runs in
+      your browser.
     </p>
   ),
   formula: (

@@ -11,7 +11,7 @@ export const SITE = {
   name: "CarMetric",
   tagline: "Know what your car really costs.",
   description:
-    "Free fuel, trip, ownership, auto loan, maintenance and EV charging calculators. No sign-up — every calculation runs in your browser.",
+    "Pick your car and distance to see fuel use and cost. Free trip, ownership, loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.",
   url: resolveSiteUrl(),
   /** Change before launch: public contact address shown on /contact. */
   contactEmail: "hello@carmetric.app",

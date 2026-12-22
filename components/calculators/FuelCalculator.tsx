@@ -5,7 +5,6 @@ import { calculateFuel, type FuelField } from "@/lib/calculations/fuel";
 import { fromLitres, UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
 import { CalculatorFormSection, InlineUnitSelect, NumberField } from "@/components/forms/fields";
 import {
-  BreakdownList,
   EmptyResultState,
   FormulaDisclosure,
   FormulaLine,
@@ -130,12 +129,7 @@ export function FuelCalculator() {
               }
             />
           </CalculatorFormSection>
-          <CalculatorFormSection
-            title={t("Vehicle and fuel")}
-            description={t(
-              "Use your car's real-world consumption and the price you actually pay. MPG means US MPG.",
-            )}
-          >
+          <CalculatorFormSection title={t("Vehicle and fuel")}>
             <VehicleLookup
               kind="fuel"
               onSelect={(v) =>
@@ -167,9 +161,6 @@ export function FuelCalculator() {
               onChange={(v) => form.setValue("fuelPrice", v)}
               onBlur={() => form.touch("fuelPrice")}
               error={errors.fuelPrice}
-              hint={t("In {currency}. Entered manually — no live prices.", {
-                currency: f.currency,
-              })}
               suffix={
                 <InlineUnitSelect
                   label={t("Fuel price unit")}
@@ -195,10 +186,6 @@ export function FuelCalculator() {
                 {
                   label: t("Fuel used"),
                   value: `${f.num(fuelInVolume, 2)} ${t(VOLUME_SHORT[vol])}`,
-                  hint:
-                    vol === "L"
-                      ? `${f.num(r.fuelGallons, 2)} ${t("US gal")}`
-                      : `${f.num(r.fuelLitres, 2)} ${t("L")}`,
                 },
                 {
                   label: t("Cost per 100 {unit}", { unit: du }),
@@ -211,21 +198,10 @@ export function FuelCalculator() {
                 {
                   label: t("Consumption"),
                   value: `${f.num(r.consumptionLPer100Km, 2)} ${t("L/100 km")}`,
-                  hint: t("{kml} km/L or {mpg} MPG (US)", {
-                    kml: f.num(100 / r.consumptionLPer100Km, 2),
-                    mpg: f.num(235.214583 / r.consumptionLPer100Km, 1),
-                  }),
                 },
               ]}
             />
             <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
-            <BreakdownList
-              title={t("Cost per distance")}
-              items={[
-                { label: t("Per 100 km"), value: f.money(r.costPer100Km) },
-                { label: t("Per 100 mi"), value: f.money(r.costPer100Mi) },
-              ]}
-            />
             <FormulaDisclosure>
               <FormulaLine>
                 {t("Fuel used = {km} km × {rate} L/100 km ÷ 100 = {litres} L", {
@@ -275,7 +251,6 @@ export function FuelCalculator() {
           <EmptyResultState
             missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
-            onLoadExample={() => form.load(EXAMPLES)}
           />
         )
       }

@@ -13,8 +13,6 @@ export const azContent = fromPlain({
     metaDescription:
       "Yola nə qədər yanacaq gedəcəyini və neçəyə başa gələcəyini hesablayın. Km və ya mil, L/100 km, istənilən valyuta. Pulsuz, qeydiyyatsız.",
     h1: "Yanacaq xərci kalkulyatoru",
-    intro:
-      "Məsafəni, avtomobilin sərfiyyatını və yanacağın qiymətini yazın. Sərfiyyatı bilmirsinizsə, avtomobilinizi markaya və modelə görə tapın. Nə qədər yanacaq gedəcəyini, neçəyə başa gələcəyini və 100 km üçün xərci görəcəksiniz. Heç nə göndərilmir, hesablama brauzerinizdə aparılır.",
     formula: `
 Bütün rəqəmlər əvvəlcə eyni vahidlərə çevrilir: kilometr, litr və 100 km üçün litr. Ona görə fərqli vahidlər nəticəni təhrif etmir.
 
@@ -64,8 +62,6 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
     metaDescription:
       "Qiymət, ilkin ödəniş, trade-in, komissiya, faiz və müddətə görə avtokreditin aylıq ödənişini və cəmi faizini hesablayın, əlavə ödənişin təsirini görün.",
     h1: "Avtokredit kalkulyatoru",
-    intro:
-      "Avtomobilin qiymətini, ilkin ödənişi, illik faizi və müddəti yazın. Aylıq ödənişi, kredit boyu ödəyəcəyiniz faizi və illər üzrə cədvəli görəcəksiniz. Əlavə aylıq ödəniş yazsanız, krediti nə qədər tez bağlayacağınız da hesablanacaq.",
     formula: `
 1. **Kredit məbləği (P)** = avtomobilin qiyməti + komissiyalar (yalnız kreditə əlavə olunubsa) − ilkin ödəniş − trade-in.
 2. **Aylıq dərəcə (r)** = illik faiz ÷ 100 ÷ 12.
@@ -116,8 +112,6 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
     metaDescription:
       "Öz servis qiymətləriniz və intervallarınızla real texniki xidmət büdcəsi qurun: yağ, şin, əyləc, akkumulyator və təmir, aylıq və illik.",
     h1: "Texniki xidmət xərci kalkulyatoru",
-    intro:
-      "Servis xərcləri birdən gəlir: bu ay yağ, o biri ay şin. Hər işin neçəyə başa gəldiyini və nə qədər tez-tez olduğunu yazın, CarMetric onu hər ay kənara qoymalı olduğunuz sabit məbləğə çevirsin.",
     formula: `
 Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
 
@@ -160,8 +154,6 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
     metaDescription:
       "Elektromobili doldurmağın neçəyə başa gəldiyini hesablayın: itkilər, ev və stansiya qiyməti, benzin və ya dizel avtomobili ilə müqayisə. Pulsuz.",
     h1: "Elektromobil doldurma xərci kalkulyatoru",
-    intro:
-      "Elektromobilin sizə neçəyə başa gəldiyini hesablayın. Məsafəni, avtomobilin sərfiyyatını və elektrikin qiymətini, istəsəniz ev və stansiya qiymətini ayrıca yazın. CarMetric doldurma zamanı itən enerjini də nəzərə alır.",
     formula: `
 1. **Batareya enerjisi** = məsafə (km) × sərfiyyat (kVt·saat/100 km) ÷ 100. Digər vahidlər (km/kVt·saat, mil/kVt·saat, kVt·saat/100 mil) əvvəlcə çevrilir.
 2. **Şəbəkə enerjisi** = batareya enerjisi ÷ (1 − doldurma itkisi %). Sayğacın və ya stansiyanın sizdən pul aldığı enerji budur.
@@ -211,8 +203,6 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
     metaDescription:
       "Azərbaycana gətirilən avtomobilin gömrük xərcini hesablayın: idxal rüsumu, aksiz, ƏDV, yığımlar və utilizasiya haqqı, mühərrik həcminə, yaşa və yanacağa görə.",
     h1: "Avtomobil gömrük kalkulyatoru",
-    intro:
-      "Azərbaycana avtomobil gətirirsiniz? Qiymətini, mühərrik həcmini, yaşını və yanacaq növünü yazın. İdxal rüsumunu, aksizi, ƏDV-ni və yığımları manatla, habelə avtomobilin sizə cəmi neçəyə başa gəldiyini görəcəksiniz.",
     formula: `
 1. **Gömrük dəyəri** = avtomobilin qiyməti + sərhədə qədər daşınma və sığorta, manatla.
 2. **İdxal rüsumu** = mühərrik həcmi × 1 sm³ üçün dollar dərəcəsi × məzənnə. 1 ilə qədər: ${duty.smallEngineMaxCc} sm³-ə qədər ${num(duty.new.small)} $, ondan yuxarı ${num(duty.new.large)} $. Daha köhnə: ${num(duty.used.small)} $ və ${num(duty.used.large)} $. Elektromobil 3 ilə qədər rüsum ödəmir, sonra gömrük dəyərinin 15%-ni ödəyir.

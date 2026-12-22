@@ -112,10 +112,6 @@ export function CarEstimate() {
   const consumptionUnit = unitDefaultsFor(units.distance === "mi" ? "us" : "metric").consumption;
 
   const facts = r && [
-    {
-      label: t("Distance"),
-      value: `${f.num(distance ?? 0, 1)} ${t(units.distance)}`,
-    },
     { label: t(r.electric ? "Electricity" : "Fuel"), value: used, testId: "estimate-used" },
     {
       label: t("Cost per 100 {unit}", { unit: t("km") }),
@@ -127,7 +123,6 @@ export function CarEstimate() {
         ? `${f.num(r.consumption, 1)} ${t("kWh/100 km")}`
         : `${f.num(fromLPer100Km(r.consumption, consumptionUnit), 1)} ${t(UNIT_LABELS[consumptionUnit])}`,
     },
-    { label: t("Exhaust CO₂"), value: `${f.num(r.tailpipeCo2Kg, 1)} ${t("kg")}` },
   ];
 
   return (
@@ -165,7 +160,7 @@ export function CarEstimate() {
             {electric ? (
               <NumberField
                 label={t("Electricity price")}
-                optionalLabel={t("for the cost")}
+                optionalLabel=""
                 prefix={f.symbol}
                 value={form.values.electricityPrice}
                 onChange={(v) => form.setValue("electricityPrice", v)}
@@ -175,7 +170,7 @@ export function CarEstimate() {
             ) : (
               <NumberField
                 label={t("Fuel price")}
-                optionalLabel={t("for the cost")}
+                optionalLabel=""
                 prefix={f.symbol}
                 value={form.values.fuelPrice}
                 onChange={(v) => {
@@ -272,7 +267,7 @@ export function CarEstimate() {
             </p>
           )}
         </div>
-        <div className="flex flex-col gap-1 px-5 pb-5 sm:px-8 sm:pb-6">
+        <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 px-5 pb-5 sm:px-8 sm:pb-6">
           <CatalogNote />
           <p className="text-sm">
             {t("Car not listed?")}{" "}
@@ -290,9 +285,7 @@ export function CarEstimate() {
         <h2 id="roads-heading" className="text-[1.375rem] leading-tight font-bold">
           {t("Cost of driving from Baku")}
         </h2>
-        <p className="mt-1 text-muted">
-          {t("With the car and price above. Distances are approximate.")}
-        </p>
+        <p className="mt-1 text-muted">{t("Distances are approximate")}</p>
         <ul className="mt-3 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {ROADS_FROM_BAKU.map(({ town, km }) => {
             const way = km * (back ? 2 : 1);

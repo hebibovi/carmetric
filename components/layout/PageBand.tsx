@@ -6,12 +6,10 @@ import { CalculatorTabs } from "./CalculatorTabs";
 export function PageBand({
   title,
   active,
-  children,
 }: {
   title: ReactNode;
   /** The tab that the white panel below belongs to. */
   active?: CalculatorId;
-  children?: ReactNode;
 }) {
   return (
     <div className="band">
@@ -19,7 +17,6 @@ export function PageBand({
         <h1 className="text-[clamp(1.75rem,4vw,2.125rem)] leading-tight font-bold text-ink">
           {title}
         </h1>
-        {children && <div className="print-hide mt-2 max-w-[72ch] text-muted">{children}</div>}
         <CalculatorTabs active={active} />
       </div>
     </div>

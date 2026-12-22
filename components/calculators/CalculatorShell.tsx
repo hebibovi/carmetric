@@ -41,10 +41,7 @@ export function CalculatorShell({
         noValidate
         aria-label={t("{title} inputs", { title })}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[0.95rem] text-muted">
-            {t("Results update as you type. Fields marked optional can be left empty.")}
-          </p>
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex gap-2">
             <button
               type="button"

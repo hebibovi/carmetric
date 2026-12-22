@@ -10,12 +10,7 @@ export interface CalculatorMeta {
   title: MsgKey;
   /** One word for the tabs at the top of the page. */
   tab: MsgKey;
-  /** What it covers, in a few words. */
-  tagline: MsgKey;
-  /** The everyday question the calculator answers. */
-  question: MsgKey;
   summary: MsgKey;
-  related: CalculatorId[];
 }
 
 export const CALCULATORS: readonly CalculatorMeta[] = [
@@ -25,10 +20,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Fuel Cost Calculator",
     title: "Fuel Calculator",
     tab: "Fuel",
-    tagline: "Fuel consumption and cost",
-    question: "How much fuel will I use, and what will it cost?",
     summary: "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.",
-    related: ["ev", "maintenance", "customs"],
   },
   {
     id: "loan",
@@ -36,10 +28,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Auto Loan Calculator",
     title: "Auto Loan",
     tab: "Loan",
-    tagline: "Payment and interest",
-    question: "What will my monthly car payment be?",
     summary: "Monthly payment, total interest and payoff with extra payments.",
-    related: ["maintenance", "ev", "customs"],
   },
   {
     id: "maintenance",
@@ -47,10 +36,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Car Maintenance Cost Calculator",
     title: "Maintenance",
     tab: "Maintenance",
-    tagline: "Service budget",
-    question: "How much should I set aside for servicing?",
     summary: "Annual and monthly budget from your own service costs and intervals.",
-    related: ["fuel", "loan", "ev"],
   },
   {
     id: "ev",
@@ -58,10 +44,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "EV Charging Cost Calculator",
     title: "EV Calculator",
     tab: "Electric car",
-    tagline: "Charging cost and savings",
-    question: "What does it cost to charge my EV, and how does it compare to petrol?",
     summary: "Charging cost with losses, home/public split and a petrol comparison.",
-    related: ["fuel", "maintenance", "customs"],
   },
   {
     id: "customs",
@@ -69,10 +52,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Car Customs Calculator (Azerbaijan)",
     title: "Customs Calculator",
     tab: "Customs",
-    tagline: "Duty, excise and VAT in Azerbaijan",
-    question: "What will I pay to import this car into Azerbaijan?",
     summary: "Import duty, excise, VAT and fees by engine size, age and fuel type, in manat.",
-    related: ["loan", "fuel", "ev"],
   },
 ] as const;
 

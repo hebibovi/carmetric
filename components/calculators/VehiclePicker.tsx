@@ -231,12 +231,7 @@ export function VehiclePicker({
 export function CatalogNote() {
   const t = useT();
   return (
-    <p className="text-sm text-muted">
-      {t(
-        "US EPA test figures for cars sold in the USA, {from}–{to}. Your real consumption can differ.",
-        CATALOG_YEARS,
-      )}
-    </p>
+    <p className="text-sm text-muted">{t("US test figures, {from}–{to} models", CATALOG_YEARS)}</p>
   );
 }
 

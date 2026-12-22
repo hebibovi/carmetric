@@ -50,7 +50,6 @@ export interface BreakdownItem {
   value: string;
   /** 0–1. Draws a gauge bar and a percentage in text (never colour alone). */
   share?: number;
-  note?: string;
   emphasis?: boolean;
 }
 
@@ -92,7 +91,6 @@ export function BreakdownList({
                 />
               </div>
             )}
-            {item.note && <p className="mt-1 text-sm text-muted">{item.note}</p>}
           </li>
         ))}
       </ul>
@@ -131,11 +129,9 @@ export function FormulaLine({ children }: { children: ReactNode }) {
 export function EmptyResultState({
   missing,
   hasErrors,
-  onLoadExample,
 }: {
   missing: string[];
   hasErrors: boolean;
-  onLoadExample: () => void;
 }) {
   const t = useT();
   return (
@@ -158,16 +154,6 @@ export function EmptyResultState({
           </ul>
         </div>
       )}
-      <p className="text-[0.95rem] text-muted">
-        {t("Results update as you type. Enter the prices you actually pay.")}
-      </p>
-      <button
-        type="button"
-        onClick={onLoadExample}
-        className="w-fit text-[0.95rem] font-medium text-accent-text underline underline-offset-4 hover:no-underline print:hidden"
-      >
-        {t("Try an illustrative example")}
-      </button>
     </div>
   );
 }

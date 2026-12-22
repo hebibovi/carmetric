@@ -197,24 +197,17 @@ export function CustomsCalculator() {
               value={age}
               options={t.options(AGE_OPTIONS)}
               onChange={setAge}
-              hint={t("Counted from the production date.")}
             />
             {!electric && (
               <NumberField
                 label={t("Engine capacity")}
                 required
                 {...field("engineCc")}
-                hint={t("In cm³: a 1.6 L engine is about 1600.")}
                 suffix={<UnitText>{t("cm³")}</UnitText>}
               />
             )}
           </CalculatorFormSection>
-          <CalculatorFormSection
-            title={t("Customs value")}
-            description={t(
-              "Customs may use its own valuation if the declared price looks too low.",
-            )}
-          >
+          <CalculatorFormSection title={t("Customs value")}>
             <NumberField
               label={t("Car price")}
               required
@@ -231,14 +224,13 @@ export function CustomsCalculator() {
             <NumberField
               label={t("Transport and insurance")}
               {...field("shipping")}
-              hint={t("Up to the Azerbaijani border.")}
               suffix={<UnitText>{priceCurrency}</UnitText>}
             />
             <NumberField
               label={t("Exchange rate")}
               required
               {...field("usdRate")}
-              hint={t("Manat for 1 US dollar. Duty is set in dollars.")}
+              hint={t("Manat for 1 US dollar")}
               suffix={<UnitText>AZN</UnitText>}
             />
           </CalculatorFormSection>
@@ -247,22 +239,17 @@ export function CustomsCalculator() {
               label={t("Free-trade origin")}
               checked={freeTradeOrigin}
               onChange={setFreeTradeOrigin}
-              hint={t(
-                "No import duty if the car was made in, and is shipped from, the same free-trade partner country and has a CT-1 certificate.",
-              )}
+              hint={t("Made in and shipped from the same country, with a CT-1 certificate")}
             />
             <CheckboxField
               label={t("Exempt from VAT")}
               checked={vatExempt}
               onChange={setVatExempt}
-              hint={t(
-                "Only if customs has confirmed it. The general exemption for electric and hybrid cars has ended.",
-              )}
+              hint={t("Only if customs has confirmed it")}
             />
             <NumberField
               label={t("Other fees")}
               {...field("otherFees")}
-              hint={t("Broker, expertise, registration, plates.")}
               suffix={<UnitText>AZN</UnitText>}
             />
           </CalculatorFormSection>
@@ -271,11 +258,7 @@ export function CustomsCalculator() {
       result={
         ready && r ? (
           <>
-            <ResultSummaryCard
-              label={t("Total customs charges")}
-              value={azn(r.totalCharges)}
-              sub={t("Paid on top of the car and its transport")}
-            />
+            <ResultSummaryCard label={t("Total customs charges")} value={azn(r.totalCharges)} />
             <StatGrid
               items={[
                 { label: t("Customs value"), value: azn(r.customsValue) },
@@ -323,7 +306,6 @@ export function CustomsCalculator() {
           <EmptyResultState
             missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
-            onLoadExample={loadExample}
           />
         )
       }

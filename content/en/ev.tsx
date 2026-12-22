@@ -29,13 +29,6 @@ export const evContent: CalculatorContent = {
   metaDescription:
     "Estimate what it costs to charge an electric car, including charging losses and a home/public price split, and compare it with a petrol or diesel car. Free, no sign-up.",
   h1: "EV charging cost calculator",
-  intro: (
-    <p>
-      Work out what your electric car costs to run. Enter how far you drive, your car’s efficiency
-      and your electricity price — or separate home and public prices — and CarMetric accounts for
-      the energy lost while charging.
-    </p>
-  ),
   formula: (
     <>
       <ol>

@@ -54,16 +54,14 @@ const ITEMS: readonly ItemConfig[] = [
     id: "fluids",
     bases: ["months", "distance"],
     defaultBasis: "months",
-    hint: "Coolant, brake fluid, air and cabin filters.",
   },
   { id: "inspection", bases: ["months", "distance"], defaultBasis: "months" },
   {
     id: "repairs",
     bases: ["annual"],
     defaultBasis: "annual",
-    hint: "A cushion for unexpected repairs.",
   },
-  { id: "other", bases: ["annual"], defaultBasis: "annual", hint: "Wipers, bulbs, detailing…" },
+  { id: "other", bases: ["annual"], defaultBasis: "annual" },
 ];
 
 const FIELDS = [
@@ -239,10 +237,7 @@ export function MaintenanceCalculator() {
       }
       form={
         <>
-          <CalculatorFormSection
-            title={t("Your driving")}
-            description={t("Only needed for items you budget by distance.")}
-          >
+          <CalculatorFormSection title={t("Your driving")}>
             <NumberField
               label={t("Distance per year")}
               {...field("annualDistance")}
@@ -256,12 +251,7 @@ export function MaintenanceCalculator() {
               }
             />
           </CalculatorFormSection>
-          <CalculatorFormSection
-            title={t("Service items")}
-            description={t(
-              "Enter what each job costs you and how often you expect it. Use your owner’s manual and your garage’s quotes — CarMetric does not supply service intervals. Leave an item empty to skip it.",
-            )}
-          >
+          <CalculatorFormSection title={t("Service items")}>
             {ITEMS.map((item) => {
               const basis = bases[item.id];
               const label = t(MAINTENANCE_ITEM_LABELS[item.id]);
@@ -285,13 +275,14 @@ export function MaintenanceCalculator() {
                   <NumberField
                     label={basis === "annual" ? t("Amount per year") : t("Cost each time")}
                     prefix={f.symbol}
+                    optionalLabel=""
                     hint={item.hint && t(item.hint)}
                     {...field(`${item.id}.cost`)}
                   />
                   {basis === "months" && (
                     <NumberField
                       label={t("Every")}
-                      optionalLabel={t("needed with a cost")}
+                      optionalLabel=""
                       {...field(`${item.id}.frequencyMonths`)}
                       suffix={<UnitText>{t("months")}</UnitText>}
                     />
@@ -299,7 +290,7 @@ export function MaintenanceCalculator() {
                   {basis === "distance" && (
                     <NumberField
                       label={t("Every")}
-                      optionalLabel={t("needed with a cost")}
+                      optionalLabel=""
                       {...field(`${item.id}.intervalDistance`)}
                       suffix={<UnitText>{du}</UnitText>}
                     />
@@ -333,19 +324,16 @@ export function MaintenanceCalculator() {
                   : `${f.money(r.monthlyBudget)} ${t("per month")}`
               }
             />
-            <StatGrid
-              items={[
-                { label: t("Items included"), value: String(r.lines.length) },
-                ...(r.costPerDistanceUnit !== undefined
-                  ? [
-                      {
-                        label: t("Per {unit} driven", { unit: du }),
-                        value: f.unitPrice(r.costPerDistanceUnit),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
+            {r.costPerDistanceUnit !== undefined && (
+              <StatGrid
+                items={[
+                  {
+                    label: t("Per {unit} driven", { unit: du }),
+                    value: f.unitPrice(r.costPerDistanceUnit),
+                  },
+                ]}
+              />
+            )}
             {r.notIncluded.length > 0 && (
               <WarningList
                 warnings={[
@@ -362,14 +350,6 @@ export function MaintenanceCalculator() {
                 label: t(MAINTENANCE_ITEM_LABELS[l.id]),
                 value: f.money(period === "monthly" ? l.monthly : l.annual),
                 share: r.annualBudget > 0 ? l.annual / r.annualBudget : 0,
-                note:
-                  l.basis === "annual"
-                    ? t("Annual amount")
-                    : `${f.money(l.eventCost)} ${describe(l.id)}, ${
-                        Math.abs(l.eventsPerYear - 1) < 1e-9
-                          ? t("once a year")
-                          : t("about {n} times a year", { n: f.num(l.eventsPerYear, 2) })
-                      }`,
               }))}
             />
             <FormulaDisclosure>
@@ -391,11 +371,6 @@ export function MaintenanceCalculator() {
                 })}
               </FormulaLine>
             </FormulaDisclosure>
-            <p className="text-sm text-muted">
-              {t(
-                "Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and use. This is a budgeting estimate, not a service schedule or mechanical diagnosis.",
-              )}
-            </p>
             <PrintInputs
               items={r.lines.map((l) => ({
                 label: t(MAINTENANCE_ITEM_LABELS[l.id]),
@@ -411,7 +386,6 @@ export function MaintenanceCalculator() {
                 : missingFields(outcome, LABELS, t)
             }
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
-            onLoadExample={loadExample}
           />
         )
       }

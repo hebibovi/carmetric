@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { Metadata } from "next";
-import { CALCULATORS, type CalculatorId, getCalculator } from "@/lib/constants/calculators";
+import { type CalculatorId, getCalculator } from "@/lib/constants/calculators";
 import { absoluteUrl } from "@/lib/constants/site";
 import { getContent } from "@/content";
-import { LocaleLink } from "@/lib/i18n/client";
 import { type Locale, localePath } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/dictionaries";
-import { inline } from "@/lib/i18n/markdown";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "./JsonLd";
 import { PageBand } from "./PageBand";
@@ -21,17 +19,6 @@ export function calculatorMetadata(id: CalculatorId, locale: Locale): Metadata {
   });
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="border-t border-line pt-10">
-      <div className="grid gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] md:gap-12">
-        <h2 className="text-[1.375rem] leading-tight font-bold text-ink">{title}</h2>
-        <div className="prose-cm">{children}</div>
-      </div>
-    </section>
-  );
-}
-
 export function CalculatorPage({
   id,
   locale,
@@ -44,7 +31,6 @@ export function CalculatorPage({
   const t = getT(locale);
   const content = getContent(id, locale);
   const meta = getCalculator(id);
-  const related = meta.related.map(getCalculator);
 
   return (
     <>
@@ -68,31 +54,28 @@ export function CalculatorPage({
           ],
         }}
       />
-      <PageBand title={content.h1} active={id}>
-        {content.intro}
-      </PageBand>
+      <PageBand title={content.h1} active={id} />
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {children}
 
-        <div className="print-hide mt-12 flex flex-col gap-12">
-          <Section title={t("How it’s calculated")}>
+        <details className="print-hide group mt-6 rounded-[var(--radius-card)] bg-surface">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-ink sm:px-8 [&::-webkit-details-marker]:hidden">
+            <h2 className="font-semibold">{t("Method and questions")}</h2>
+            <span aria-hidden="true" className="text-muted group-open:rotate-45">
+              +
+            </span>
+          </summary>
+          <div className="prose-cm px-5 pb-6 sm:px-8">
+            <h3>{t("How it’s calculated")}</h3>
             {content.formula}
-            <h3>{t("Units and assumptions")}</h3>
             {content.assumptions}
-          </Section>
-
-          <Section title={t("Illustrative example")}>
-            <p className="text-sm text-muted">
-              {t(
-                "Illustrative example — the numbers below are made up to show the method. They are not current prices or typical costs for your area.",
-              )}
-            </p>
+            <h3>{t("Illustrative example")}</h3>
             {content.example.scenario}
-            <dl className="not-prose mt-4 overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <dl className="not-prose mt-4">
               {content.example.steps.map((s) => (
                 <div
                   key={s.label}
-                  className="flex items-baseline justify-between gap-4 border-b border-line px-4 py-3 last:border-b-0 odd:bg-surface"
+                  className="flex items-baseline justify-between gap-4 border-b border-line py-2"
                 >
                   <dt className="text-ink">{s.label}</dt>
                   <dd className="tabular text-right font-semibold text-ink">{s.value}</dd>
@@ -100,68 +83,15 @@ export function CalculatorPage({
               ))}
             </dl>
             {content.example.conclusion}
-          </Section>
-
-          <Section title={t("Questions")}>
-            <div className="flex flex-col gap-2">
-              {content.faqs.map((faq) => (
-                <details
-                  key={faq.question}
-                  className="group rounded-[var(--radius-control)] border border-line bg-surface"
-                >
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-4 py-3.5 font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                    <h3 className="!m-0 text-[1.05rem] font-semibold">{faq.question}</h3>
-                    <span aria-hidden="true" className="text-muted group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <div className="border-t border-line px-4 pb-1 text-[1rem]">{faq.answer}</div>
-                </details>
-              ))}
-            </div>
-          </Section>
-
-          <section aria-labelledby="related-heading" className="border-t border-line pt-10">
-            <h2 id="related-heading" className="text-[1.375rem] leading-tight font-bold text-ink">
-              {t("Related calculators")}
-            </h2>
-            <ul className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
-              {related.map((c) => (
-                <li key={c.id}>
-                  <RelatedCalculatorCard href={c.href} name={t(c.name)} question={t(c.question)} />
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 text-[0.95rem] text-muted">
-              {inline(
-                t(
-                  "See all {n} calculators on the [CarMetric home page](/) or read [how we calculate](/how-we-calculate).",
-                  { n: CALCULATORS.length },
-                ),
-              )}
-            </p>
-          </section>
-        </div>
+            {content.faqs.map((faq) => (
+              <Fragment key={faq.question}>
+                <h3>{faq.question}</h3>
+                {faq.answer}
+              </Fragment>
+            ))}
+          </div>
+        </details>
       </div>
     </>
-  );
-}
-
-export function RelatedCalculatorCard({
-  href,
-  name,
-  question,
-}: {
-  href: string;
-  name: string;
-  question: string;
-}) {
-  return (
-    <LocaleLink href={href} className="group block py-1">
-      <span className="block font-semibold text-accent-text underline underline-offset-4 group-hover:no-underline">
-        {name}
-      </span>
-      <span className="mt-1 block text-[0.95rem] text-muted">{question}</span>
-    </LocaleLink>
   );
 }

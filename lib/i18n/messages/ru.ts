@@ -10,38 +10,27 @@ export const ru: Dictionary = {
   "CarMetric – Know What Your Car Really Costs":
     "CarMetric – узнайте, во сколько обходится ваша машина",
   "Know what your car really costs.": "Узнайте, во сколько обходится ваша машина.",
-  "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Free calculators cover the rest, including customs. No account.":
-    "Укажите расстояние и выберите машину: мы найдём её расход и посчитаем топливо и стоимость. Для остального есть бесплатные калькуляторы, включая таможенный. Без регистрации.",
   Loan: "Кредит",
   "Electric car": "Электромобиль",
   Customs: "Таможня",
   Electricity: "Электроэнергия",
   "Include the way back": "Учесть обратный путь",
   "Cost of driving from Baku": "Сколько стоит дорога из Баку",
-  "With the car and price above. Distances are approximate.":
-    "С выбранными выше машиной и ценой. Расстояния приблизительные.",
   Shamakhi: "Шемаха",
   Quba: "Губа",
   Gabala: "Габала",
   Lankaran: "Ленкорань",
   Sheki: "Шеки",
   Ganja: "Гянджа",
+  "Manat for 1 US dollar": "Манатов за 1 доллар США",
+  "Made in and shipped from the same country, with a CT-1 certificate":
+    "Сделан в той же стране и отправлен из неё, есть сертификат СТ-1",
+  "Only if customs has confirmed it": "Только если таможня подтвердила",
+  "Distances are approximate": "Расстояния приблизительные",
+  "US test figures, {from}–{to} models": "Данные испытаний США, модели {from}–{to} годов",
+  "Method and questions": "Как считается, вопросы",
   Calculators: "Калькуляторы",
-  "Estimates you can check": "Расчёты, которые можно проверить",
-  "The formula is always visible": "Формула всегда на виду",
-  "Every result opens up to show the calculation with your own numbers in it.":
-    "Каждый результат можно раскрыть и увидеть расчёт с вашими числами.",
-  "No live-price claims": "Цены указываете вы",
-  "Fuel and electricity prices change daily. You choose the price; we never claim it is live.":
-    "Цены на топливо и электричество меняются. Цену выбираете вы, и мы никогда не выдаём её за текущую.",
-  "Private by design": "Ваши данные остаются у вас",
-  "Calculations run on your device. Only your theme, units, currency and language are remembered.":
-    "Расчёты идут на вашем устройстве. Запоминаются только тема, единицы, валюта и язык.",
-  "Curious about the details? [Read how we calculate](/how-we-calculate).":
-    "Интересны подробности? [Прочитайте, как мы считаем](/how-we-calculate).",
   "{title} inputs": "{title}: данные",
-  "Results update as you type. Fields marked optional can be left empty.":
-    "Результат обновляется по мере ввода. Необязательные поля можно не заполнять.",
   "Load example": "Загрузить пример",
   Reset: "Сбросить",
   "{title} result": "{title}: результат",
@@ -54,7 +43,6 @@ export const ru: Dictionary = {
   "Distance unit": "Единица расстояния",
   Driving: "Режим езды",
   "Electricity price": "Цена электричества",
-  "for the cost": "для расчёта стоимости",
   "per kWh": "за кВт·ч",
   "Fuel price": "Цена топлива",
   "Fuel price unit": "Единица цены топлива",
@@ -66,8 +54,6 @@ export const ru: Dictionary = {
   km: "км",
   Consumption: "Расход",
   "kWh/100 km": "кВт·ч/100 км",
-  "Exhaust CO₂": "Выбросы CO₂",
-  kg: "кг",
   "The manufacturer specifies higher-octane petrol for this engine.":
     "Для этого двигателя производитель требует высокооктановый бензин.",
   "Plug-in hybrid: this is for driving on petrol, once the battery is empty.":
@@ -112,23 +98,10 @@ export const ru: Dictionary = {
   "The car": "Автомобиль",
   "Fuel type": "Тип топлива",
   Age: "Возраст",
-  "Counted from the production date.": "Считается с даты выпуска.",
-  "In cm³: a 1.6 L engine is about 1600.": "В см³: двигатель 1,6 л — это примерно 1600.",
-  "Customs may use its own valuation if the declared price looks too low.":
-    "Если заявленная цена кажется слишком низкой, таможня может применить свою оценку.",
   "Price currency": "Валюта цены",
-  "Up to the Azerbaijani border.": "До границы Азербайджана.",
-  "Manat for 1 US dollar. Duty is set in dollars.":
-    "Сколько манатов за 1 доллар США. Пошлина установлена в долларах.",
   "Exemptions and extras": "Льготы и дополнительно",
   "Free-trade origin": "Из страны свободной торговли",
-  "No import duty if the car was made in, and is shipped from, the same free-trade partner country and has a CT-1 certificate.":
-    "Пошлины нет, если машина произведена в стране с соглашением о свободной торговле, отправлена оттуда же и имеет сертификат СТ-1.",
   "Exempt from VAT": "Освобождён от НДС",
-  "Only if customs has confirmed it. The general exemption for electric and hybrid cars has ended.":
-    "Только если это подтвердила таможня. Общая льгота для электромобилей и гибридов закончилась.",
-  "Broker, expertise, registration, plates.": "Брокер, экспертиза, регистрация, номера.",
-  "Paid on top of the car and its transport": "Сверх цены машины и доставки",
   "What you pay": "Что вы платите",
   Total: "Итого",
   "none (free-trade origin)": "нет (страна свободной торговли)",
@@ -160,14 +133,7 @@ export const ru: Dictionary = {
     "Оценка по вашим данным, а не коммерческое предложение.",
   "EV charging cost": "Зарядка электромобиля",
   "Distance and efficiency": "Расстояние и расход",
-  "From your car’s trip computer. Varies with speed, temperature and load.":
-    "С бортового компьютера. Зависит от скорости, температуры и загрузки.",
   "Efficiency unit": "Единица расхода",
-  "optional, 0% if empty": "необязательно, пусто = 0%",
-  "Energy lost between the meter and the battery. Often around 5–20%.":
-    "Энергия, теряемая между счётчиком и батареей. Обычно около 5–20%.",
-  "Per kWh, in {currency}. Entered manually — no live tariffs.":
-    "За кВт·ч, в {currency}. Вводится вручную, текущих тарифов нет.",
   Pricing: "Тип цены",
   "One price": "Одна цена",
   "Home + public": "Дом + станции",
@@ -175,22 +141,14 @@ export const ru: Dictionary = {
   "Home price per kWh": "Цена за кВт·ч дома",
   "Public price per kWh": "Цена за кВт·ч на станции",
   "Share charged at home": "Доля зарядки дома, %",
-  "0–100. The rest is charged publicly.": "0–100. Остальное заряжается на станциях.",
   Extras: "Дополнительно",
   "Cost of one charging session": "Стоимость одного сеанса зарядки",
   "kWh added": "кВт·ч добавлено",
-  "Energy added to the battery in one session, e.g. 10% to 80% of a 60 kWh pack = 42 kWh.":
-    "Энергия, добавленная в батарею за сеанс. Например, с 10% до 80% батареи 60 кВт·ч = 42 кВт·ч.",
   "Compare with a petrol or diesel car": "Сравнить с бензиновой или дизельной машиной",
-  "Uses the consumption and fuel price you enter below.":
-    "Используются расход и цена топлива, указанные ниже.",
   "Petrol/diesel consumption": "Расход бензина/дизеля",
   "Consumption unit": "Единица расхода топлива",
   "for {distance}, {cost} per 100 {unit}": "за {distance}, {cost} за 100 {unit}",
-  "what you pay for": "за неё вы платите",
-  "what the car uses": "её расходует машина",
   "Charging losses": "Потери при зарядке, всего",
-  "{percent}% of grid energy": "{percent}% энергии из сети",
   "Effective price": "Средняя цена",
   "Home and public charging": "Зарядка дома и на станциях",
   "Compared with your petrol/diesel figures": "Сравнение с бензином/дизелем",
@@ -201,11 +159,8 @@ export const ru: Dictionary = {
   "Energy cost per 100 {unit}": "Стоимость энергии на 100 {unit}",
   "EV charging": "Электромобиль",
   "Petrol/diesel": "Бензин/дизель",
-  "Energy only. Purchase price, maintenance, insurance and depreciation are not compared here.":
-    "Только энергия. Цена машины, обслуживание, страховка и потеря стоимости здесь не сравниваются.",
   "One session costs": "Один сеанс стоит",
   "Range added": "Добавленный запас хода",
-  "{energy} from the grid": "{energy} из сети",
   "Battery energy = {km} km × {rate} kWh/100 km ÷ 100 = {energy} kWh":
     "Энергия батареи = {km} км × {rate} кВт·ч/100 км ÷ 100 = {energy} кВт·ч",
   "Grid energy = {battery} ÷ (1 − {loss}) = {grid} kWh":
@@ -219,19 +174,10 @@ export const ru: Dictionary = {
   "Total fuel cost": "Всего на топливо",
   Journey: "Поездка",
   "Vehicle and fuel": "Автомобиль и топливо",
-  "Use your car's real-world consumption and the price you actually pay. MPG means US MPG.":
-    "Укажите реальный расход машины и цену, которую действительно платите. MPG — это MPG США.",
-  "In {currency}. Entered manually — no live prices.":
-    "В {currency}. Вводится вручную, текущих цен нет.",
   "for {distance}": "за {distance}",
-  "US gal": "галл. США",
   L: "л",
   "Cost per {unit}": "Стоимость 1 {unit}",
   "L/100 km": "л/100 км",
-  "{kml} km/L or {mpg} MPG (US)": "{kml} км/л или {mpg} MPG (США)",
-  "Cost per distance": "Стоимость по расстоянию",
-  "Per 100 km": "На 100 км",
-  "Per 100 mi": "На 100 миль",
   "Fuel used = {km} km × {rate} L/100 km ÷ 100 = {litres} L":
     "Топливо = {km} км × {rate} л/100 км ÷ 100 = {litres} л",
   "Price per litre = {gallon} ÷ 3.785411784 = {litre}":
@@ -257,33 +203,18 @@ export const ru: Dictionary = {
     "Только для ориентира; условия банка, налоги и комиссии могут отличаться.",
   "Auto loan": "Автокредит",
   "Price and what you put down": "Цена и взнос",
-  "Net of any amount still owed on the trade-in.": "За вычетом остатка долга за старую машину.",
-  "Documentation, origination or dealer fees.":
-    "За документы, оформление кредита или услуги дилера.",
   "Add fees to the loan": "Включить комиссии в кредит",
-  "Fees are financed and accrue interest.":
-    "Комиссии входят в кредит, и на них начисляются проценты.",
-  "Fees are paid upfront and shown separately.": "Комиссии оплачиваются сразу и показаны отдельно.",
   "Loan terms": "Условия кредита",
-  "Assumes a fixed APR with equal monthly payments.":
-    "Предполагается фиксированная ставка и равные ежемесячные платежи.",
-  "Annual percentage rate. 0 is allowed.": "Процент в год. Можно указать 0.",
   months: "мес.",
   "Common loan terms": "Распространённые сроки",
-  "See how much sooner you’d finish and the interest you’d save.":
-    "Узнайте, насколько раньше закроете кредит и сколько сэкономите на процентах.",
   "Estimated monthly payment": "Примерный ежемесячный платёж",
   "for {term} at {apr}% APR": "на {term} под {apr}% годовых",
   "Paid upfront": "Оплачивается сразу",
-  "includes {fees} fees": "включая комиссии {fees}",
-  "down payment": "первоначальный взнос",
   "Total cost of the vehicle": "Полная стоимость автомобиля",
   "Principal repaid": "Погашенный основной долг",
   Interest: "Проценты",
   "Down payment and trade-in": "Взнос и trade-in",
   "With {extra} extra each month": "Если доплачивать {extra} каждый месяц",
-  "A separate scenario — the scheduled payment above does not change.":
-    "Это отдельный сценарий: платёж выше не меняется.",
   "Paid off in": "Погашение за",
   "Time saved": "Раньше на",
   "Interest saved": "Экономия на процентах",
@@ -303,13 +234,7 @@ export const ru: Dictionary = {
   "At 0% APR, payment = P ÷ n = {amount} ÷ {n}": "При ставке 0% платёж = P ÷ n = {amount} ÷ {n}",
   "Total interest = {payment} × {n} − {amount} = {interest}":
     "Всего процентов = {payment} × {n} − {amount} = {interest}",
-  "Illustrative calculator only. Lender fees, taxes, compounding, payment timing and lender-specific terms may differ.":
-    "Только ориентировочный расчёт. Комиссии банка, налоги, порядок начисления процентов, даты платежей и другие условия могут отличаться.",
   "Cost of a full set.": "Цена полного комплекта.",
-  "Coolant, brake fluid, air and cabin filters.":
-    "Антифриз, тормозная жидкость, воздушный и салонный фильтры.",
-  "A cushion for unexpected repairs.": "Запас на непредвиденный ремонт.",
-  "Wipers, bulbs, detailing…": "Дворники, лампы, мойка…",
   "Annual distance": "Пробег за год",
   "By time": "По времени",
   "By distance": "По пробегу",
@@ -327,32 +252,23 @@ export const ru: Dictionary = {
   "Maintenance budget {monthly} per month, {annual} per year":
     "Бюджет на обслуживание: {monthly} в месяц, {annual} в год",
   "Your driving": "Ваш пробег",
-  "Only needed for items you budget by distance.":
-    "Нужен только для работ, которые вы считаете по пробегу.",
   "Distance per year": "Расстояние за год",
   "Service items": "Работы по обслуживанию",
-  "Enter what each job costs you and how often you expect it. Use your owner’s manual and your garage’s quotes — CarMetric does not supply service intervals. Leave an item empty to skip it.":
-    "Укажите, сколько стоит каждая работа и как часто она нужна. Опирайтесь на руководство по эксплуатации и цены вашего сервиса: CarMetric не даёт интервалов обслуживания. Ненужное оставьте пустым.",
   "{item}: how it recurs": "{item}: как повторяется",
   "Amount per year": "Сумма в год",
   "Cost each time": "Цена за один раз",
   Every: "Каждые",
-  "needed with a cost": "нужно, если указана цена",
   "Planning period": "Период планирования",
   Monthly: "Помесячно",
   Annual: "За год",
   "Set aside each month": "Откладывайте каждый месяц",
   "Budget per year": "Расходы за год",
   "per month": "в месяц",
-  "Items included": "Учтено работ",
   "Per {unit} driven": "На 1 {unit} пробега",
   "Not included — add your annual distance to estimate: {items}.":
     "Не учтено, для расчёта укажите пробег за год: {items}.",
   "Per month, by item": "По работам, в месяц",
   "Per year, by item": "По работам, в год",
-  "Annual amount": "Сумма за год",
-  "once a year": "раз в год",
-  "about {n} times a year": "примерно {n} раза в год",
   "By time: annual cost = cost × 12 ÷ months between services.":
     "По времени: расходы за год = цена × 12 ÷ месяцев между работами.",
   "By distance: annual cost = cost × annual distance ÷ distance between services.":
@@ -360,8 +276,6 @@ export const ru: Dictionary = {
   "Per year amounts are used as entered, never annualised twice.":
     "Годовые суммы берутся как есть и не пересчитываются повторно.",
   "Monthly budget = {annual} ÷ 12 = {monthly}": "Бюджет в месяц = {annual} ÷ 12 = {monthly}",
-  "Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and use. This is a budgeting estimate, not a service schedule or mechanical diagnosis.":
-    "Реальные интервалы зависят от рекомендаций производителя, условий езды, возраста и использования машины. Это оценка бюджета, а не график ТО или диагностика.",
   "At least one item cost": "Цена хотя бы одной работы",
   Maintenance: "Обслуживание",
   Fuel: "Топливо",
@@ -389,8 +303,6 @@ export const ru: Dictionary = {
   "No electric models listed for this make.": "У этой марки в списке нет электромобилей.",
   "No petrol or diesel models listed for this make.":
     "У этой марки в списке нет бензиновых и дизельных моделей.",
-  "US EPA test figures for cars sold in the USA, {from}–{to}. Your real consumption can differ.":
-    "Данные испытаний EPA для машин, продававшихся в США, {from}–{to}. Ваш реальный расход может отличаться.",
   "Don’t know your consumption? Find your car": "Не знаете расход? Найдите свою машину",
   mi: "миль",
   "km/L": "км/л",
@@ -412,14 +324,7 @@ export const ru: Dictionary = {
   "Check:": "Проверьте:",
   optional: "необязательно",
   "How it’s calculated": "Как это считается",
-  "Units and assumptions": "Единицы и допущения",
   "Illustrative example": "Пример",
-  "Illustrative example — the numbers below are made up to show the method. They are not current prices or typical costs for your area.":
-    "Это пример: числа ниже придуманы, чтобы показать метод. Это не текущие цены и не типичные расходы в вашем регионе.",
-  Questions: "Вопросы",
-  "Related calculators": "Похожие калькуляторы",
-  "See all {n} calculators on the [CarMetric home page](/) or read [how we calculate](/how-we-calculate).":
-    "Все калькуляторы ({n}) есть на [главной странице CarMetric](/). Можно также прочитать, [как мы считаем](/how-we-calculate).",
   "Clear saved data": "Удалить сохранённые данные",
   "Saved preferences removed from this browser.":
     "Сохранённые настройки удалены из этого браузера.",
@@ -435,11 +340,7 @@ export const ru: Dictionary = {
   Currency: "Валюта",
   "Switch to light theme": "Включить светлую тему",
   "Switch to dark theme": "Включить тёмную тему",
-  "Free calculators that run entirely in your browser. Estimates only — not financial, lending, insurance or mechanical advice.":
-    "Бесплатные калькуляторы, которые работают прямо в браузере. Результаты приблизительны и не являются финансовой, кредитной, страховой или технической консультацией.",
   "About CarMetric": "О CarMetric",
-  "No account, no tracking of the numbers you enter. Prices you type are never sent anywhere.":
-    "Без регистрации и без отслеживания введённых чисел. Указанные цены никуда не отправляются.",
   "Skip to content": "Перейти к содержанию",
   Main: "Основное меню",
   "How we calculate": "Как мы считаем",
@@ -447,9 +348,6 @@ export const ru: Dictionary = {
   "Fix the highlighted fields": "Исправьте отмеченные поля",
   "Your result appears here": "Здесь появится результат",
   "Still needed:": "Ещё нужно:",
-  "Results update as you type. Enter the prices you actually pay.":
-    "Результат обновляется по мере ввода. Указывайте цены, которые действительно платите.",
-  "Try an illustrative example": "Посмотреть пример",
   Copied: "Скопировано",
   "Copy result": "Скопировать результат",
   "Result copied to clipboard.": "Результат скопирован.",
@@ -499,33 +397,21 @@ export const ru: Dictionary = {
   Price: "Цена",
   "Fuel Cost Calculator": "Калькулятор стоимости топлива",
   "Fuel Calculator": "Калькулятор топлива",
-  "Fuel consumption and cost": "Расход и стоимость топлива",
-  "How much fuel will I use, and what will it cost?": "Сколько топлива уйдёт и сколько это стоит?",
   "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.":
     "Количество и стоимость топлива на любое расстояние: л/100 км, км/л или MPG США.",
   "Auto Loan Calculator": "Калькулятор автокредита",
   "Auto Loan": "Кредит на авто",
-  "Payment and interest": "Платёж и проценты",
-  "What will my monthly car payment be?": "Каким будет мой ежемесячный платёж?",
   "Monthly payment, total interest and payoff with extra payments.":
     "Ежемесячный платёж, проценты и досрочное погашение.",
   "Car Maintenance Cost Calculator": "Калькулятор расходов на обслуживание",
-  "Service budget": "Бюджет на сервис",
-  "How much should I set aside for servicing?": "Сколько откладывать на обслуживание?",
   "Annual and monthly budget from your own service costs and intervals.":
     "Годовой и месячный бюджет по вашим ценам и интервалам.",
   "EV Charging Cost Calculator": "Калькулятор стоимости зарядки электромобиля",
   "EV Calculator": "Калькулятор электромобиля",
-  "Charging cost and savings": "Стоимость зарядки и экономия",
-  "What does it cost to charge my EV, and how does it compare to petrol?":
-    "Сколько стоит зарядить электромобиль и что выгоднее по сравнению с бензином?",
   "Charging cost with losses, home/public split and a petrol comparison.":
     "Стоимость зарядки с потерями, ценами дома и на станциях и сравнением с бензином.",
   "Car Customs Calculator (Azerbaijan)": "Калькулятор растаможки автомобиля (Азербайджан)",
   "Customs Calculator": "Таможенный калькулятор",
-  "Duty, excise and VAT in Azerbaijan": "Пошлина, акциз и НДС в Азербайджане",
-  "What will I pay to import this car into Azerbaijan?":
-    "Сколько я заплачу за ввоз этой машины в Азербайджан?",
   "Import duty, excise, VAT and fees by engine size, age and fuel type, in manat.":
     "Пошлина, акциз, НДС и сборы по объёму двигателя, возрасту и типу топлива, в манатах.",
   About: "О проекте",

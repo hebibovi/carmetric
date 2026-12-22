@@ -7,38 +7,27 @@ export const az = {
   "Home page": "Ana səhifə",
   "CarMetric – Know What Your Car Really Costs": "CarMetric – Avtomobilinizin əsl xərcini bilin",
   "Know what your car really costs.": "Avtomobil xərcini hesablayın.",
-  "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Free calculators cover the rest, including customs. No account.":
-    "Neçə kilometr sürəcəyinizi yazın və avtomobilinizi seçin: sərfiyyatını biz tapırıq, yanacağı və xərci hesablayırıq. Gömrük də daxil, qalan hesablar üçün də pulsuz kalkulyatorlar var. Qeydiyyat lazım deyil.",
   Loan: "Avtokredit",
   "Electric car": "Elektromobil",
   Customs: "Gömrük",
   Electricity: "Elektrik enerjisi",
   "Include the way back": "Qayıdışı da hesabla",
   "Cost of driving from Baku": "Bakıdan yolun qiyməti",
-  "With the car and price above. Distances are approximate.":
-    "Yuxarıdakı avtomobil və qiymətlə. Məsafələr təxminidir.",
   Shamakhi: "Şamaxı",
   Quba: "Quba",
   Gabala: "Qəbələ",
   Lankaran: "Lənkəran",
   Sheki: "Şəki",
   Ganja: "Gəncə",
+  "Manat for 1 US dollar": "1 ABŞ dolları neçə manatdır",
+  "Made in and shipped from the same country, with a CT-1 certificate":
+    "Eyni ölkədə istehsal olunub və oradan göndərilib, CT-1 sertifikatı var",
+  "Only if customs has confirmed it": "Yalnız gömrük təsdiqləyibsə",
+  "Distances are approximate": "Məsafələr təxminidir",
+  "US test figures, {from}–{to} models": "ABŞ sınaq göstəriciləri, {from}–{to} modellər",
+  "Method and questions": "Necə hesablanır, suallar",
   Calculators: "Kalkulyatorlar",
-  "Estimates you can check": "Yoxlaya biləcəyiniz hesablamalar",
-  "The formula is always visible": "Düstur həmişə göz qabağındadır",
-  "Every result opens up to show the calculation with your own numbers in it.":
-    "Hər nəticəni açıb hesablamanı öz rəqəmlərinizlə görə bilərsiniz.",
-  "No live-price claims": "Qiymətləri özünüz yazırsınız",
-  "Fuel and electricity prices change daily. You choose the price; we never claim it is live.":
-    "Yanacaq və elektrik qiymətləri dəyişir. Qiyməti siz seçirsiniz, biz onu heç vaxt “canlı qiymət” kimi təqdim etmirik.",
-  "Private by design": "Məxfilik qorunur",
-  "Calculations run on your device. Only your theme, units, currency and language are remembered.":
-    "Hesablama cihazınızda aparılır. Yalnız mövzu, ölçü vahidi, valyuta və dil yadda saxlanılır.",
-  "Curious about the details? [Read how we calculate](/how-we-calculate).":
-    "Təfərrüatlar maraqlıdır? [Necə hesabladığımızı oxuyun](/how-we-calculate).",
   "{title} inputs": "{title}: məlumatlar",
-  "Results update as you type. Fields marked optional can be left empty.":
-    "Nəticə yazdıqca yenilənir. “İstəyə bağlı” xanaları boş qoya bilərsiniz.",
   "Load example": "Nümunəni yüklə",
   Reset: "Sıfırla",
   "{title} result": "{title}: nəticə",
@@ -51,7 +40,6 @@ export const az = {
   "Distance unit": "Məsafə vahidi",
   Driving: "Sürüş",
   "Electricity price": "Elektrik qiyməti",
-  "for the cost": "xərc üçün",
   "per kWh": "/ kVt·saat",
   "Fuel price": "Yanacaq qiyməti",
   "Fuel price unit": "Yanacaq qiymətinin vahidi",
@@ -63,8 +51,6 @@ export const az = {
   km: "km",
   Consumption: "Sərfiyyat",
   "kWh/100 km": "kVt·saat/100 km",
-  "Exhaust CO₂": "Buraxılan CO₂",
-  kg: "kq",
   "The manufacturer specifies higher-octane petrol for this engine.":
     "İstehsalçı bu mühərrik üçün yüksək oktanlı benzin tələb edir.",
   "Plug-in hybrid: this is for driving on petrol, once the battery is empty.":
@@ -110,24 +96,10 @@ export const az = {
   "The car": "Avtomobil haqqında",
   "Fuel type": "Yanacaq növü",
   Age: "Yaşı",
-  "Counted from the production date.": "İstehsal tarixindən sayılır.",
-  "In cm³: a 1.6 L engine is about 1600.": "sm³ ilə: 1,6 L mühərrik təxminən 1600-dür.",
-  "Customs may use its own valuation if the declared price looks too low.":
-    "Yazılan qiymət çox aşağı görünsə, gömrük öz qiymətləndirməsini tətbiq edə bilər.",
   "Price currency": "Qiymətin valyutası",
-  "Up to the Azerbaijani border.": "Azərbaycan sərhədinə qədər.",
-  "Manat for 1 US dollar. Duty is set in dollars.":
-    "1 ABŞ dolları neçə manatdır. Rüsum dollarla müəyyən edilib.",
   "Exemptions and extras": "Güzəştlər və əlavələr",
   "Free-trade origin": "Azad ticarət ölkəsindən",
-  "No import duty if the car was made in, and is shipped from, the same free-trade partner country and has a CT-1 certificate.":
-    "Avtomobil azad ticarət sazişi olan ölkədə istehsal olunub, həmin ölkədən göndərilib və CT-1 sertifikatı varsa, idxal rüsumu tutulmur.",
   "Exempt from VAT": "ƏDV-dən azaddır",
-  "Only if customs has confirmed it. The general exemption for electric and hybrid cars has ended.":
-    "Yalnız gömrük təsdiqləyibsə. Elektrik və hibrid avtomobillər üçün ümumi güzəşt bitib.",
-  "Broker, expertise, registration, plates.": "Broker, ekspertiza, qeydiyyat, nömrə nişanı.",
-  "Paid on top of the car and its transport":
-    "Avtomobilin və daşınmanın qiymətindən əlavə ödənilir",
   "What you pay": "Nə ödəyirsiniz",
   Total: "Cəmi",
   "none (free-trade origin)": "yoxdur (azad ticarət ölkəsi)",
@@ -159,14 +131,7 @@ export const az = {
     "Yazdığınız rəqəmlərə əsaslanan təxmini hesabdır, qiymət təklifi deyil.",
   "EV charging cost": "Elektromobilin doldurma xərci",
   "Distance and efficiency": "Məsafə və sərfiyyat",
-  "From your car’s trip computer. Varies with speed, temperature and load.":
-    "Avtomobilin bort kompüterindən. Sürətə, temperatura və yükə görə dəyişir.",
   "Efficiency unit": "Sərfiyyat vahidi",
-  "optional, 0% if empty": "istəyə bağlı, boşdursa 0%",
-  "Energy lost between the meter and the battery. Often around 5–20%.":
-    "Sayğacla batareya arasında itən enerji. Adətən təxminən 5–20%.",
-  "Per kWh, in {currency}. Entered manually — no live tariffs.":
-    "1 kVt·saat üçün, {currency} ilə. Özünüz yazırsınız, canlı tarif yoxdur.",
   Pricing: "Qiymət növü",
   "One price": "Bir qiymət",
   "Home + public": "Ev + stansiya",
@@ -174,22 +139,14 @@ export const az = {
   "Home price per kWh": "Evdə 1 kVt·saat qiyməti",
   "Public price per kWh": "Stansiyada 1 kVt·saat qiyməti",
   "Share charged at home": "Evdə doldurulan pay",
-  "0–100. The rest is charged publicly.": "0–100. Qalanı stansiyada doldurulur.",
   Extras: "Əlavələr",
   "Cost of one charging session": "Bir doldurmanın xərci",
   "kWh added": "kVt·saat əlavə",
-  "Energy added to the battery in one session, e.g. 10% to 80% of a 60 kWh pack = 42 kWh.":
-    "Bir dəfəyə batareyaya əlavə olunan enerji. Məsələn, 60 kVt·saatlıq batareyada 10%-dən 80%-ə = 42 kVt·saat.",
   "Compare with a petrol or diesel car": "Benzin və ya dizel avtomobili ilə müqayisə et",
-  "Uses the consumption and fuel price you enter below.":
-    "Aşağıda yazdığınız sərfiyyat və yanacaq qiyməti istifadə olunur.",
   "Petrol/diesel consumption": "Benzin/dizel sərfiyyatı",
   "Consumption unit": "Sərfiyyatın vahidi",
   "for {distance}, {cost} per 100 {unit}": "{distance} üçün, 100 {unit} üçün {cost}",
-  "what you pay for": "ödədiyiniz enerji",
-  "what the car uses": "avtomobilin işlətdiyi enerji",
   "Charging losses": "Doldurma itkiləri",
-  "{percent}% of grid energy": "şəbəkə enerjisinin {percent}%-i",
   "Effective price": "Orta qiymət",
   "Home and public charging": "Evdə və stansiyada doldurma",
   "Compared with your petrol/diesel figures": "Benzin/dizel rəqəmlərinizlə müqayisə",
@@ -200,11 +157,8 @@ export const az = {
   "Energy cost per 100 {unit}": "100 {unit} üçün enerji xərci",
   "EV charging": "Elektromobil",
   "Petrol/diesel": "Benzin/dizel",
-  "Energy only. Purchase price, maintenance, insurance and depreciation are not compared here.":
-    "Yalnız enerji. Avtomobilin qiyməti, texniki xidmət, sığorta və dəyər itkisi burada müqayisə olunmur.",
   "One session costs": "Bir doldurma",
   "Range added": "Əlavə olunan məsafə",
-  "{energy} from the grid": "şəbəkədən {energy}",
   "Battery energy = {km} km × {rate} kWh/100 km ÷ 100 = {energy} kWh":
     "Batareya enerjisi = {km} km × {rate} kVt·saat/100 km ÷ 100 = {energy} kVt·saat",
   "Grid energy = {battery} ÷ (1 − {loss}) = {grid} kWh":
@@ -218,19 +172,10 @@ export const az = {
   "Total fuel cost": "Cəmi yanacaq xərci",
   Journey: "Yol",
   "Vehicle and fuel": "Avtomobil və yanacaq",
-  "Use your car's real-world consumption and the price you actually pay. MPG means US MPG.":
-    "Avtomobilin real sərfiyyatını və həqiqətən ödədiyiniz qiyməti yazın. MPG — ABŞ MPG-sidir.",
-  "In {currency}. Entered manually — no live prices.":
-    "{currency} ilə. Özünüz yazırsınız, canlı qiymət yoxdur.",
   "for {distance}": "{distance} üçün",
-  "US gal": "ABŞ qalonu",
   L: "L",
   "Cost per {unit}": "1 {unit} üçün xərc",
   "L/100 km": "L/100 km",
-  "{kml} km/L or {mpg} MPG (US)": "{kml} km/L və ya {mpg} MPG (ABŞ)",
-  "Cost per distance": "Məsafəyə görə xərc",
-  "Per 100 km": "100 km üçün",
-  "Per 100 mi": "100 mil üçün",
   "Fuel used = {km} km × {rate} L/100 km ÷ 100 = {litres} L":
     "İşlənən yanacaq = {km} km × {rate} L/100 km ÷ 100 = {litres} L",
   "Price per litre = {gallon} ÷ 3.785411784 = {litre}":
@@ -256,35 +201,18 @@ export const az = {
     "Yalnız nümunə xarakterlidir; bankın şərtləri, vergilər və komissiyalar fərqli ola bilər.",
   "Auto loan": "Avtokredit",
   "Price and what you put down": "Qiymət və ilkin ödəniş",
-  "Net of any amount still owed on the trade-in.":
-    "Köhnə avtomobil üzrə qalan borc çıxılandan sonra.",
-  "Documentation, origination or dealer fees.":
-    "Sənədləşmə, kredit rəsmiləşdirmə və ya diler haqları.",
   "Add fees to the loan": "Komissiyaları kreditə əlavə et",
-  "Fees are financed and accrue interest.":
-    "Komissiyalar kreditə daxildir və onlara faiz hesablanır.",
-  "Fees are paid upfront and shown separately.":
-    "Komissiyalar əvvəlcədən ödənilir və ayrıca göstərilir.",
   "Loan terms": "Kreditin şərtləri",
-  "Assumes a fixed APR with equal monthly payments.":
-    "Sabit illik faiz və bərabər aylıq ödənişlər nəzərdə tutulur.",
-  "Annual percentage rate. 0 is allowed.": "İllik faiz. 0 yazmaq olar.",
   months: "ay",
   "Common loan terms": "Geniş yayılmış müddətlər",
-  "See how much sooner you’d finish and the interest you’d save.":
-    "Krediti nə qədər tez bağlayacağınızı və nə qədər faizə qənaət edəcəyinizi görün.",
   "Estimated monthly payment": "Təxmini aylıq ödəniş",
   "for {term} at {apr}% APR": "{term} müddətinə, illik {apr}%",
   "Paid upfront": "Əvvəlcədən ödənilir",
-  "includes {fees} fees": "{fees} komissiya daxil",
-  "down payment": "ilkin ödəniş",
   "Total cost of the vehicle": "Avtomobilin ümumi xərci",
   "Principal repaid": "Qaytarılan əsas borc",
   Interest: "Faiz",
   "Down payment and trade-in": "İlkin ödəniş və trade-in",
   "With {extra} extra each month": "Hər ay {extra} əlavə ödəsəniz",
-  "A separate scenario — the scheduled payment above does not change.":
-    "Bu ayrıca ssenaridir, yuxarıdakı aylıq ödəniş dəyişmir.",
   "Paid off in": "Bağlanma müddəti",
   "Time saved": "Qazanılan vaxt",
   "Interest saved": "Faizə qənaət",
@@ -304,13 +232,7 @@ export const az = {
   "At 0% APR, payment = P ÷ n = {amount} ÷ {n}": "Faiz 0% olduqda ödəniş = P ÷ n = {amount} ÷ {n}",
   "Total interest = {payment} × {n} − {amount} = {interest}":
     "Cəmi faiz = {payment} × {n} − {amount} = {interest}",
-  "Illustrative calculator only. Lender fees, taxes, compounding, payment timing and lender-specific terms may differ.":
-    "Yalnız nümunəvi hesablamadır. Bankın komissiyaları, vergilər, faizin hesablanma qaydası, ödəniş tarixləri və digər şərtlər fərqli ola bilər.",
   "Cost of a full set.": "Tam dəstin qiyməti.",
-  "Coolant, brake fluid, air and cabin filters.":
-    "Antifriz, əyləc mayesi, hava və salon filtrləri.",
-  "A cushion for unexpected repairs.": "Gözlənilməz təmir üçün ehtiyat.",
-  "Wipers, bulbs, detailing…": "Şüşəsilənlər, lampalar, təmizlik…",
   "Annual distance": "İllik məsafə",
   "By time": "Vaxta görə",
   "By distance": "Məsafəyə görə",
@@ -329,32 +251,23 @@ export const az = {
   "Maintenance budget {monthly} per month, {annual} per year":
     "Texniki xidmət büdcəsi: ayda {monthly}, ildə {annual}",
   "Your driving": "Sürüşünüz",
-  "Only needed for items you budget by distance.":
-    "Yalnız məsafəyə görə hesabladığınız işlər üçün lazımdır.",
   "Distance per year": "İllik məsafəniz",
   "Service items": "Servis işləri",
-  "Enter what each job costs you and how often you expect it. Use your owner’s manual and your garage’s quotes — CarMetric does not supply service intervals. Leave an item empty to skip it.":
-    "Hər işin sizə neçəyə başa gəldiyini və nə qədər tez-tez olduğunu yazın. İstifadə təlimatına və servisin qiymətlərinə əsaslanın: CarMetric servis intervalı vermir. Lazım olmayan işi boş qoyun.",
   "{item}: how it recurs": "{item}: necə təkrarlanır",
   "Amount per year": "İllik məbləğ",
   "Cost each time": "Hər dəfənin qiyməti",
   Every: "Təkrarlanma",
-  "needed with a cost": "qiymət yazılıbsa, lazımdır",
   "Planning period": "Planlaşdırma dövrü",
   Monthly: "Aylıq",
   Annual: "İllik olaraq",
   "Set aside each month": "Hər ay kənara qoyun",
   "Budget per year": "İllik xərc",
   "per month": "ayda",
-  "Items included": "Daxil edilən işlər",
   "Per {unit} driven": "1 {unit} yol üçün",
   "Not included — add your annual distance to estimate: {items}.":
     "Daxil edilməyib, hesablamaq üçün illik məsafəni yazın: {items}.",
   "Per month, by item": "İşlər üzrə, ayda",
   "Per year, by item": "İşlər üzrə, ildə",
-  "Annual amount": "İllik cəmi",
-  "once a year": "ildə bir dəfə",
-  "about {n} times a year": "ildə təxminən {n} dəfə",
   "By time: annual cost = cost × 12 ÷ months between services.":
     "Vaxta görə: illik xərc = qiymət × 12 ÷ servislər arasındakı ay sayı.",
   "By distance: annual cost = cost × annual distance ÷ distance between services.":
@@ -362,8 +275,6 @@ export const az = {
   "Per year amounts are used as entered, never annualised twice.":
     "İllik məbləğlər yazıldığı kimi götürülür, təkrar illiyə çevrilmir.",
   "Monthly budget = {annual} ÷ 12 = {monthly}": "Aylıq büdcə = {annual} ÷ 12 = {monthly}",
-  "Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and use. This is a budgeting estimate, not a service schedule or mechanical diagnosis.":
-    "Faktiki intervallar istehsalçının tövsiyəsindən, sürüş şəraitindən, avtomobilin yaşından və istifadəsindən asılıdır. Bu, büdcə hesabıdır, servis cədvəli və ya texniki diaqnoz deyil.",
   "At least one item cost": "Ən azı bir işin qiyməti",
   Maintenance: "Texniki xidmət",
   Fuel: "Yanacaq",
@@ -391,8 +302,6 @@ export const az = {
   "No electric models listed for this make.": "Bu marka üçün siyahıda elektrik modeli yoxdur.",
   "No petrol or diesel models listed for this make.":
     "Bu marka üçün siyahıda benzin və ya dizel modeli yoxdur.",
-  "US EPA test figures for cars sold in the USA, {from}–{to}. Your real consumption can differ.":
-    "ABŞ-da satılan avtomobillər üzrə EPA sınaq göstəriciləri, {from}–{to}. Sizin real sərfiyyatınız fərqli ola bilər.",
   "Don’t know your consumption? Find your car": "Sərfiyyatı bilmirsiniz? Avtomobilinizi tapın",
   mi: "mil",
   "km/L": "km/L",
@@ -414,14 +323,7 @@ export const az = {
   "Check:": "Yoxlayın:",
   optional: "istəyə bağlı",
   "How it’s calculated": "Necə hesablanır",
-  "Units and assumptions": "Ölçü vahidləri və fərziyyələr",
   "Illustrative example": "Nümunə",
-  "Illustrative example — the numbers below are made up to show the method. They are not current prices or typical costs for your area.":
-    "Bu, nümunədir: aşağıdakı rəqəmlər üsulu göstərmək üçün uydurulub. Cari qiymətlər və ya sizin ərazi üçün tipik xərclər deyil.",
-  Questions: "Suallar",
-  "Related calculators": "Oxşar kalkulyatorlar",
-  "See all {n} calculators on the [CarMetric home page](/) or read [how we calculate](/how-we-calculate).":
-    "Bütün {n} kalkulyatora [CarMetric ana səhifəsində](/) baxın və ya [necə hesabladığımızı](/how-we-calculate) oxuyun.",
   "Clear saved data": "Saxlanmış məlumatı sil",
   "Saved preferences removed from this browser.": "Saxlanmış seçimlər bu brauzerdən silindi.",
   Language: "Dil",
@@ -436,11 +338,7 @@ export const az = {
   Currency: "Valyuta",
   "Switch to light theme": "Açıq mövzuya keç",
   "Switch to dark theme": "Tünd mövzuya keç",
-  "Free calculators that run entirely in your browser. Estimates only — not financial, lending, insurance or mechanical advice.":
-    "Tam brauzerinizdə işləyən pulsuz kalkulyatorlar. Nəticələr təxminidir, maliyyə, kredit, sığorta və ya texniki məsləhət deyil.",
   "About CarMetric": "CarMetric haqqında",
-  "No account, no tracking of the numbers you enter. Prices you type are never sent anywhere.":
-    "Qeydiyyat yoxdur, yazdığınız rəqəmlər izlənmir. Yazdığınız qiymətlər heç yerə göndərilmir.",
   "Skip to content": "Məzmuna keç",
   Main: "Əsas menyu",
   "How we calculate": "Necə hesablayırıq",
@@ -448,9 +346,6 @@ export const az = {
   "Fix the highlighted fields": "İşarələnmiş xanaları düzəldin",
   "Your result appears here": "Nəticə burada görünəcək",
   "Still needed:": "Hələ lazımdır:",
-  "Results update as you type. Enter the prices you actually pay.":
-    "Nəticə yazdıqca yenilənir. Həqiqətən ödədiyiniz qiymətləri yazın.",
-  "Try an illustrative example": "Nümunəyə baxın",
   Copied: "Kopyalandı",
   "Copy result": "Nəticəni kopyala",
   "Result copied to clipboard.": "Nəticə kopyalandı.",
@@ -501,34 +396,21 @@ export const az = {
   Price: "Qiymət",
   "Fuel Cost Calculator": "Yanacaq xərci kalkulyatoru",
   "Fuel Calculator": "Yanacaq kalkulyatoru",
-  "Fuel consumption and cost": "Yanacaq sərfiyyatı və xərci",
-  "How much fuel will I use, and what will it cost?":
-    "Nə qədər yanacaq gedəcək və neçəyə başa gələcək?",
   "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.":
     "İstənilən məsafə üçün yanacaq miqdarı və xərci: L/100 km, km/L və ya ABŞ MPG-si.",
   "Auto Loan Calculator": "Avtokredit kalkulyatoru",
   "Auto Loan": "Avtomobil krediti",
-  "Payment and interest": "Ödəniş və faiz",
-  "What will my monthly car payment be?": "Aylıq avtomobil ödənişim nə qədər olacaq?",
   "Monthly payment, total interest and payoff with extra payments.":
     "Aylıq ödəniş, cəmi faiz və əlavə ödənişlə bağlanma müddəti.",
   "Car Maintenance Cost Calculator": "Texniki xidmət xərci kalkulyatoru",
-  "Service budget": "Servis büdcəsi",
-  "How much should I set aside for servicing?": "Servis üçün nə qədər pul ayırmalıyam?",
   "Annual and monthly budget from your own service costs and intervals.":
     "Öz servis qiymətləriniz və intervallarınız əsasında illik və aylıq büdcə.",
   "EV Charging Cost Calculator": "Elektromobil doldurma xərci kalkulyatoru",
   "EV Calculator": "Elektromobil kalkulyatoru",
-  "Charging cost and savings": "Doldurma xərci və qənaət",
-  "What does it cost to charge my EV, and how does it compare to petrol?":
-    "Elektromobili doldurmaq neçəyə başa gəlir və benzinlə müqayisədə necədir?",
   "Charging cost with losses, home/public split and a petrol comparison.":
     "İtkilər, ev və stansiya qiyməti nəzərə alınan doldurma xərci və benzinlə müqayisə.",
   "Car Customs Calculator (Azerbaijan)": "Avtomobilin gömrük kalkulyatoru (Azərbaycan)",
   "Customs Calculator": "Gömrük kalkulyatoru",
-  "Duty, excise and VAT in Azerbaijan": "Azərbaycanda rüsum, aksiz və ƏDV",
-  "What will I pay to import this car into Azerbaijan?":
-    "Bu avtomobili Azərbaycana gətirmək üçün nə qədər ödəyəcəyəm?",
   "Import duty, excise, VAT and fees by engine size, age and fuel type, in manat.":
     "Mühərrik həcminə, yaşına və yanacaq növünə görə idxal rüsumu, aksiz, ƏDV və yığımlar, manatla.",
   About: "Haqqımızda",

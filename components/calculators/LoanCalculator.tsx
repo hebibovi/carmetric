@@ -153,41 +153,22 @@ export function LoanCalculator() {
               {...field("vehiclePrice")}
             />
             <NumberField label={t("Down payment")} {...money} {...field("downPayment")} />
-            <NumberField
-              label={t("Trade-in value")}
-              {...money}
-              {...field("tradeInValue")}
-              hint={t("Net of any amount still owed on the trade-in.")}
-            />
-            <NumberField
-              label={t("Fees")}
-              {...money}
-              {...field("fees")}
-              hint={t("Documentation, origination or dealer fees.")}
-            />
+            <NumberField label={t("Trade-in value")} {...money} {...field("tradeInValue")} />
+            <NumberField label={t("Fees")} {...money} {...field("fees")} />
             <div className="sm:col-span-2">
               <CheckboxField
                 label={t("Add fees to the loan")}
                 checked={financeFees}
                 onChange={setFinanceFees}
-                hint={
-                  financeFees
-                    ? t("Fees are financed and accrue interest.")
-                    : t("Fees are paid upfront and shown separately.")
-                }
               />
             </div>
           </CalculatorFormSection>
-          <CalculatorFormSection
-            title={t("Loan terms")}
-            description={t("Assumes a fixed APR with equal monthly payments.")}
-          >
+          <CalculatorFormSection title={t("Loan terms")}>
             <NumberField
               label={t("APR")}
               required
               {...field("apr")}
               suffix={<UnitText>%</UnitText>}
-              hint={t("Annual percentage rate. 0 is allowed.")}
             />
             <NumberField
               label={t("Loan term")}
@@ -219,7 +200,6 @@ export function LoanCalculator() {
               label={t("Extra monthly payment")}
               {...money}
               {...field("extraMonthlyPayment")}
-              hint={t("See how much sooner you’d finish and the interest you’d save.")}
             />
           </CalculatorFormSection>
         </>
@@ -243,10 +223,6 @@ export function LoanCalculator() {
                 {
                   label: t("Paid upfront"),
                   value: f.money(r.upfrontCash),
-                  hint:
-                    r.upfrontFees > 0
-                      ? t("includes {fees} fees", { fees: f.money(r.upfrontFees) })
-                      : t("down payment"),
                 },
               ]}
             />
@@ -288,9 +264,6 @@ export function LoanCalculator() {
                     extra: f.money(r.extra.extraMonthlyPayment),
                   })}
                 </h3>
-                <p className="mt-1 text-sm text-muted">
-                  {t("A separate scenario — the scheduled payment above does not change.")}
-                </p>
                 <div className="mt-3">
                   <StatGrid
                     items={[
@@ -373,11 +346,6 @@ export function LoanCalculator() {
                 })}
               </FormulaLine>
             </FormulaDisclosure>
-            <p className="text-sm text-muted">
-              {t(
-                "Illustrative calculator only. Lender fees, taxes, compounding, payment timing and lender-specific terms may differ.",
-              )}
-            </p>
             <PrintInputs
               items={FIELDS.filter((k) => form.values[k].trim() !== "").map((k) => ({
                 label: t(LABELS[k]),
@@ -394,7 +362,6 @@ export function LoanCalculator() {
           <EmptyResultState
             missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
-            onLoadExample={loadExample}
           />
         )
       }

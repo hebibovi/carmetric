@@ -19,14 +19,6 @@ export const fuelContent: CalculatorContent = {
   metaDescription:
     "Estimate how much fuel a drive will use and what it will cost. Works in km or miles, L/100 km, km/L or US MPG, with any currency. Free, no sign-up.",
   h1: "Fuel cost calculator",
-  intro: (
-    <p>
-      Enter a distance, your car’s fuel consumption and the price you pay at the pump. Don’t know
-      the consumption? Find your car by make and model. You’ll see how much fuel you’ll burn, what
-      it costs, and the cost per 100 km or 100 miles. Nothing is sent anywhere — the maths runs in
-      your browser.
-    </p>
-  ),
   formula: (
     <>
       <p>

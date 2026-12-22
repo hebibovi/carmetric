@@ -250,7 +250,6 @@ export function EvCalculator() {
               label={t("EV efficiency")}
               required
               {...field("efficiency")}
-              hint={t("From your car’s trip computer. Varies with speed, temperature and load.")}
               suffix={
                 <InlineUnitSelect
                   label={t("Efficiency unit")}
@@ -262,18 +261,11 @@ export function EvCalculator() {
             />
             <NumberField
               label={t("Charging loss")}
-              optionalLabel={t("optional, 0% if empty")}
               {...field("chargingLossPercent")}
               suffix={<UnitText>%</UnitText>}
-              hint={t("Energy lost between the meter and the battery. Often around 5–20%.")}
             />
           </CalculatorFormSection>
-          <CalculatorFormSection
-            title={t("Electricity price")}
-            description={t("Per kWh, in {currency}. Entered manually — no live tariffs.", {
-              currency: f.currency,
-            })}
-          >
+          <CalculatorFormSection title={t("Electricity price")}>
             <div className="sm:col-span-2">
               <SegmentedUnitControl
                 legend={t("Pricing")}
@@ -314,7 +306,6 @@ export function EvCalculator() {
                   required
                   {...field("homeSharePercent")}
                   suffix={<UnitText>%</UnitText>}
-                  hint={t("0–100. The rest is charged publicly.")}
                 />
               </>
             )}
@@ -324,16 +315,12 @@ export function EvCalculator() {
               label={t("Cost of one charging session")}
               {...field("sessionEnergyKWh")}
               suffix={<UnitText>{t("kWh added")}</UnitText>}
-              hint={t(
-                "Energy added to the battery in one session, e.g. 10% to 80% of a 60 kWh pack = 42 kWh.",
-              )}
             />
             <div className="sm:col-span-2">
               <CheckboxField
                 label={t("Compare with a petrol or diesel car")}
                 checked={compare}
                 onChange={setCompare}
-                hint={t("Uses the consumption and fuel price you enter below.")}
               />
             </div>
             {compare && (
@@ -387,23 +374,18 @@ export function EvCalculator() {
                 {
                   label: t("Energy from the grid"),
                   value: kwh(r.energyFromGrid),
-                  hint: t("what you pay for"),
                 },
                 {
                   label: t("Energy into the battery"),
                   value: kwh(r.energyAtBattery),
-                  hint: t("what the car uses"),
                 },
                 {
                   label: t("Charging losses"),
                   value: kwh(r.chargingLossEnergy),
-                  hint: t("{percent}% of grid energy", {
-                    percent: f.num(r.chargingLossPercent, 1),
-                  }),
                 },
                 {
-                  label: t("Effective price"),
-                  value: `${f.unitPrice(r.effectivePricePerKWh)}/${t("kWh")}`,
+                  label: `${t("Effective price")} /${t("kWh")}`,
+                  value: f.unitPrice(r.effectivePricePerKWh),
                 },
               ]}
             />
@@ -461,11 +443,6 @@ export function EvCalculator() {
                     })()}
                   />
                 </div>
-                <p className="mt-3 text-sm text-muted">
-                  {t(
-                    "Energy only. Purchase price, maintenance, insurance and depreciation are not compared here.",
-                  )}
-                </p>
               </div>
             )}
             {r.session && (
@@ -475,7 +452,6 @@ export function EvCalculator() {
                   {
                     label: t("Range added"),
                     value: `${f.num(fromKm(r.session.rangeKm, dist), 0)} ${du}`,
-                    hint: t("{energy} from the grid", { energy: kwh(r.session.energyFromGrid) }),
                   },
                 ]}
               />
@@ -519,7 +495,6 @@ export function EvCalculator() {
           <EmptyResultState
             missing={missingFields(outcome, LABELS, t)}
             hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
-            onLoadExample={loadExample}
           />
         )
       }

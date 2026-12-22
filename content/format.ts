@@ -1,6 +1,6 @@
 import { formatNumber } from "@/lib/formatting/format";
 import type { Locale } from "@/lib/i18n/config";
-import { inline, md } from "@/lib/i18n/markdown";
+import { md } from "@/lib/i18n/markdown";
 import type { CalculatorId } from "@/lib/constants/calculators";
 import type { CalculatorContent } from "./types";
 
@@ -29,7 +29,6 @@ export interface PlainContent {
   metaTitle: string;
   metaDescription: string;
   h1: string;
-  intro: string;
   formula: string;
   assumptions: string;
   scenario: string;
@@ -48,7 +47,6 @@ export function fromPlain(
       metaTitle: `${c.metaTitle} | CarMetric`,
       metaDescription: c.metaDescription,
       h1: c.h1,
-      intro: inline(c.intro),
       formula: md(c.formula),
       assumptions: md(c.assumptions),
       example: {

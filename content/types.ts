@@ -19,7 +19,6 @@ export interface CalculatorContent {
   metaTitle: string;
   metaDescription: string;
   h1: string;
-  intro: ReactNode;
   /** Plain-English formula explanation. */
   formula: ReactNode;
   /** Units and assumptions. */

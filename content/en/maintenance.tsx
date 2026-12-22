@@ -33,13 +33,6 @@ export const maintenanceContent: CalculatorContent = {
   metaDescription:
     "Plan a realistic car maintenance budget from your own service costs and intervals — oil, tyres, brakes, battery and repairs — as a monthly and annual figure.",
   h1: "Car maintenance cost calculator",
-  intro: (
-    <p>
-      Servicing costs arrive in lumps: an oil change here, a set of tyres there. Enter what each job
-      costs you and how often it comes round, and CarMetric turns it into a steady monthly amount to
-      set aside.
-    </p>
-  ),
   formula: (
     <>
       <p>Each item is converted to an annual cost using the one basis you choose for it:</p>

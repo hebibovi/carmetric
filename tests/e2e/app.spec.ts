@@ -34,7 +34,7 @@ test("home page loads and links to every calculator", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Know what your car really costs.",
   );
-  const list = page.getByRole("region", { name: "Calculators", exact: true });
+  const list = page.getByRole("main").getByRole("navigation", { name: "Calculators" });
   for (const c of CALCULATORS) {
     await expect(list.locator(`a[href="/en${c.href}/"]`)).toBeVisible();
   }

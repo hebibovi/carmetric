@@ -21,13 +21,6 @@ export const loanContent: CalculatorContent = {
   metaDescription:
     "Calculate your car loan payment, total interest and total cost from price, down payment, trade-in, fees, APR and term — and see how extra payments shorten the loan.",
   h1: "Auto loan calculator",
-  intro: (
-    <p>
-      Enter the vehicle price, what you’re putting down, the APR and the term to see your monthly
-      payment, the interest you’ll pay over the loan, and a year-by-year amortization. Add an extra
-      monthly payment to see how much sooner you’d be debt-free.
-    </p>
-  ),
   formula: (
     <>
       <ol>

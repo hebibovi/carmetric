@@ -26,13 +26,6 @@ export const customsContent: CalculatorContent = {
   metaDescription:
     "Estimate what it costs to import a car into Azerbaijan in 2026: import duty, excise, VAT, utilisation and clearance fees for petrol, diesel, hybrid and electric.",
   h1: "Car customs calculator",
-  intro: (
-    <p>
-      Bringing a car into Azerbaijan? Enter its price, engine size, age and fuel type to see the
-      import duty (rüsum), excise (aksiz), VAT (ƏDV) and fees in manat, and what the car costs you
-      in total.
-    </p>
-  ),
   formula: (
     <ol>
       <li>

@@ -6,16 +6,12 @@ import { evContent } from "./en/ev";
 import { fuelContent } from "./en/fuel";
 import { loanContent } from "./en/loan";
 import { maintenanceContent } from "./en/maintenance";
-import { ownershipContent } from "./en/ownership";
-import { tripContent } from "./en/trip";
 import { ruContent } from "./ru";
 import type { CalculatorContent } from "./types";
 
 const CONTENT: Record<Locale, Record<CalculatorId, CalculatorContent>> = {
   en: {
     fuel: fuelContent,
-    trip: tripContent,
-    ownership: ownershipContent,
     loan: loanContent,
     maintenance: maintenanceContent,
     ev: evContent,

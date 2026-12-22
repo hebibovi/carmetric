@@ -15,7 +15,7 @@ export const az: Record<InfoId, InfoContent> = {
     title: "CarMetric haqqında",
     lead: "Avtomobil sürməyin və saxlamağın əsl xərci üçün pulsuz və açıq kalkulyatorlar.",
     body: `
-Çoxumuz avtomobilimizin qiymətini bilirik, amma onu saxlamağın neçəyə başa gəldiyini yox. CarMetric bu rəqəmi asan tapmaq üçündür: yolun yanacağı, səfər büdcəsi, aylıq sahiblik xərci, kredit ödənişi, servis büdcəsi, elektromobilin doldurulması və Azərbaycanda gömrük xərci.
+Çoxumuz avtomobilimizin qiymətini bilirik, amma onu saxlamağın neçəyə başa gəldiyini yox. CarMetric bu rəqəmi asan tapmaq üçündür: yolun yanacağı, kredit ödənişi, servis büdcəsi, elektromobilin doldurulması və Azərbaycanda gömrük xərci.
 
 ## CarMetric nə ilə fərqlənir
 
@@ -62,17 +62,6 @@ Rəqəmlər ABŞ Ətraf Mühitin Mühafizəsi Agentliyinin (EPA) açıq məlumat
 ## Yanacaq xərci
 
 İşlənən yanacaq = məsafə (km) × sərfiyyat (L/100 km) ÷ 100. Yanacaq xərci = işlənən yanacaq × 1 litrin qiyməti (qalonun qiyməti ${comma(LITRES_PER_US_GALLON)}-ə bölünür). 100 km üçün xərc = sərfiyyat × 1 litrin qiyməti.
-
-## Səfər xərci
-
-Səfərin məsafəsi yazdığınız məsafədir, gediş-gəlişdə ikiqat götürülür. Yanacaq yuxarıdakı düsturla hesablanır. Yol haqqı, dayanacaq və digər xərclər səfər üzrə cəmi məbləğ kimi əlavə olunur və ikiqat sayılmır. Adambaşı xərc cəmi məbləğin nəfər sayına bölünməsidir.
-
-## Sahiblik xərci
-
-Daimi xərclər illik məbləğə çevrilir (aylıq məbləğ × 12). İki ayrı rəqəm göstərilir və heç vaxt toplanmır:
-
-- **Pul çıxışı**: yanacaq, sığorta, vergi, texniki xidmət, dayanacaq, digər xərclər, kredit ödənişləri və sahiblik müddətinə bölünmüş birdəfəlik ödənişlər.
-- **İqtisadi xərc**: eyni cari xərclər və bölünmüş ödənişlər, üstəgəl aylıq dəyər itkisi = (alış qiyməti − satış dəyəri) ÷ (il × 12). Kredit ödənişləri daxil deyil, çünki onlar dəyər itkisində artıq nəzərə alınan alış qiymətini qaytarır.
 
 ## Avtokredit
 

@@ -1,7 +1,6 @@
 import type { MsgKey } from "@/lib/i18n/translate";
 
-export type CalculatorId =
-  "fuel" | "trip" | "ownership" | "loan" | "maintenance" | "ev" | "customs";
+export type CalculatorId = "fuel" | "loan" | "maintenance" | "ev" | "customs";
 
 export interface CalculatorMeta {
   id: CalculatorId;
@@ -29,29 +28,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     tagline: "Fuel consumption and cost",
     question: "How much fuel will I use, and what will it cost?",
     summary: "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.",
-    related: ["trip", "ev", "ownership"],
-  },
-  {
-    id: "trip",
-    href: "/trip-cost-calculator",
-    name: "Trip Cost Calculator",
-    title: "Trip Calculator",
-    tab: "Trip",
-    tagline: "Road trip expenses",
-    question: "What will this road trip cost, and per person?",
-    summary: "Fuel, tolls, parking and extras for a journey, split between travellers.",
-    related: ["fuel", "ev", "maintenance"],
-  },
-  {
-    id: "ownership",
-    href: "/car-ownership-cost",
-    name: "Car Ownership Cost Calculator",
-    title: "Ownership Cost",
-    tab: "Ownership",
-    tagline: "Monthly and annual costs",
-    question: "What does owning this car cost each month?",
-    summary: "Monthly cash outflow and economic cost, including depreciation, kept separate.",
-    related: ["loan", "maintenance", "fuel"],
+    related: ["ev", "maintenance", "customs"],
   },
   {
     id: "loan",
@@ -62,7 +39,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     tagline: "Payment and interest",
     question: "What will my monthly car payment be?",
     summary: "Monthly payment, total interest and payoff with extra payments.",
-    related: ["ownership", "maintenance", "ev"],
+    related: ["maintenance", "ev", "customs"],
   },
   {
     id: "maintenance",
@@ -73,7 +50,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     tagline: "Service budget",
     question: "How much should I set aside for servicing?",
     summary: "Annual and monthly budget from your own service costs and intervals.",
-    related: ["ownership", "trip", "loan"],
+    related: ["fuel", "loan", "ev"],
   },
   {
     id: "ev",
@@ -84,7 +61,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     tagline: "Charging cost and savings",
     question: "What does it cost to charge my EV, and how does it compare to petrol?",
     summary: "Charging cost with losses, home/public split and a petrol comparison.",
-    related: ["fuel", "trip", "ownership"],
+    related: ["fuel", "maintenance", "customs"],
   },
   {
     id: "customs",
@@ -95,7 +72,7 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     tagline: "Duty, excise and VAT in Azerbaijan",
     question: "What will I pay to import this car into Azerbaijan?",
     summary: "Import duty, excise, VAT and fees by engine size, age and fuel type, in manat.",
-    related: ["ownership", "loan", "fuel"],
+    related: ["loan", "fuel", "ev"],
   },
 ] as const;
 

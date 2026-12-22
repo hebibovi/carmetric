@@ -134,7 +134,7 @@ test("switching the global unit system converts values and keeps the result", as
   await expect(page.getByText(/Converted entered values from km to mi/)).toBeVisible();
 
   // Preference persists to the next calculator.
-  await page.goto("/en/trip-cost-calculator");
+  await page.goto("/en/car-maintenance-cost");
   await expect(page.getByLabel("Distance unit")).toHaveValue("mi");
 });
 

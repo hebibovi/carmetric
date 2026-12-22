@@ -47,7 +47,7 @@ export default async function Home(props: LangProps) {
           </h2>
           <p className="mt-1 max-w-[72ch] text-muted">
             {t(
-              "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Seven free calculators cover the rest, including customs. No account.",
+              "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Free calculators cover the rest, including customs. No account.",
             )}
           </p>
           <ul className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">

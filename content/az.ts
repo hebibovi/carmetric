@@ -59,110 +59,6 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
       ],
     ],
   },
-  trip: {
-    metaTitle: "Səfər xərci kalkulyatoru – yol səfərinin büdcəsi",
-    metaDescription:
-      "Səfər büdcənizi hesablayın: yanacaq, yol haqqı, dayanacaq və digər xərclər, adambaşı bölgü ilə. Km və ya mil, istənilən valyuta. Pulsuz.",
-    h1: "Səfər xərci kalkulyatoru",
-    intro:
-      "Yola çıxırsınız? Məsafəni, avtomobilin sərfiyyatını və yanacağın qiymətini yazın, sonra yol haqqını, dayanacağı və digər xərcləri əlavə edin. Ümumi məbləği, adambaşı xərci və bir kilometrin qiymətini görəcəksiniz.",
-    formula: `
-1. **Səfərin məsafəsi** = yazdığınız məsafə; “Gediş-gəliş” seçilibsə, ikiqat.
-2. **İşlənən yanacaq** = səfərin məsafəsi (km) × sərfiyyat (L/100 km) ÷ 100, **yanacaq xərci** = işlənən yanacaq × 1 litrin qiyməti.
-3. **Əlavələr** = yol haqqı + dayanacaq + digər xərclər, yazdığınız kimi.
-4. **Cəmi** = yanacaq xərci + əlavələr. **Bir nəfər üçün** = cəmi ÷ nəfər sayı. **1 km üçün** = cəmi ÷ səfərin məsafəsi.`,
-    assumptions: `
-- Yol haqqı, dayanacaq və digər xərclər bütün səfər üçün cəmi məbləğdir. Gediş-gəlişdə ikiqat sayılmır, tam məbləği özünüz yazın.
-- Nəfər sayı ən azı 1 olan tam ədəd olmalıdır. Tək gedirsinizsə, boş qoyun.
-- MPG — ABŞ MPG-sidir. Yanacağın qiymətini siz yazırsınız, canlı qiymət yoxdur.
-- Şossedə və dağ yolunda sərfiyyat orta rəqəmdən xeyli fərqlənə bilər.`,
-    scenario:
-      "Üç dost 100 km-ə 7 L yandıran avtomobillə 320 km uzaqdakı dəniz kənarına gedib qayıdır. Yanacağın litri 1,75, yol haqqı cəmi 24, dayanacaq 30.",
-    steps: [
-      ["Səfərin məsafəsi: 320 × 2", `${num(ex.trip.tripDistance, 0)} km`],
-      ["İşlənən yanacaq: 640 × 7 ÷ 100", `${num(ex.trip.fuelLitres)} L`],
-      ["Yanacaq xərci: 44,8 L × 1,75", amt(ex.trip.fuelCost)],
-      ["Əlavələr: 24 + 30", amt(ex.trip.additionalCosts)],
-      ["Səfərin cəmi xərci", amt(ex.trip.totalTripCost)],
-      ["Bir nəfər üçün (÷ 3)", amt(ex.trip.costPerPerson)],
-    ],
-    conclusion: `Hər kəs ${amt(ex.trip.costPerPerson)} ödəyir. Gedilən hər kilometr ${num(ex.trip.costPerDistanceUnit, 3)} başa gəlir.`,
-    faqs: [
-      [
-        "Bir istiqaməti yazım, yoxsa gediş-gəlişi?",
-        "İkisi də olar. Bir istiqaməti yazıb “Gediş-gəliş” xanasını işarələyin, məsafə ikiqat götürüləcək. Ya da bütün məsafəni yazıb xananı boş saxlayın. Nəticədə həqiqətən istifadə olunan məsafə göstərilir.",
-      ],
-      [
-        "Yol haqqı gediş-gəlişdə niyə ikiqat olmur?",
-        "Yol haqqı və dayanacaq çox vaxt istiqamətə və saata görə dəyişir, bəzi yollar isə yalnız bir tərəfə ödənişlidir. Təxmin etməmək üçün CarMetric yazdığınız məbləği olduğu kimi əlavə edir.",
-      ],
-      [
-        "Xərc yol yoldaşları arasında necə bölünür?",
-        "Bərabər: yanacaq və əlavələr daxil bütün məbləğ nəfər sayına bölünür. Kimsə nəyisə ayrıca ödəyibsə, onu öz aranızda hesablaşın.",
-      ],
-      [
-        "Avtomobilin köhnəlməsi daxildir?",
-        "Xeyr, yalnız yazdığınız xərclər. Şin və servis payını əlavə etmək üçün [texniki xidmət kalkulyatorunda](/car-maintenance-cost) bir kilometrin xərcini tapıb “Digər xərclər” xanasına yazın.",
-      ],
-    ],
-  },
-  ownership: {
-    metaTitle: "Avtomobil sahibliyi xərci – aylıq və illik hesablama",
-    metaDescription:
-      "Avtomobilin ayda və ildə əslində neçəyə başa gəldiyini hesablayın: yanacaq, sığorta, vergi, servis, dayanacaq, kredit və ayrıca göstərilən dəyər itkisi.",
-    h1: "Avtomobil sahibliyi xərci kalkulyatoru",
-    intro:
-      "Alış qiyməti yalnız başlanğıcdır. Sürüşünüzü, yanacağı və cari xərcləri yazın, hər ay hesabınızdan nə qədər pul çıxdığını və ayrıca, dəyər itkisi nəzərə alınanda sahibliyin iqtisadi xərcini görün.",
-    formula: `
-Bütün daimi xərclər əvvəlcə illik məbləğə çevrilir:
-
-- İllik yanacaq = illik məsafə (km) × sərfiyyat (L/100 km) ÷ 100 × 1 litrin qiyməti.
-- İllik dayanacaq və kredit ödənişi = aylıq məbləğ × 12.
-- Sığorta, vergi, texniki xidmət və digər xərclər onsuz da illikdir.
-
-Sonra CarMetric iki rəqəm göstərir və onları bilərəkdən heç vaxt toplamır:
-
-1. **Pul çıxışı** = cari xərclər + kredit ödənişləri + sahiblik müddətinə bölünmüş birdəfəlik ödənişlər. Bu, büdcənizin hər ay hiss etdiyi rəqəmdir.
-2. **İqtisadi xərc** = cari xərclər + bölünmüş birdəfəlik ödənişlər + **dəyər itkisi**. Aylıq dəyər itkisi = (alış qiyməti − gözlənilən satış dəyəri) ÷ (il × 12). Kredit ödənişləri daxil deyil, çünki onlar dəyər itkisində artıq nəzərə alınan alış qiymətini qaytarır.`,
-    assumptions: `
-- Həm kredit ödənişini, həm də tam alış qiymətini saymaq avtomobili iki dəfə saymaq olardı. Ona görə iki ayrı görünüş var.
-- Kredit faizi real xərcdir, amma əsas borcla nisbəti müddət boyu dəyişir. Onu iqtisadi xərcə daxil etmək istəyirsinizsə, illik təxmini faizi “Digər xərclər” xanasına yazın. Cəmi faizi [avtokredit kalkulyatoru](/auto-loan-calculator) göstərir.
-- Satış dəyəri alış qiymətindən yüksək ola bilər, amma bu, nikbin ssenari kimi işarələnir və mənfi dəyər itkisi verir.
-- Bütün məbləğlər sizin öz təxmininizdir. Hazır qiymətlər və sığorta təklifləri yoxdur.`,
-    scenario:
-      "İldə 15 000 km, 100 km-ə 7 L, yanacağın litri 1,50; ildə sığorta 900, vergi 300, texniki xidmət 600; ayda dayanacaq 50 və kredit ödənişi 400; ildə digər xərclər 200. Avtomobil 30 000-ə alınıb, birdəfəlik ödənişlər 1 200, 5 ildən sonra 15 000-ə satılması gözlənilir.",
-    steps: [
-      ["İllik yanacaq: 1 050 L × 1,50", amt(ex.ownership.annualFuelCost)],
-      ["İllik cari xərclər", amt(ex.ownership.annualRunningCost)],
-      ["Aylıq dəyər itkisi: 15 000 ÷ 60", amt(ex.ownership.monthlyDepreciation ?? 0)],
-      ["Ayda birdəfəlik ödənişlər: 1 200 ÷ 60", amt(ex.ownership.monthlyOneTimeFees ?? 0)],
-      ["Aylıq pul çıxışı", amt(ex.ownership.cashFlow.monthly)],
-      ["Aylıq iqtisadi xərc", amt(ex.ownership.economic.monthly)],
-    ],
-    conclusion: `Kredit davam etdikcə hesabdan ayda təxminən ${amt(ex.ownership.cashFlow.monthly)} çıxır. İqtisadi xərc isə ayda ${amt(ex.ownership.economic.monthly)}, yəni bir kilometrə ${num(ex.ownership.economic.costPerDistanceUnit, 3)} təşkil edir və avtomobilin kreditlə alınıb-alınmamasından asılı deyil.`,
-    faqs: [
-      [
-        "Büdcə üçün hansı rəqəmə baxım?",
-        "Aylıq büdcə üçün pul çıxışına baxın, bank hesabınız məhz onu görür. Avtomobilləri müqayisə etmək, saxlamaq və ya dəyişmək qərarı üçün isə iqtisadi xərcə baxın: o, kredit bitəndən sonra da davam edən dəyər itkisini göstərir.",
-      ],
-      [
-        "Kredit ödənişi niyə iqtisadi xərcə daxil deyil?",
-        "Kredit ödənişi əsasən alış qiymətinin hissə-hissə qaytarılmasıdır. Dəyər itkisi həmin qiymətin həqiqətən itirdiyiniz hissəsini artıq göstərir. Kreditin də əlavə olunması avtomobili iki dəfə saymaq olardı.",
-      ],
-      [
-        "Satış dəyərini necə təxmin edim?",
-        "Eyni modelin satmaq istədiyiniz yaşda və yürüşdə olan elanlarına baxın və ehtiyatlı rəqəm götürün. Bazar dəyişkəndir, ona görə bir pessimist, bir də nikbin rəqəm yoxlayın.",
-      ],
-      [
-        "Avtomobili nağd almışam. Nə yazım?",
-        "Kredit ödənişini boş qoyun, alış qiymətini, satış dəyərini və sahiblik müddətini yazın. Pul çıxışı cari xərcləri göstərəcək, iqtisadi xərcə dəyər itkisi əlavə olunacaq.",
-      ],
-      [
-        "Bir kilometrin xərci nəyə lazımdır?",
-        "Fərqli məsafə sürülən avtomobilləri müqayisə etmək və ya uzaq iş yolunun sərfəli olub-olmadığını anlamaq üçün. Bu, illik xərcin illik məsafəyə bölünməsidir.",
-      ],
-    ],
-  },
   loan: {
     metaTitle: "Avtokredit kalkulyatoru – aylıq ödəniş və faiz",
     metaDescription:
@@ -256,10 +152,6 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
       [
         "Gözlənilməz təmirə nə qədər ayırım?",
         "Avtomobilin yaşından, yürüşündən və etibarlılığından çox asılıdır. Zəmanəti bitmiş köhnə avtomobilə adətən daha çox ehtiyat lazımdır. Varsa, öz təmir tarixçənizə əsaslanın.",
-      ],
-      [
-        "Bunu sahiblik kalkulyatoruna da yazım?",
-        "Bəli. İllik büdcəni [sahiblik xərci kalkulyatorunda](/car-ownership-cost) “Texniki xidmət” xanasına köçürün, onu yanacaq, sığorta və dəyər itkisi ilə birlikdə görəcəksiniz.",
       ],
     ],
   },

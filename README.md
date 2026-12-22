@@ -1,13 +1,11 @@
 # CarMetric
 
 **Know what your car really costs.** Pick a car and a distance to see
-its fuel use, plus seven free, no-login car cost calculators that run entirely in the browser:
+its fuel use, plus five free, no-login car cost calculators that run entirely in the browser:
 
 | Route                   | Calculator                                                                    |
 | ----------------------- | ----------------------------------------------------------------------------- |
 | `/fuel-cost-calculator` | Fuel used and fuel cost for a distance                                        |
-| `/trip-cost-calculator` | Fuel + tolls + parking + extras, per person and per km/mi                     |
-| `/car-ownership-cost`   | Monthly cash outflow and economic cost (depreciation) kept separate           |
 | `/auto-loan-calculator` | Monthly payment, total interest, amortization, payoff with extra payments     |
 | `/car-maintenance-cost` | Monthly/annual budget from time- or distance-based service items              |
 | `/ev-charging-cost`     | Charging cost with losses, home/public split, session cost, petrol comparison |
@@ -61,7 +59,7 @@ components/
 content/                Per-calculator copy, FAQs and worked examples (computed by the engine)
 lib/
   i18n/                 Languages, messages, translation helpers
-  calculations/         Pure, typed calculation modules: fuel, trip, ownership, loan, maintenance, ev
+  calculations/         Pure, typed calculation modules: fuel, vehicle, loan, maintenance, ev
   conversions/units.ts  All unit conversions (km/mi, L/gal, L/100 km ⇄ km/L ⇄ US MPG, EV efficiency)
   validation/           Strict number parser + shared Validator producing typed field errors
   formatting/           Intl.NumberFormat-based currency/number formatting
@@ -85,8 +83,6 @@ Key rules the code follows:
 - **Unit switches convert** the values already typed (100 km → 62.1371 mi) and announce it; the
   global unit-system preference does the same across calculators.
 - **Currency is formatting only.** There is no exchange-rate conversion.
-- **Ownership:** cash-flow view (running + loan payments + spread fees) and economic view (running
-  - spread fees + depreciation, no loan payments) are never summed.
 - Worked examples on each page are produced by running the real calculation functions at build
   time, so page copy can’t drift from the engine.
 
@@ -104,11 +100,6 @@ Key rules the code follows:
 
 Where the spec left room, these defaults were chosen:
 
-- **Trip distance:** a “Return journey” checkbox doubles the entered one-way distance; unticked,
-  the distance is used as entered. Tolls/parking/other are always trip totals and never doubled.
-- **Ownership period** is required only when purchase price, resale value or one-time fees are
-  entered. Loan interest is not split out of payments (unknown); users can add an interest
-  estimate under “Other costs”.
 - **Loan:** down payment may not exceed price + financed fees; trade-in that pushes the amount
   financed below zero is an error. Term is an integer from 1 to 600 months; > 96 warns.
 - **Maintenance:** each item uses exactly one basis (time, distance, or annual amount).

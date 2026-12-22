@@ -13,7 +13,7 @@ export const en: Record<InfoId, InfoContent> = {
     title: "About CarMetric",
     lead: "Free, honest calculators for the real cost of driving and owning a car.",
     body: `
-Most people know their car’s price but not what it costs to keep on the road. CarMetric exists to make that number easy to find: fuel for a trip, a road-trip budget, the monthly cost of ownership, loan repayments, a maintenance fund, the cost of charging an EV and customs charges in Azerbaijan.
+Most people know their car’s price but not what it costs to keep on the road. CarMetric exists to make that number easy to find: fuel for a trip, loan repayments, a maintenance fund, the cost of charging an EV and customs charges in Azerbaijan.
 
 ## How CarMetric is different
 
@@ -60,17 +60,6 @@ Figures come from the US Environmental Protection Agency’s public fuel economy
 ## Fuel cost
 
 Fuel used = distance (km) × consumption (L/100 km) ÷ 100. Fuel cost = fuel used × price per litre (a per-gallon price is divided by ${LITRES_PER_US_GALLON}). Cost per 100 km = consumption × price per litre.
-
-## Trip cost
-
-Trip distance is the entered distance, doubled for a return journey. Fuel cost follows the fuel formula. Tolls, parking and other costs are added as trip totals — they are never doubled. The total is divided by the number of travellers for the per-person figure.
-
-## Car ownership cost
-
-Recurring costs are annualised (monthly amounts × 12). Two separate views are shown and never combined:
-
-- **Cash outflow**: fuel, insurance, tax, maintenance, parking, other costs, loan payments, and one-time fees spread over the ownership period.
-- **Economic cost**: the same running costs and spread fees, plus depreciation = (purchase price − resale value) ÷ (years × 12) per month. Loan payments are excluded because they repay the purchase price that depreciation already covers.
 
 ## Auto loan
 

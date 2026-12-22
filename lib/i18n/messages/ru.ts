@@ -10,10 +10,8 @@ export const ru: Dictionary = {
   "CarMetric – Know What Your Car Really Costs":
     "CarMetric – узнайте, во сколько обходится ваша машина",
   "Know what your car really costs.": "Узнайте, во сколько обходится ваша машина.",
-  "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Seven free calculators cover the rest, including customs. No account.":
-    "Укажите расстояние и выберите машину: мы найдём её расход и посчитаем топливо и стоимость. Для остального есть семь бесплатных калькуляторов, включая таможенный. Без регистрации.",
-  Trip: "Поездка",
-  Ownership: "Владение",
+  "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Free calculators cover the rest, including customs. No account.":
+    "Укажите расстояние и выберите машину: мы найдём её расход и посчитаем топливо и стоимость. Для остального есть бесплатные калькуляторы, включая таможенный. Без регистрации.",
   Loan: "Кредит",
   "Electric car": "Электромобиль",
   Customs: "Таможня",
@@ -365,117 +363,8 @@ export const ru: Dictionary = {
   "Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and use. This is a budgeting estimate, not a service schedule or mechanical diagnosis.":
     "Реальные интервалы зависят от рекомендаций производителя, условий езды, возраста и использования машины. Это оценка бюджета, а не график ТО или диагностика.",
   "At least one item cost": "Цена хотя бы одной работы",
-  Insurance: "Страховка",
-  "Tax / registration": "Налог / регистрация",
   Maintenance: "Обслуживание",
-  Parking: "Парковка",
-  "Finance payment": "Платёж по кредиту",
-  "Other costs": "Прочие расходы",
-  "Purchase price": "Цена покупки",
-  "Resale value": "Цена перепродажи",
-  "Ownership period": "Срок владения",
-  "One-time fees": "Разовые платежи",
   Fuel: "Топливо",
-  "Tax & registration": "Налог и регистрация",
-  Other: "Прочее",
-  "Loan / finance payments": "Платежи по кредиту",
-  "One-time fees (spread)": "Разовые платежи (распределены)",
-  "Depreciation (estimate)": "Потеря стоимости (оценка)",
-  years: "лет",
-  "CarMetric — Car ownership cost estimate": "CarMetric — Стоимость владения автомобилем",
-  "Monthly cash outflow": "Денежные расходы в месяц",
-  "Estimated economic cost per month": "Экономические затраты в месяц (оценка)",
-  "Economic cost includes estimated depreciation and excludes loan payments.":
-    "Экономические затраты включают оценку потери стоимости и не включают платежи по кредиту.",
-  "Depreciation not included (purchase price and resale value needed).":
-    "Потеря стоимости не учтена (нужны цена покупки и перепродажи).",
-  "Estimate based on your inputs; not financial advice.":
-    "Оценка по вашим данным, а не финансовая консультация.",
-  "Ownership cost": "Стоимость владения",
-  "Monthly cash outflow {cash}, economic cost {economic} per month":
-    "Денежные расходы {cash}, экономические затраты {economic} в месяц",
-  "Driving and fuel": "Пробег и топливо",
-  "MPG means US MPG.": "MPG — это MPG США.",
-  "Recurring costs": "Регулярные расходы",
-  "Leave a field empty if it doesn’t apply. Note which period each one uses.":
-    "Оставьте поле пустым, если расхода нет. Обратите внимание, за какой период указана сумма.",
-  "Use the maintenance calculator to estimate this.": "Оценить поможет калькулятор обслуживания.",
-  "Loan / finance payment": "Платёж по кредиту / лизингу",
-  "Counted in cash outflow only, never alongside depreciation.":
-    "Учитывается только в денежных расходах, но не вместе с потерей стоимости.",
-  "Tolls, cleaning, roadside cover, estimated loan interest…":
-    "Платные дороги, мойка, помощь на дороге, проценты по кредиту…",
-  "Purchase and resale": "Покупка и перепродажа",
-  "Optional. Used to estimate depreciation and to spread one-time fees over the time you keep the car.":
-    "Необязательно. Нужно для оценки потери стоимости и распределения разовых платежей на срок владения.",
-  "Expected resale value": "Ожидаемая цена перепродажи",
-  "What you expect to sell it for at the end. Use 0 if none.":
-    "За сколько рассчитываете продать в конце. Если ни за сколько, укажите 0.",
-  "needed with purchase details": "нужно вместе с данными о покупке",
-  "One-time purchase fees": "Разовые платежи при покупке",
-  "Dealer, registration or transfer fees paid once.":
-    "Оплаченные один раз услуги дилера, регистрация, переоформление.",
-  "Cost view": "Вид расходов",
-  "Cash outflow": "Денежные расходы",
-  "Economic cost": "Экономические затраты",
-  "Money leaving your account: running costs, loan payments and spread fees.":
-    "Деньги, уходящие со счёта: текущие расходы, платежи по кредиту и распределённые разовые платежи.",
-  "What owning the car really uses up: running costs, spread fees and depreciation — loan payments excluded.":
-    "Что машина съедает на самом деле: текущие расходы, распределённые платежи и потеря стоимости. Без платежей по кредиту.",
-  "Running costs and spread fees. Add purchase price and resale value to include depreciation.":
-    "Текущие расходы и распределённые платежи. Чтобы учесть потерю стоимости, укажите цены покупки и перепродажи.",
-  "Per {unit}": "На 1 {unit}",
-  "Economic cost / month": "Экономические затраты / мес.",
-  "Cash outflow / month": "Денежные расходы / мес.",
-  "Fuel share of cash outflow": "Доля топлива в денежных расходах",
-  "Cash outflow per month": "Денежные расходы за месяц",
-  "Economic cost per month": "Экономические затраты за месяц",
-  "Negative: resale value above purchase price (optimistic).":
-    "Отрицательное значение: перепродажа дороже покупки (оптимистичный сценарий).",
-  "Total per month": "Итого в месяц",
-  "The two views are never added together: loan payments repay the purchase price, and depreciation is the part of that price you lose. The real interest/principal split and the actual resale price can change the economic result.":
-    "Эти два показателя никогда не складываются: платежи по кредиту возвращают цену покупки, а потеря стоимости — это та часть цены, которую вы теряете. Реальное соотношение процентов и долга и фактическая цена продажи могут изменить экономический результат.",
-  "Fuel per year = {km} km × consumption ÷ 100 = {litres} L → {cost}":
-    "Топливо за год = {km} км × расход ÷ 100 = {litres} л → {cost}",
-  "Running costs per year = fuel + insurance + tax + maintenance + parking × 12 + other = {cost}":
-    "Текущие расходы за год = топливо + страховка + налог + обслуживание + парковка × 12 + прочее = {cost}",
-  "Cash outflow = running + finance × 12 + one-time fees ÷ years = {cost} per year":
-    "Денежные расходы = текущие + кредит × 12 + разовые платежи ÷ лет = {cost} в год",
-  "Depreciation = ({price} − {resale}) ÷ ({years} × 12) = {cost} per month":
-    "Потеря стоимости = ({price} − {resale}) ÷ ({years} × 12) = {cost} в месяц",
-  "Economic cost = running + one-time fees ÷ years + depreciation = {cost} per year":
-    "Экономические затраты = текущие + разовые платежи ÷ лет + потеря стоимости = {cost} в год",
-  Tolls: "Платные дороги",
-  Travellers: "Участники поездки",
-  "CarMetric — Trip cost estimate": "CarMetric — Стоимость поездки",
-  "Distance driven": "Пройденное расстояние",
-  "return journey": "туда и обратно",
-  "Total trip cost": "Всего на поездку",
-  "Per person ({n})": "На человека ({n})",
-  "Trip cost": "Стоимость поездки",
-  Route: "Маршрут",
-  "One-way distance": "Расстояние в одну сторону",
-  "Return journey (double the distance)": "Туда и обратно (удвоить расстояние)",
-  "You’re driving there and back, so the distance is doubled.":
-    "Вы едете туда и обратно, поэтому расстояние удваивается.",
-  "The distance is used exactly as entered.": "Расстояние берётся как указано.",
-  "Other trip costs": "Другие расходы на поездку",
-  "Enter totals for the whole trip, including the return leg if there is one. They are not doubled.":
-    "Укажите суммы за всю поездку, включая обратный путь. Они не удваиваются.",
-  "Tolls (trip total)": "Платные дороги (за всю поездку)",
-  "Parking (trip total)": "Парковка (за всю поездку)",
-  "Other costs (trip total)": "Прочие расходы (за всю поездку)",
-  "Ferries, congestion charges, car wash…": "Паром, плата за въезд в город, мойка…",
-  "Travellers sharing the cost": "Сколько человек делят расходы",
-  "optional, defaults to 1": "необязательно, по умолчанию 1",
-  "{distance} driven, there and back": "путь {distance}, туда и обратно",
-  "{distance} driven": "путь {distance}",
-  "Total cost per {unit}": "Общая стоимость 1 {unit}",
-  "Where the money goes": "На что уходят деньги",
-  "Trip distance": "Расстояние поездки",
-  "Fuel = {km} km × consumption ÷ 100 = {litres} L → {cost}":
-    "Топливо = {km} км × расход ÷ 100 = {litres} л → {cost}",
-  "Per person": "На человека",
   turbo: "турбо",
   diesel: "дизель",
   hybrid: "гибрид",
@@ -606,17 +495,6 @@ export const ru: Dictionary = {
   "{item} cost": "{item}: цена",
   "{item} frequency": "{item}: периодичность",
   "{item} interval": "{item}: интервал",
-  "Ownership period is required to spread purchase price, resale value or fees.":
-    "Чтобы распределить цену покупки, перепродажи или платежи, укажите срок владения.",
-  "An ownership period over 30 years is unusual.": "Срок владения больше 30 лет необычен.",
-  "Enter an expected resale value (0 if none) to estimate depreciation.":
-    "Чтобы оценить потерю стоимости, укажите ожидаемую цену перепродажи (или 0).",
-  "Enter the purchase price to estimate depreciation.":
-    "Чтобы оценить потерю стоимости, укажите цену покупки.",
-  "Resale value is above the purchase price — this is an optimistic scenario and shows as negative depreciation.":
-    "Цена перепродажи выше цены покупки. Это оптимистичный сценарий, потеря стоимости получается отрицательной.",
-  "Number of travellers": "Число участников",
-  "That is a lot of travellers for one vehicle.": "Слишком много людей для одной машины.",
   "Choose your car.": "Выберите машину.",
   Price: "Цена",
   "Fuel Cost Calculator": "Калькулятор стоимости топлива",
@@ -625,19 +503,6 @@ export const ru: Dictionary = {
   "How much fuel will I use, and what will it cost?": "Сколько топлива уйдёт и сколько это стоит?",
   "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.":
     "Количество и стоимость топлива на любое расстояние: л/100 км, км/л или MPG США.",
-  "Trip Cost Calculator": "Калькулятор стоимости поездки",
-  "Trip Calculator": "Калькулятор поездки",
-  "Road trip expenses": "Расходы на автопоездку",
-  "What will this road trip cost, and per person?":
-    "Сколько будет стоить поездка и сколько выйдет на человека?",
-  "Fuel, tolls, parking and extras for a journey, split between travellers.":
-    "Топливо, платные дороги, парковка и прочее с разделением между участниками.",
-  "Car Ownership Cost Calculator": "Калькулятор стоимости владения автомобилем",
-  "Ownership Cost": "Расходы на владение",
-  "Monthly and annual costs": "Ежемесячные и годовые расходы",
-  "What does owning this car cost each month?": "Во сколько обходится эта машина в месяц?",
-  "Monthly cash outflow and economic cost, including depreciation, kept separate.":
-    "Денежные расходы и экономические затраты с потерей стоимости, показанные раздельно.",
   "Auto Loan Calculator": "Калькулятор автокредита",
   "Auto Loan": "Кредит на авто",
   "Payment and interest": "Платёж и проценты",
@@ -705,6 +570,6 @@ export const ru: Dictionary = {
   "{label} must be at least {limit}.": "«{label}»: значение должно быть не меньше {limit}.",
   "{label} must be less than {limit}.": "«{label}»: значение должно быть меньше {limit}.",
   "{label} must be at most {limit}.": "«{label}»: значение должно быть не больше {limit}.",
-  "Pick your car and distance to see fuel use and cost. Free trip, ownership, loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.":
-    "Выберите машину и расстояние и узнайте расход и стоимость топлива. Бесплатные калькуляторы поездки, владения, кредита, обслуживания, электромобиля и растаможки, без регистрации.",
+  "Pick your car and distance to see fuel use and cost. Free loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.":
+    "Выберите машину и расстояние и узнайте расход и стоимость топлива. Бесплатные калькуляторы кредита, обслуживания, электромобиля и растаможки, без регистрации.",
 };

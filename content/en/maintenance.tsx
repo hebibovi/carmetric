@@ -123,14 +123,5 @@ export const maintenanceContent: CalculatorContent = {
         </p>
       ),
     },
-    {
-      question: "Should I include this in the ownership calculator?",
-      answer: (
-        <p>
-          Yes — copy the annual budget into the “Maintenance” field of the car ownership cost
-          calculator to see it alongside fuel, insurance and depreciation.
-        </p>
-      ),
-    },
   ],
 };

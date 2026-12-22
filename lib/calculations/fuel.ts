@@ -46,7 +46,7 @@ export const FUEL_WARNINGS = {
 };
 
 /**
- * Validates the vehicle-fuel inputs shared by fuel, trip, ownership and the EV
+ * Validates the vehicle-fuel inputs shared by the fuel calculator and the EV
  * comparison. Returns normalised values (L/100 km and price per litre).
  */
 export function validateFuelVehicle<F extends string>(

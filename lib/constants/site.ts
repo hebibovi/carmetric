@@ -13,7 +13,7 @@ export const SITE = {
   name: "CarMetric",
   /** Message key; translate before use. */
   description:
-    "Pick your car and distance to see fuel use and cost. Free trip, ownership, loan, maintenance, EV and Azerbaijan customs calculators, no sign-up." satisfies MsgKey,
+    "Pick your car and distance to see fuel use and cost. Free loan, maintenance, EV and Azerbaijan customs calculators, no sign-up." satisfies MsgKey,
   url: resolveSiteUrl(),
   /** Change before launch: public contact address shown on /contact. */
   contactEmail: "hello@carmetric.app",

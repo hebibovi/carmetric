@@ -3,11 +3,9 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FuelCalculator } from "@/components/calculators/FuelCalculator";
-import { TripCalculator } from "@/components/calculators/TripCalculator";
 import { LoanCalculator } from "@/components/calculators/LoanCalculator";
 import { MaintenanceCalculator } from "@/components/calculators/MaintenanceCalculator";
 import { EvCalculator } from "@/components/calculators/EvCalculator";
-import { OwnershipCalculator } from "@/components/calculators/OwnershipCalculator";
 import { NumberField } from "@/components/forms/fields";
 import { ThemeToggle } from "@/components/layout/PreferenceControls";
 import { MobileNavigation } from "@/components/layout/MobileNavigation";
@@ -132,17 +130,6 @@ describe("FuelCalculator", () => {
 });
 
 describe("other calculators", () => {
-  it("trip: example, return toggle and per-person split", async () => {
-    const user = userEvent.setup();
-    render(<TripCalculator />);
-    await user.click(screen.getByRole("button", { name: "Load example" }));
-    // 640 km × 7 / 100 × 1.75 = 78.40 + 24 + 30 = 132.40
-    expect(headline()).toBe("$132.40");
-    expect(screen.getByText("Per person (3)")).toBeInTheDocument();
-    await user.click(screen.getByLabelText("Return journey (double the distance)"));
-    expect(headline()).toBe("$93.20");
-  });
-
   it("loan: zero APR and financed fees", async () => {
     const user = userEvent.setup();
     render(<LoanCalculator />);
@@ -188,18 +175,6 @@ describe("other calculators", () => {
     // 283.33 × (0.8 × 0.25 + 0.2 × 0.55) = 283.33 × 0.31 = 87.83
     expect(headline()).toBe("$87.83");
   });
-
-  it("ownership: toggles between cash-flow and economic views", async () => {
-    const user = userEvent.setup();
-    render(<OwnershipCalculator />);
-    await user.click(screen.getByRole("button", { name: "Load example" }));
-    const cash = headline();
-    await user.click(screen.getByLabelText("Economic cost"));
-    expect(headline()).not.toBe(cash);
-    const aside = screen.getByRole("complementary", { name: "Ownership cost result" });
-    expect(within(aside).getByText("Depreciation (estimate)")).toBeInTheDocument();
-    expect(within(aside).queryByText("Loan / finance payments")).not.toBeInTheDocument();
-  });
 });
 
 describe("ThemeToggle", () => {
@@ -222,7 +197,7 @@ describe("MobileNavigation", () => {
     await user.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
     const nav = screen.getByRole("navigation", { name: "Mobile" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(12);
+    expect(within(nav).getAllByRole("link")).toHaveLength(10);
     expect(within(nav).getAllByRole("link")[0]).toHaveFocus();
     await act(async () => {
       await user.keyboard("{Escape}");

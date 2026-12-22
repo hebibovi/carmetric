@@ -7,10 +7,8 @@ export const az = {
   "Home page": "Ana səhifə",
   "CarMetric – Know What Your Car Really Costs": "CarMetric – Avtomobilinizin əsl xərcini bilin",
   "Know what your car really costs.": "Avtomobil xərcini hesablayın.",
-  "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Seven free calculators cover the rest, including customs. No account.":
-    "Neçə kilometr sürəcəyinizi yazın və avtomobilinizi seçin: sərfiyyatını biz tapırıq, yanacağı və xərci hesablayırıq. Gömrük də daxil, qalan hesablar üçün yeddi pulsuz kalkulyator var. Qeydiyyat lazım deyil.",
-  Trip: "Səfər",
-  Ownership: "Sahiblik xərci",
+  "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Free calculators cover the rest, including customs. No account.":
+    "Neçə kilometr sürəcəyinizi yazın və avtomobilinizi seçin: sərfiyyatını biz tapırıq, yanacağı və xərci hesablayırıq. Gömrük də daxil, qalan hesablar üçün də pulsuz kalkulyatorlar var. Qeydiyyat lazım deyil.",
   Loan: "Avtokredit",
   "Electric car": "Elektromobil",
   Customs: "Gömrük",
@@ -367,118 +365,8 @@ export const az = {
   "Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and use. This is a budgeting estimate, not a service schedule or mechanical diagnosis.":
     "Faktiki intervallar istehsalçının tövsiyəsindən, sürüş şəraitindən, avtomobilin yaşından və istifadəsindən asılıdır. Bu, büdcə hesabıdır, servis cədvəli və ya texniki diaqnoz deyil.",
   "At least one item cost": "Ən azı bir işin qiyməti",
-  Insurance: "Sığorta",
-  "Tax / registration": "Vergi / qeydiyyat",
   Maintenance: "Texniki xidmət",
-  Parking: "Dayanacaq",
-  "Finance payment": "Kredit ödənişi",
-  "Other costs": "Digər xərclər",
-  "Purchase price": "Alış qiyməti",
-  "Resale value": "Satış dəyəri",
-  "Ownership period": "Sahiblik müddəti",
-  "One-time fees": "Birdəfəlik ödənişlər",
   Fuel: "Yanacaq",
-  "Tax & registration": "Vergi və qeydiyyat",
-  Other: "Digər",
-  "Loan / finance payments": "Kredit ödənişləri",
-  "One-time fees (spread)": "Birdəfəlik ödənişlər (bölünmüş)",
-  "Depreciation (estimate)": "Dəyər itkisi (təxmini)",
-  years: "il",
-  "CarMetric — Car ownership cost estimate": "CarMetric — Avtomobil sahibliyinin xərci",
-  "Monthly cash outflow": "Aylıq pul çıxışı",
-  "Estimated economic cost per month": "Ayda təxmini iqtisadi xərc",
-  "Economic cost includes estimated depreciation and excludes loan payments.":
-    "İqtisadi xərcə təxmini dəyər itkisi daxildir, kredit ödənişləri daxil deyil.",
-  "Depreciation not included (purchase price and resale value needed).":
-    "Dəyər itkisi daxil deyil (alış qiyməti və satış dəyəri lazımdır).",
-  "Estimate based on your inputs; not financial advice.":
-    "Yazdığınız rəqəmlərə əsaslanan təxmini hesabdır, maliyyə məsləhəti deyil.",
-  "Ownership cost": "Sahiblik xərci",
-  "Monthly cash outflow {cash}, economic cost {economic} per month":
-    "Aylıq pul çıxışı {cash}, iqtisadi xərc ayda {economic}",
-  "Driving and fuel": "Sürüş və yanacaq",
-  "MPG means US MPG.": "MPG — ABŞ MPG-sidir.",
-  "Recurring costs": "Daimi xərclər",
-  "Leave a field empty if it doesn’t apply. Note which period each one uses.":
-    "Sizə aid olmayan xananı boş qoyun. Hər xananın hansı dövr üçün olduğuna diqqət edin.",
-  "Use the maintenance calculator to estimate this.":
-    "Bunu hesablamaq üçün texniki xidmət kalkulyatorundan istifadə edin.",
-  "Loan / finance payment": "Kredit / lizinq ödənişi",
-  "Counted in cash outflow only, never alongside depreciation.":
-    "Yalnız pul çıxışında sayılır, heç vaxt dəyər itkisi ilə birlikdə yox.",
-  "Tolls, cleaning, roadside cover, estimated loan interest…":
-    "Yol haqqı, yuma, yolda yardım, təxmini kredit faizi…",
-  "Purchase and resale": "Alış və satış",
-  "Optional. Used to estimate depreciation and to spread one-time fees over the time you keep the car.":
-    "İstəyə bağlı. Dəyər itkisini hesablamaq və birdəfəlik ödənişləri sahiblik müddətinə bölmək üçündür.",
-  "Expected resale value": "Gözlənilən satış dəyəri",
-  "What you expect to sell it for at the end. Use 0 if none.":
-    "Sonda neçəyə satacağınızı gözləyirsiniz. Heç nə gözləmirsinizsə, 0 yazın.",
-  "needed with purchase details": "alış məlumatları ilə birlikdə lazımdır",
-  "One-time purchase fees": "Alış zamanı birdəfəlik ödənişlər",
-  "Dealer, registration or transfer fees paid once.":
-    "Bir dəfə ödənilən diler, qeydiyyat və rəsmiləşdirmə haqları.",
-  "Cost view": "Xərcin görünüşü",
-  "Cash outflow": "Pul çıxışı",
-  "Economic cost": "İqtisadi xərc",
-  "Money leaving your account: running costs, loan payments and spread fees.":
-    "Hesabınızdan çıxan pul: cari xərclər, kredit ödənişləri və bölünmüş birdəfəlik ödənişlər.",
-  "What owning the car really uses up: running costs, spread fees and depreciation — loan payments excluded.":
-    "Avtomobilin əslində apardığı dəyər: cari xərclər, bölünmüş ödənişlər və dəyər itkisi. Kredit ödənişləri daxil deyil.",
-  "Running costs and spread fees. Add purchase price and resale value to include depreciation.":
-    "Cari xərclər və bölünmüş ödənişlər. Dəyər itkisini əlavə etmək üçün alış qiymətini və satış dəyərini yazın.",
-  "Per {unit}": "1 {unit} üçün",
-  "Economic cost / month": "İqtisadi xərc / ay",
-  "Cash outflow / month": "Pul çıxışı / ay",
-  "Fuel share of cash outflow": "Pul çıxışında yanacağın payı",
-  "Cash outflow per month": "Ayda pul çıxışı",
-  "Economic cost per month": "Ayda iqtisadi xərc",
-  "Negative: resale value above purchase price (optimistic).":
-    "Mənfidir: satış dəyəri alış qiymətindən yüksəkdir (nikbin ssenari).",
-  "Total per month": "Ayda cəmi",
-  "The two views are never added together: loan payments repay the purchase price, and depreciation is the part of that price you lose. The real interest/principal split and the actual resale price can change the economic result.":
-    "Bu iki rəqəm heç vaxt toplanmır: kredit ödənişi alış qiymətini qaytarır, dəyər itkisi isə həmin qiymətin itirdiyiniz hissəsidir. Faizlə əsas borcun real bölgüsü və faktiki satış qiyməti iqtisadi nəticəni dəyişə bilər.",
-  "Fuel per year = {km} km × consumption ÷ 100 = {litres} L → {cost}":
-    "İllik yanacaq = {km} km × sərfiyyat ÷ 100 = {litres} L → {cost}",
-  "Running costs per year = fuel + insurance + tax + maintenance + parking × 12 + other = {cost}":
-    "İllik cari xərclər = yanacaq + sığorta + vergi + texniki xidmət + dayanacaq × 12 + digər = {cost}",
-  "Cash outflow = running + finance × 12 + one-time fees ÷ years = {cost} per year":
-    "Pul çıxışı = cari xərclər + kredit × 12 + birdəfəlik ödənişlər ÷ il = ildə {cost}",
-  "Depreciation = ({price} − {resale}) ÷ ({years} × 12) = {cost} per month":
-    "Dəyər itkisi = ({price} − {resale}) ÷ ({years} × 12) = ayda {cost}",
-  "Economic cost = running + one-time fees ÷ years + depreciation = {cost} per year":
-    "İqtisadi xərc = cari xərclər + birdəfəlik ödənişlər ÷ il + dəyər itkisi = ildə {cost}",
-  Tolls: "Yol haqqı",
-  Travellers: "Sərnişin sayı",
-  "CarMetric — Trip cost estimate": "CarMetric — Səfər xərci",
-  "Distance driven": "Gedilən məsafə",
-  "return journey": "gediş-gəliş",
-  "Total trip cost": "Səfərin cəmi xərci",
-  "Per person ({n})": "Bir nəfər üçün ({n})",
-  "Trip cost": "Səfər xərci",
-  Route: "Marşrut",
-  "One-way distance": "Bir istiqamətdə məsafə",
-  "Return journey (double the distance)": "Gediş-gəliş (məsafəni ikiqat say)",
-  "You’re driving there and back, so the distance is doubled.":
-    "Gedib qayıdırsınız, ona görə məsafə ikiqat götürülür.",
-  "The distance is used exactly as entered.": "Məsafə yazdığınız kimi götürülür.",
-  "Other trip costs": "Səfərin digər xərcləri",
-  "Enter totals for the whole trip, including the return leg if there is one. They are not doubled.":
-    "Bütün səfər üçün cəmi məbləği yazın, qayıdış varsa, o da daxil. Bunlar ikiqat sayılmır.",
-  "Tolls (trip total)": "Yol haqqı (səfər üzrə cəmi)",
-  "Parking (trip total)": "Dayanacaq (səfər üzrə cəmi)",
-  "Other costs (trip total)": "Digər xərclər (səfər üzrə cəmi)",
-  "Ferries, congestion charges, car wash…": "Bərə, şəhərə giriş haqqı, yuma…",
-  "Travellers sharing the cost": "Xərci bölüşənlərin sayı",
-  "optional, defaults to 1": "istəyə bağlı, boşdursa 1",
-  "{distance} driven, there and back": "gedilən yol {distance}, gediş-gəliş",
-  "{distance} driven": "gedilən yol {distance}",
-  "Total cost per {unit}": "1 {unit} üçün ümumi xərc",
-  "Where the money goes": "Pul nəyə gedir",
-  "Trip distance": "Səfərin məsafəsi",
-  "Fuel = {km} km × consumption ÷ 100 = {litres} L → {cost}":
-    "Yanacaq = {km} km × sərfiyyat ÷ 100 = {litres} L → {cost}",
-  "Per person": "Bir nəfər üçün",
   turbo: "turbo",
   diesel: "dizel",
   hybrid: "hibrid",
@@ -609,17 +497,6 @@ export const az = {
   "{item} cost": "{item}: qiymət",
   "{item} frequency": "{item}: dövrilik",
   "{item} interval": "{item}: interval",
-  "Ownership period is required to spread purchase price, resale value or fees.":
-    "Alış qiymətini, satış dəyərini və ya ödənişləri bölmək üçün sahiblik müddəti lazımdır.",
-  "An ownership period over 30 years is unusual.": "30 ildən uzun sahiblik müddəti qeyri-adidir.",
-  "Enter an expected resale value (0 if none) to estimate depreciation.":
-    "Dəyər itkisini hesablamaq üçün gözlənilən satış dəyərini yazın (yoxdursa, 0).",
-  "Enter the purchase price to estimate depreciation.":
-    "Dəyər itkisini hesablamaq üçün alış qiymətini yazın.",
-  "Resale value is above the purchase price — this is an optimistic scenario and shows as negative depreciation.":
-    "Satış dəyəri alış qiymətindən yüksəkdir. Bu, nikbin ssenaridir və mənfi dəyər itkisi kimi göstərilir.",
-  "Number of travellers": "Səfərdə iştirak edənlərin sayı",
-  "That is a lot of travellers for one vehicle.": "Bir avtomobil üçün sərnişin sayı çoxdur.",
   "Choose your car.": "Avtomobilinizi seçin.",
   Price: "Qiymət",
   "Fuel Cost Calculator": "Yanacaq xərci kalkulyatoru",
@@ -629,19 +506,6 @@ export const az = {
     "Nə qədər yanacaq gedəcək və neçəyə başa gələcək?",
   "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.":
     "İstənilən məsafə üçün yanacaq miqdarı və xərci: L/100 km, km/L və ya ABŞ MPG-si.",
-  "Trip Cost Calculator": "Səfər xərci kalkulyatoru",
-  "Trip Calculator": "Səfər kalkulyatoru",
-  "Road trip expenses": "Yol səfərinin xərcləri",
-  "What will this road trip cost, and per person?":
-    "Bu səfər neçəyə başa gələcək və adambaşı nə qədər düşür?",
-  "Fuel, tolls, parking and extras for a journey, split between travellers.":
-    "Yanacaq, yol haqqı, dayanacaq və digər xərclər, yol yoldaşları arasında bölünür.",
-  "Car Ownership Cost Calculator": "Avtomobil sahibliyi xərci kalkulyatoru",
-  "Ownership Cost": "Sahiblik xərcləri",
-  "Monthly and annual costs": "Aylıq və illik xərclər",
-  "What does owning this car cost each month?": "Bu avtomobil ayda neçəyə başa gəlir?",
-  "Monthly cash outflow and economic cost, including depreciation, kept separate.":
-    "Aylıq pul çıxışı və dəyər itkisi daxil iqtisadi xərc, ayrı-ayrılıqda.",
   "Auto Loan Calculator": "Avtokredit kalkulyatoru",
   "Auto Loan": "Avtomobil krediti",
   "Payment and interest": "Ödəniş və faiz",
@@ -709,6 +573,6 @@ export const az = {
   "{label} must be at least {limit}.": "“{label}” ən azı {limit} olmalıdır.",
   "{label} must be less than {limit}.": "“{label}” bu rəqəmdən kiçik olmalıdır: {limit}.",
   "{label} must be at most {limit}.": "“{label}” ən çoxu {limit} ola bilər.",
-  "Pick your car and distance to see fuel use and cost. Free trip, ownership, loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.":
-    "Avtomobili və məsafəni seçin, yanacaq sərfiyyatını və xərcini görün. Pulsuz səfər, sahiblik, avtokredit, texniki xidmət, elektromobil və gömrük kalkulyatorları, qeydiyyatsız.",
+  "Pick your car and distance to see fuel use and cost. Free loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.":
+    "Avtomobili və məsafəni seçin, yanacaq sərfiyyatını və xərcini görün. Pulsuz avtokredit, texniki xidmət, elektromobil və gömrük kalkulyatorları, qeydiyyatsız.",
 } as const;

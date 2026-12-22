@@ -6,7 +6,7 @@ export const az = {
   "Try again": "Yenidən cəhd edin",
   "Home page": "Ana səhifə",
   "CarMetric – Know What Your Car Really Costs": "CarMetric – Avtomobilinizin əsl xərcini bilin",
-  "Know what your car really costs.": "Avtomobil xərcini hesablayın",
+  "Know what your car really costs.": "Avtomobil xərcini hesablayın.",
   "Enter how far you drive and pick your car: we look up its consumption and work out the fuel and the cost. Seven free calculators cover the rest, including customs. No account.":
     "Neçə kilometr sürəcəyinizi yazın və avtomobilinizi seçin: sərfiyyatını biz tapırıq, yanacağı və xərci hesablayırıq. Gömrük də daxil, qalan hesablar üçün yeddi pulsuz kalkulyator var. Qeydiyyat lazım deyil.",
   Trip: "Səfər",

@@ -26,6 +26,7 @@
   --danger: #b3261e;
   --track: #dfe6eb;
   --band: #2b506d;
+  --ruler: #b9721a;
   --radius-card: 6px;
   --radius-control: 6px;
   color-scheme: light;
@@ -50,6 +51,7 @@
   --danger: #ff8a8a;
   --track: #2a353e;
   --band: #1f3c52;
+  --ruler: #f2b45c;
   color-scheme: dark;
 }
 
@@ -67,6 +69,7 @@
   --accent: #a9d0ec;
   --on-accent: #12181d;
   --accent-text: #ffffff;
+  --ruler: #f2b45c;
   background: var(--band);
   color: var(--text);
 }

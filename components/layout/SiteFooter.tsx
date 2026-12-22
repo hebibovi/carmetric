@@ -9,7 +9,7 @@ export function SiteFooter() {
   const t = useT();
   return (
     <footer className="print-hide mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo />
           <p className="mt-3 text-[0.95rem] text-muted">
@@ -45,7 +45,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-[1240px] px-4 py-5 text-sm text-muted sm:px-6">
+        <p className="mx-auto max-w-[1200px] px-4 py-5 text-sm text-muted sm:px-6">
           {t(
             "No account, no tracking of the numbers you enter. Prices you type are never sent anywhere.",
           )}

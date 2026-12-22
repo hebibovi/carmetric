@@ -207,7 +207,7 @@ export function LoanCalculator() {
                       type="button"
                       aria-pressed={form.values.termMonths === String(months)}
                       onClick={() => form.setValue("termMonths", String(months))}
-                      className="h-10 min-w-11 rounded-full border border-control px-2.5 text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
+                      className="h-10 min-w-11 rounded-[var(--radius-control)] border border-control px-2.5 text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
                     >
                       {months}
                     </button>

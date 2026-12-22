@@ -44,13 +44,13 @@ test("focus is clearly visible in the light theme", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
       "carmetric:prefs",
-      JSON.stringify({ theme: "light", unitSystem: "metric", currency: "AZN" }),
+      JSON.stringify({ v: 2, theme: "light", unitSystem: "metric", currency: "AZN" }),
     ),
   );
   await page.goto("/en/fuel-cost-calculator/");
   const input = page.getByLabel("Distance", { exact: true });
   await input.focus();
-  await expect(input.locator("..")).toHaveCSS("border-color", "rgb(61, 106, 7)");
+  await expect(input.locator("..")).toHaveCSS("border-color", "rgb(43, 80, 109)");
 });
 
 test("clicking the currency symbol focuses the field", async ({ page }) => {

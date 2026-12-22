@@ -206,10 +206,10 @@ describe("ThemeToggle", () => {
   it("switches theme and persists it", async () => {
     const user = userEvent.setup();
     render(<ThemeToggle />);
-    await user.click(screen.getByRole("button", { name: "Switch to light theme" }));
-    expect(document.documentElement).toHaveAttribute("data-theme", "light");
-    expect(JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}").theme).toBe("light");
-    expect(screen.getByRole("button", { name: "Switch to dark theme" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Switch to dark theme" }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}").theme).toBe("dark");
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
   });
 });
 

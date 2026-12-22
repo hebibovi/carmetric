@@ -1,54 +1,74 @@
 @import "tailwindcss";
 
-/* Theme selection is driven by data-theme on <html>; dark is the default. */
+/* Theme selection is driven by data-theme on <html>; light is the default. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root,
-[data-theme="dark"] {
-  --bg: #0b0d0c;
-  --surface: #121614;
-  --surface-raised: #191f1b;
-  --border: #28312b;
-  --border-strong: #3a463e;
-  /* Edges of form controls: at least 3:1 against the surface. */
-  --control: #63716a;
-  --focus: #b7f34a;
-  --text: #f2f5f1;
-  --muted: #9aa59c;
-  --accent: #b7f34a;
-  --accent-strong: #9dda2f;
-  /* Text/icon colour placed on top of an accent fill. */
-  --on-accent: #0b0d0c;
-  /* Accent used as text on the page background (must stay readable). */
-  --accent-text: #b7f34a;
-  --success: #8fe388;
-  --warning: #f4c66a;
-  --danger: #ff7777;
-  --track: #222a25;
-  --radius-card: 18px;
-  --radius-control: 12px;
-  color-scheme: dark;
-}
-
 [data-theme="light"] {
-  --bg: #f6f5ef;
+  --bg: #edf1f4;
   --surface: #ffffff;
-  --surface-raised: #efeee6;
-  --border: #dcdbd0;
-  --border-strong: #c4c3b6;
-  --control: #87867a;
-  --focus: #3d6a07;
-  --text: #151a16;
-  --muted: #5b625c;
-  --accent: #b7f34a;
-  --accent-strong: #9dda2f;
-  --on-accent: #151a16;
-  --accent-text: #3d6a07;
+  --surface-raised: #f3f6f8;
+  --border: #d3dae0;
+  --border-strong: #b7c2cb;
+  /* Edges of form controls: at least 3:1 against the surface. */
+  --control: #7c8894;
+  --focus: #2b506d;
+  --text: #222b33;
+  --muted: #56626d;
+  --accent: #2b506d;
+  --accent-strong: #4f7d9f;
+  /* Text/icon colour placed on top of an accent fill. */
+  --on-accent: #ffffff;
+  /* Accent used as text on the page background (must stay readable). */
+  --accent-text: #2b506d;
   --success: #2f7d32;
   --warning: #8a5a00;
   --danger: #b3261e;
-  --track: #e6e5dc;
+  --track: #dfe6eb;
+  --band: #2b506d;
+  --radius-card: 6px;
+  --radius-control: 6px;
   color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #12181d;
+  --surface: #1a2229;
+  --surface-raised: #212b33;
+  --border: #2e3a44;
+  --border-strong: #43525e;
+  --control: #71828f;
+  --focus: #9cc7e6;
+  --text: #eaf0f4;
+  --muted: #a3b1bc;
+  --accent: #9cc7e6;
+  --accent-strong: #6fa5cc;
+  --on-accent: #12181d;
+  --accent-text: #9cc7e6;
+  --success: #8fe388;
+  --warning: #f4c66a;
+  --danger: #ff8a8a;
+  --track: #2a353e;
+  --band: #1f3c52;
+  color-scheme: dark;
+}
+
+/* The blue band at the top of every page recolours whatever is placed in it. */
+.band {
+  --bg: var(--band);
+  --surface: color-mix(in oklab, var(--band) 88%, black);
+  --surface-raised: color-mix(in oklab, var(--band) 80%, black);
+  --border: color-mix(in oklab, var(--band) 75%, white);
+  --border-strong: color-mix(in oklab, var(--band) 60%, white);
+  --control: color-mix(in oklab, var(--band) 45%, white);
+  --focus: #ffd28a;
+  --text: #ffffff;
+  --muted: #d6e2eb;
+  --accent: #a9d0ec;
+  --on-accent: #12181d;
+  --accent-text: #ffffff;
+  background: var(--band);
+  color: var(--text);
 }
 
 @theme inline {
@@ -71,19 +91,19 @@
   --color-track: var(--track);
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
 }
 
-:root {
-  --font-body: var(--font-barlow);
-  --font-heading: var(--font-barlow-condensed);
+/* Joins the white panel below it, so it uses the page's colours, not the band's. */
+.tab-active {
+  background: #ffffff;
+  color: #222b33;
+  --focus: #2b506d;
 }
-
-/* Barlow has no Cyrillic. */
-:root:lang(ru) {
-  --font-body: var(--font-fira);
-  --font-heading: var(--font-fira-condensed);
+[data-theme="dark"] .tab-active {
+  background: #1a2229;
+  color: #eaf0f4;
+  --focus: #9cc7e6;
 }
 
 html {
@@ -94,8 +114,8 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.5;
   font-feature-settings: "kern";
 }
 
@@ -143,7 +163,7 @@ body {
 .checkbox {
   appearance: none;
   border: 1.5px solid var(--control);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--surface) center / 14px no-repeat;
 }
 .checkbox:hover {
@@ -152,7 +172,10 @@ body {
 .checkbox:checked {
   border-color: var(--accent);
   background-color: var(--accent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%230b0d0c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .checkbox:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%2312181d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E");
 }
 @media (forced-colors: active) {
   .checkbox {
@@ -182,10 +205,9 @@ body {
   margin-top: 0.35em;
 }
 .prose-cm h2 {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  line-height: 1.15;
-  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 700;
   margin-top: 2.25rem;
   margin-bottom: 0.5rem;
 }
@@ -221,7 +243,9 @@ body {
 @media print {
   :root,
   [data-theme="dark"],
-  [data-theme="light"] {
+  [data-theme="light"],
+  .band {
+    --band: #ffffff;
     --bg: #ffffff;
     --surface: #ffffff;
     --surface-raised: #ffffff;

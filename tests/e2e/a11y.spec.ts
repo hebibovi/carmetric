@@ -12,7 +12,7 @@ for (const theme of ["dark", "light"] as const) {
       await page.addInitScript((t) => {
         localStorage.setItem(
           "carmetric:prefs",
-          JSON.stringify({ theme: t, unitSystem: "metric", currency: "USD" }),
+          JSON.stringify({ v: 2, theme: t, unitSystem: "metric", currency: "USD" }),
         );
       }, theme);
     });

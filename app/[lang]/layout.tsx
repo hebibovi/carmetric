@@ -17,11 +17,8 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d0c" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f5ef" },
-  ],
-  colorScheme: "dark light",
+  themeColor: "#2b506d",
+  colorScheme: "light dark",
 };
 
 export default async function RootLayout({
@@ -30,7 +27,7 @@ export default async function RootLayout({
 }: LangProps & { children: ReactNode }) {
   const locale = await pageLocale({ params });
   return (
-    <html lang={locale} data-theme="dark" suppressHydrationWarning className={fontClass}>
+    <html lang={locale} data-theme="light" suppressHydrationWarning className={fontClass}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
       </head>

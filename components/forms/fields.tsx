@@ -249,7 +249,7 @@ export function SegmentedUnitControl<T extends string>({
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[9px] px-3.5 py-2 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[4px] px-3.5 py-2 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
                 checked ? "bg-accent font-semibold text-on-accent" : "text-muted hover:text-ink"
               }`}
             >
@@ -318,7 +318,7 @@ export function CalculatorFormSection({
   const id = useId();
   return (
     <section aria-labelledby={id} className="border-t border-line pt-6 first:border-t-0 first:pt-0">
-      <h2 id={id} className="font-display text-[1.4rem] leading-tight font-semibold text-ink">
+      <h2 id={id} className="text-[1.125rem] leading-tight font-bold text-ink">
         {title}
       </h2>
       {description && <p className="mt-1 max-w-[62ch] text-[0.95rem] text-muted">{description}</p>}

@@ -10,8 +10,8 @@ export default function Error({
 }) {
   const t = useT();
   return (
-    <div className="mx-auto max-w-[1240px] px-4 pt-16 sm:px-6" role="alert">
-      <h1 className="font-display text-[clamp(2.2rem,5vw,3.2rem)] leading-tight font-semibold">
+    <div className="mx-auto max-w-[1200px] px-4 pt-16 sm:px-6" role="alert">
+      <h1 className="text-[clamp(1.75rem,4vw,2.125rem)] leading-tight font-bold">
         {t("Something went wrong on this page")}
       </h1>
       <p className="mt-3 max-w-[60ch] text-[1.1rem] text-muted">

@@ -32,11 +32,11 @@ export function CalculatorShell({
   const t = useT();
   return (
     <div
-      className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] lg:gap-8"
+      className="grid rounded-b-[var(--radius-card)] bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]"
       data-calculator={calculator}
     >
       <form
-        className="print-hide flex flex-col gap-7 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-7"
+        className="print-hide flex flex-col gap-7 p-5 sm:p-8"
         onSubmit={(e) => e.preventDefault()}
         noValidate
         aria-label={t("{title} inputs", { title })}
@@ -72,19 +72,21 @@ export function CalculatorShell({
         {form}
       </form>
 
-      <aside
-        aria-label={t("{title} result", { title })}
-        className="print-static flex flex-col gap-6 rounded-[var(--radius-card)] border border-line-strong bg-raised p-5 sm:p-7 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
-      >
-        {result}
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5 print:hidden">
-          <CopyResultButton text={copyText} calculator={calculator} />
-          <PrintResultButton disabled={!copyText} />
-        </div>
-        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          {announcement}
-        </p>
-      </aside>
+      <div className="border-line max-lg:border-t lg:border-l">
+        <aside
+          aria-label={t("{title} result", { title })}
+          className="print-static flex flex-col gap-6 p-5 sm:p-8 lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto lg:overscroll-contain"
+        >
+          {result}
+          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5 print:hidden">
+            <CopyResultButton text={copyText} calculator={calculator} />
+            <PrintResultButton disabled={!copyText} />
+          </div>
+          <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {announcement}
+          </p>
+        </aside>
+      </div>
     </div>
   );
 }

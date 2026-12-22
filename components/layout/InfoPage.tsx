@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n/dictionaries";
 import { inline, md } from "@/lib/i18n/markdown";
 import { pageMetadata } from "@/lib/seo";
 import { ClearSavedData } from "./ClearSavedData";
+import { PageBand } from "./PageBand";
 
 export function infoMetadata(id: InfoId, locale: Locale): Metadata {
   const { metaTitle, metaDescription } = getInfo(id, locale);
@@ -34,12 +35,12 @@ export function InfoPage({ id, locale }: { id: InfoId; locale: Locale }) {
     ),
   };
   return (
-    <div className="mx-auto max-w-[1240px] px-4 pt-12 sm:px-6">
-      <h1 className="font-display max-w-[22ch] text-[clamp(2.4rem,5vw,3.6rem)] leading-[1.02] font-semibold tracking-tight text-ink">
-        {title}
-      </h1>
-      <p className="mt-4 max-w-[62ch] text-[1.15rem] text-muted">{inline(lead)}</p>
-      <div className="prose-cm mt-8">{md(body, slots)}</div>
-    </div>
+    <>
+      <PageBand title={title} />
+      <div className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6">
+        <p className="max-w-[62ch] text-[1.125rem] text-ink">{inline(lead)}</p>
+        <div className="prose-cm mt-6">{md(body, slots)}</div>
+      </div>
+    </>
   );
 }

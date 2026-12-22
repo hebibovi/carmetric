@@ -53,7 +53,6 @@ export function MobileNavigation() {
         <div
           ref={panelRef}
           id={panelId}
-          // Not position: fixed. The header’s backdrop-filter would confine it to the header.
           className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-bg px-4 pt-4 pb-10"
         >
           <nav aria-label={t("Mobile")}>

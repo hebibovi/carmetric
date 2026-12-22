@@ -5,10 +5,16 @@ export const PREFS_KEY = "carmetric:prefs";
 /** localStorage key for the language picked in the header. */
 export const LANG_KEY = "carmetric:lang";
 
+/**
+ * Version of the stored preferences. Before version 2 the site was dark by default and
+ * saved "dark" along with any other choice, so an older "dark" is not a choice to keep.
+ */
+export const PREFS_VERSION = 2;
+
 /** Inline script that applies the stored theme before first paint (no flash). */
 export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
   PREFS_KEY,
-)})||"{}");if(p.theme==="light"||p.theme==="dark")document.documentElement.setAttribute("data-theme",p.theme)}catch(e){}})()`;
+)})||"{}");if(p.v===${PREFS_VERSION}&&p.theme==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}})()`;
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/$/, "") ?? "";
 

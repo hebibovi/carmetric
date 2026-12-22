@@ -30,9 +30,7 @@ export function Logo() {
         <path d="M16 22l6.5-7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
         <circle cx="16" cy="22" r="2.6" fill="currentColor" />
       </svg>
-      <span className="font-display text-[1.45rem] leading-none font-semibold tracking-tight">
-        CarMetric
-      </span>
+      <span className="text-[1.3rem] leading-none font-bold">CarMetric</span>
     </LocaleLink>
   );
 }

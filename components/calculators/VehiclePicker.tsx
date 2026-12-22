@@ -2,7 +2,7 @@
 
 import { useT } from "@/lib/i18n/client";
 import type { MsgKey, Translate } from "@/lib/i18n/translate";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SelectField } from "@/components/forms/fields";
 import {
   CATALOG_YEARS,
@@ -58,22 +58,62 @@ function filterCatalog(catalog: MakeCatalog, kind: "any" | "fuel" | "electric"):
   return out;
 }
 
+export interface ExampleCar {
+  /** Slug from the make list. */
+  make: string;
+  model: string;
+  year: string;
+  /** Untranslated label of the variant. */
+  engine: string;
+}
+
 /** Make → model → year → engine. Calls onSelect with a car, or null while incomplete. */
 export function VehiclePicker({
   onSelect,
   kind = "any",
+  example,
+  wide,
 }: {
   onSelect: (vehicle: Vehicle | null) => void;
   kind?: "any" | "fuel" | "electric";
+  /** Car chosen at the start. Must not change between renders. */
+  example?: ExampleCar;
+  /** Four fields in a row on large screens; the caller shows <CatalogNote />. */
+  wide?: boolean;
 }) {
   const t = useT();
-  const [make, setMake] = useState("");
+  const [make, setMake] = useState(example?.make ?? "");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
   const [variant, setVariant] = useState("");
   const [catalog, setCatalog] = useState<MakeCatalog | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
-  const latest = useRef("");
+  const latest = useRef(example?.make ?? "");
+  const select = useRef(onSelect);
+
+  useEffect(() => {
+    if (!example) return;
+    let active = true;
+    loadMake(example.make).then(
+      (data) => {
+        if (!active || latest.current !== example.make) return;
+        const { model, year, engine } = example;
+        const variants = variantsOf(data, model, year);
+        const index = variants.findIndex((v) => v.label === engine);
+        setCatalog(filterCatalog(data, kind));
+        if (index < 0) return;
+        setModel(model);
+        setYear(year);
+        setVariant(String(index));
+        const name = MAKES.find((x) => x.slug === example.make)?.name ?? example.make;
+        select.current({ ...variants[index], make: name, model, year });
+      },
+      () => active && latest.current === example.make && setStatus("failed"),
+    );
+    return () => {
+      active = false;
+    };
+  }, [example, kind]);
 
   const models = useMemo(() => Object.keys(catalog ?? {}), [catalog]);
   const years = catalog && model ? yearsOf(catalog, model) : [];
@@ -124,7 +164,9 @@ export function VehiclePicker({
   }
 
   return (
-    <div className="field-grid grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div
+      className={`field-grid grid grid-cols-1 gap-4 sm:grid-cols-2 ${wide ? "lg:grid-cols-4" : ""}`}
+    >
       <SelectField
         label={t("Make")}
         value={make}
@@ -159,7 +201,7 @@ export function VehiclePicker({
           emit(model, year, Number(i));
         }}
       />
-      <div role="status" className="text-sm empty:hidden sm:col-span-2">
+      <div role="status" className="col-span-full text-sm empty:hidden">
         {status === "failed" && (
           <span className="text-danger">
             {t(
@@ -177,13 +219,24 @@ export function VehiclePicker({
           </span>
         )}
       </div>
-      <p className="text-sm text-muted sm:col-span-2">
-        {t(
-          "US EPA test figures for cars sold in the USA, {from}–{to}. Your real consumption can differ.",
-          CATALOG_YEARS,
-        )}
-      </p>
+      {!wide && (
+        <div className="col-span-full">
+          <CatalogNote />
+        </div>
+      )}
     </div>
+  );
+}
+
+export function CatalogNote() {
+  const t = useT();
+  return (
+    <p className="text-sm text-muted">
+      {t(
+        "US EPA test figures for cars sold in the USA, {from}–{to}. Your real consumption can differ.",
+        CATALOG_YEARS,
+      )}
+    </p>
   );
 }
 

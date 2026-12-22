@@ -19,7 +19,7 @@ export function LanguageChooser({
   children?: ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={fontClass}>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={fontClass}>
       {/* eslint-disable-next-line @next/next/no-head-element -- this is a root layout */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
@@ -27,7 +27,7 @@ export function LanguageChooser({
       </head>
       <body className="min-h-dvh bg-bg text-ink">
         <main className="mx-auto flex min-h-dvh max-w-[36rem] flex-col justify-center px-4 py-12 sm:px-6">
-          <h1 className="font-display text-[3rem] leading-none font-semibold">{heading}</h1>
+          <h1 className="text-[2rem] leading-tight font-bold">{heading}</h1>
           {children}
           <ul className="mt-8 divide-y divide-line border-y border-line">
             {LOCALES.map((l) => (

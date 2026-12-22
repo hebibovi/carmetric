@@ -8,7 +8,7 @@ async function setPrefs(page: Page, currency = "AZN") {
   await page.addInitScript((c) => {
     localStorage.setItem(
       "carmetric:prefs",
-      JSON.stringify({ theme: "dark", unitSystem: "metric", currency: c }),
+      JSON.stringify({ v: 2, theme: "dark", unitSystem: "metric", currency: c }),
     );
   }, currency);
 }

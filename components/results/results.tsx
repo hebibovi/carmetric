@@ -18,7 +18,7 @@ export function ResultSummaryCard({ label, value, sub }: ReadoutProps) {
     <div>
       <p className="text-[0.95rem] text-muted">{label}</p>
       <p
-        className="font-display tabular mt-1 text-[clamp(2.75rem,6vw,4rem)] leading-[0.95] font-semibold tracking-tight text-accent-text"
+        className="tabular mt-1 text-[clamp(2.1rem,5vw,2.625rem)] leading-tight font-bold text-accent-text"
         data-testid="result-headline"
       >
         {value}
@@ -140,7 +140,7 @@ export function EmptyResultState({
   const t = useT();
   return (
     <div className="flex flex-col gap-4" data-testid="empty-result">
-      <p className="font-display text-[1.6rem] leading-tight font-semibold text-ink">
+      <p className="text-[1.2rem] leading-tight font-bold text-ink">
         {t(hasErrors ? "Fix the highlighted fields" : "Your result appears here")}
       </p>
       {missing.length > 0 && (
@@ -150,7 +150,7 @@ export function EmptyResultState({
             {missing.map((m) => (
               <li
                 key={m}
-                className="rounded-full border border-line-strong px-3 py-1 text-sm text-ink"
+                className="rounded-[var(--radius-control)] border border-line-strong px-3 py-1 text-sm text-ink"
               >
                 {m}
               </li>

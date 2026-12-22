@@ -17,12 +17,12 @@ export interface Preferences {
   currency: string;
 }
 
-import { LANG_KEY, PREFS_KEY } from "./keys";
+import { LANG_KEY, PREFS_KEY, PREFS_VERSION } from "./keys";
 
 export { PREFS_KEY };
 
 export const SERVER_PREFERENCES: Preferences = Object.freeze({
-  theme: "dark",
+  theme: "light",
   unitSystem: "metric",
   currency: DEFAULT_CURRENCY,
 });
@@ -33,7 +33,7 @@ const US_CUSTOMARY_REGIONS = new Set(["US", "LR", "MM"]);
 export function defaultsForLocale(locale: string): Preferences {
   const region = regionOf(locale);
   return {
-    theme: "dark",
+    theme: "light",
     unitSystem: region && US_CUSTOMARY_REGIONS.has(region) ? "us" : "metric",
     currency: suggestCurrency(locale),
   };
@@ -50,7 +50,7 @@ function sanitize(raw: unknown, fallback: Preferences): Preferences {
   if (!raw || typeof raw !== "object") return fallback;
   const r = raw as Record<string, unknown>;
   return {
-    theme: r.theme === "light" || r.theme === "dark" ? r.theme : fallback.theme,
+    theme: r.v === PREFS_VERSION && r.theme === "dark" ? "dark" : fallback.theme,
     unitSystem:
       r.unitSystem === "us" || r.unitSystem === "metric" ? r.unitSystem : fallback.unitSystem,
     currency:
@@ -111,7 +111,7 @@ export function setPreferences(patch: Partial<Preferences>): void {
   const next = { ...getSnapshot(), ...patch };
   cached = next;
   try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify({ ...next, v: PREFS_VERSION }));
   } catch {
     // Storage unavailable (private mode, quota): keep the in-memory value.
   }

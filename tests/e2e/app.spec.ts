@@ -22,7 +22,7 @@ async function setMetricUsd(page: Page) {
     if (!localStorage.getItem("carmetric:prefs")) {
       localStorage.setItem(
         "carmetric:prefs",
-        JSON.stringify({ theme: "dark", unitSystem: "metric", currency: "USD" }),
+        JSON.stringify({ v: 2, theme: "dark", unitSystem: "metric", currency: "USD" }),
       );
     }
   });
@@ -149,14 +149,50 @@ test("currency selection changes formatting only", async ({ page }) => {
 
 test("theme preference persists after refresh", async ({ page }) => {
   await page.goto("/en");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("banner").getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("banner").getByRole("button", { name: "Switch to light theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(
-    page.getByRole("banner").getByRole("button", { name: "Switch to dark theme" }),
+    page.getByRole("banner").getByRole("button", { name: "Switch to light theme" }),
   ).toBeVisible();
+});
+
+test("a dark theme saved while it was the default does not stick", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "carmetric:prefs",
+      JSON.stringify({ theme: "dark", unitSystem: "metric", currency: "EUR" }),
+    ),
+  );
+  await page.goto("/en");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("banner").getByLabel("Currency")).toHaveValue("EUR");
+});
+
+test("home in manat: example car, return trip, roads from Baku", async ({ page }) => {
+  await page.goto("/az");
+  const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
+  // 360 km × 6.9 L/100 km × 1.15 AZN
+  await expect(car).toContainText("28,57");
+  await car.getByLabel("Qayıdışı da hesabla").check();
+  await expect(car).toContainText("57,13");
+  await page.getByRole("button", { name: /Quba/ }).click();
+  await expect(car.getByLabel("Məsafə", { exact: true })).toHaveValue("170");
+  // 2 × 170 km
+  await expect(car).toContainText("26,98");
+  // The suggested manat price must not turn into dollars.
+  await page.getByRole("banner").getByLabel("Valyuta").selectOption("USD");
+  await expect(car.getByLabel("Yanacaq qiyməti", { exact: true })).toHaveValue("");
+});
+
+test("on a phone the current calculator’s tab is in view", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/ru/customs-calculator");
+  const tab = page.getByRole("main").getByRole("link", { name: "Таможня", exact: true });
+  await expect(tab).toBeInViewport({ ratio: 0.98 });
+  await expect(tab).toHaveAttribute("aria-current", "page");
 });
 
 for (const locale of LOCALES) {

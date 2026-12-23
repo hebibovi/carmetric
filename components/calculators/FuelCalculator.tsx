@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { calculateFuel, type FuelField } from "@/lib/calculations/fuel";
 import {
-  fromPricePerLitre,
   toPricePerLitre,
   fromLitres,
   UNIT_LABELS,
@@ -24,6 +23,7 @@ import { CalculatorShell } from "./CalculatorShell";
 import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
+import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
 import { useT } from "@/lib/i18n/client";
 import type { MsgKey } from "@/lib/i18n/translate";
@@ -91,6 +91,7 @@ export function FuelCalculator() {
   const vol = units.priceVolume;
   const dist = units.distance;
   const du = t(dist);
+  const fuelPrice = useManatFuelPrice(form, f.currency, vol);
 
   const fuelInVolume = r ? fromLitres(r.fuelLitres, vol) : 0;
   const copyText =
@@ -112,9 +113,16 @@ export function FuelCalculator() {
       calculator="fuel"
       title={t("Fuel cost")}
       note={form.note}
-      onReset={form.reset}
-      onLoadExample={() => form.load(EXAMPLES)}
+      onReset={() => {
+        form.reset();
+        fuelPrice.restart();
+      }}
+      onLoadExample={() => {
+        form.load(EXAMPLES);
+        fuelPrice.restart();
+      }}
       copyText={copyText}
+      headline={ready && r ? { label: t("Total fuel cost"), value: f.money(r.fuelCost) } : null}
       announcement={ready && r ? `${t("Total fuel cost")}: ${f.money(r.fuelCost)}` : ""}
       form={
         <>
@@ -166,20 +174,20 @@ export function FuelCalculator() {
               required
               currency={f.symbol}
               shortcuts={
-                f.currency === "AZN" && (
+                fuelPrice.inManat && (
                   <FuelPriceButtons
                     pricePerLitre={
                       numbers.fuelPrice === undefined
                         ? undefined
                         : toPricePerLitre(numbers.fuelPrice, vol)
                     }
-                    onPick={(p) => form.fill("fuelPrice", fromPricePerLitre(p, vol))}
+                    onPick={fuelPrice.pick}
                   />
                 )
               }
 
               value={form.values.fuelPrice}
-              onChange={(v) => form.setValue("fuelPrice", v)}
+              onChange={fuelPrice.type}
               onBlur={() => form.touch("fuelPrice")}
               error={errors.fuelPrice}
               suffix={

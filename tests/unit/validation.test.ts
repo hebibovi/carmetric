@@ -5,6 +5,8 @@ import {
   currencySymbol,
   formatCurrency,
   formatNumber,
+  formatPercent,
+  groupDigits,
   toInputString,
 } from "@/lib/formatting/format";
 
@@ -26,6 +28,15 @@ describe("parseStrictNumber", () => {
       expect(parseStrictNumber(raw).kind).toBe("invalid");
     },
   );
+  it("reads spaces between thousands", () => {
+    expect(parseStrictNumber("32 000")).toEqual({ kind: "number", value: 32000 });
+    expect(parseStrictNumber("1\u00a0234\u00a0567.5")).toEqual({
+      kind: "number",
+      value: 1234567.5,
+    });
+    for (const raw of ["32 00", "3 2000", "1 234 5", "1234 567"])
+      expect(parseStrictNumber(raw).kind, raw).toBe("invalid");
+  });
   it("explains comma usage", () => {
     const res = parseStrictNumber("1,234");
     expect(res.kind === "invalid" && res.message).toMatch(/dot/);
@@ -76,6 +87,18 @@ describe("formatting", () => {
   it("formats numbers and handles non-finite values", () => {
     expect(formatNumber(1234.567, 1, "en-US")).toBe("1,234.6");
     expect(formatNumber(Number.NaN)).toBe("—");
+  });
+  it("groups long typed numbers for reading", () => {
+    expect(groupDigits("32000")).toBe("32\u00a0000");
+    expect(groupDigits("1234567,5")).toBe("1\u00a0234\u00a0567,5");
+    for (const raw of ["1500", "0.12345", "62.137123", "12a45", "-32000", ""])
+      expect(groupDigits(raw)).toBe(raw);
+  });
+  it("does not call a small share nothing", () => {
+    expect(formatPercent(0.003, 0)).toBe("<1%");
+    expect(formatPercent(0.003, 0, "az")).toBe("<1%");
+    expect(formatPercent(0, 0)).toBe("0%");
+    expect(formatPercent(0.006, 0)).toBe("1%");
   });
   it("returns currency symbols", () => {
     expect(currencySymbol("GBP")).toBe("£");

@@ -63,7 +63,7 @@ test("Azerbaijani: decimal commas, translated errors and manat", async ({ page }
   await price.fill("-1");
   await expect(page.getByText("“Yanacaq qiyməti” mənfi ola bilməz.")).toBeVisible();
   await price.fill("1,234,5");
-  await expect(page.getByText(/minlik ayırıcısı olmadan/)).toBeVisible();
+  await expect(page.getByText(/Minlikləri nöqtə və ya vergüllə ayırmayın/)).toBeVisible();
 });
 
 test("Azerbaijani pages suggest manat on a device set to English", async ({ page }) => {

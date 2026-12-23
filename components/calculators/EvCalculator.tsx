@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { calculateEv, type EvField, type EvPricingMode } from "@/lib/calculations/ev";
 import {
-  fromPricePerLitre,
   toPricePerLitre,
   fromKm,
   UNIT_LABELS,
@@ -33,6 +32,7 @@ import { CalculatorShell } from "./CalculatorShell";
 import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
+import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
 import { useT } from "@/lib/i18n/client";
 import { inline } from "@/lib/i18n/markdown";
@@ -132,6 +132,7 @@ export function EvCalculator() {
   const { numbers, units } = form;
   const dist = units.distance;
   const du = t(dist);
+  const fuelPrice = useManatFuelPrice(form, f.currency, units.fuelPriceVolume);
 
   const outcome = useMemo(
     () =>
@@ -212,11 +213,13 @@ export function EvCalculator() {
 
   const reset = () => {
     form.reset();
+    fuelPrice.restart();
     setPricingMode("single");
     setCompare(false);
   };
   const loadExample = () => {
     form.load(EXAMPLES);
+    fuelPrice.restart();
     setPricingMode("single");
     setCompare(true);
   };
@@ -229,6 +232,7 @@ export function EvCalculator() {
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
+      headline={ready && r ? { label: t("Charging cost"), value: f.money(r.chargingCost) } : null}
       announcement={ready && r ? `${t("Charging cost")}: ${f.money(r.chargingCost)}` : ""}
       form={
         <>
@@ -351,20 +355,19 @@ export function EvCalculator() {
                   required
                   currency={f.symbol}
                   shortcuts={
-                    f.currency === "AZN" && (
+                    fuelPrice.inManat && (
                       <FuelPriceButtons
                         pricePerLitre={
                           numbers.fuelPrice === undefined
                             ? undefined
                             : toPricePerLitre(numbers.fuelPrice, units.fuelPriceVolume)
                         }
-                        onPick={(p) =>
-                          form.fill("fuelPrice", fromPricePerLitre(p, units.fuelPriceVolume))
-                        }
+                        onPick={fuelPrice.pick}
                       />
                     )
                   }
                   {...field("fuelPrice")}
+                  onChange={fuelPrice.type}
                   suffix={
                     <InlineUnitSelect
                       label={t("Fuel price unit")}

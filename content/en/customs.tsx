@@ -18,7 +18,7 @@ export const ex = must(
   }),
 );
 const { dutyUsdPerCc: duty, excise, utilisationFee } = CUSTOMS_AZ;
-const azn = (n: number) => `${amt(n)} AZN`;
+const azn = (n: number) => `₼${amt(n)}`;
 
 export const customsContent: CalculatorContent = {
   id: "customs",
@@ -40,18 +40,18 @@ export const customsContent: CalculatorContent = {
         customs value after that.
       </li>
       <li>
-        <strong>Excise</strong> = {excise[0].perCc.toFixed(2)} AZN per cm³ up to 2000 cm³. From 2000
-        to 3000 cm³ it is {excise[1].base} AZN plus {excise[1].perCc} AZN for each cm³ above 2000,
-        and it climbs steeply after 3000. Over 7 years old, it is multiplied by 1.5 for petrol and 2
-        for diesel. Electric cars pay none.
+        <strong>Excise</strong> = ₼{excise[0].perCc.toFixed(2)} per cm³ up to 2000 cm³. From 2000 to
+        3000 cm³ it is ₼{excise[1].base} plus ₼{excise[1].perCc} for each cm³ above 2000, and it
+        climbs steeply after 3000. Over 7 years old, it is multiplied by 1.5 for petrol and 2 for
+        diesel. Electric cars pay none.
       </li>
       <li>
         <strong>VAT</strong> = (customs value + duty + excise + clearance fee + certificate) × 18%.
       </li>
       <li>
-        <strong>Fees</strong> = clearance fee by customs value (15 to 1000 AZN), vehicle certificate
-        30 AZN, electronic service 30 AZN plus VAT, and a utilisation fee of{" "}
-        {utilisationFee.from4To7} AZN from 4 years or {utilisationFee.over7} AZN from 7 years.
+        <strong>Fees</strong> = clearance fee by customs value (₼15 to ₼1000), vehicle certificate
+        ₼30, electronic service ₼30 plus VAT, and a utilisation fee of ₼{utilisationFee.from4To7}{" "}
+        from 4 years or ₼{utilisationFee.over7} from 7 years.
       </li>
     </ol>
   ),

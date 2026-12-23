@@ -1,7 +1,8 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { ResultBar } from "@/components/results/ResultBar";
 import { CopyResultButton, PrintResultButton } from "@/components/results/results";
 import type { CalculatorId } from "@/lib/constants/calculators";
 
@@ -14,6 +15,7 @@ export function CalculatorShell({
   form,
   result,
   copyText,
+  headline,
   announcement,
 }: {
   calculator: CalculatorId;
@@ -26,10 +28,13 @@ export function CalculatorShell({
   result: ReactNode;
   /** Plain-text result for copying; null when there is no valid result. */
   copyText: string | null;
+  /** Main figure, kept in sight on phones; null when there is no valid result. */
+  headline: { label: string; value: string } | null;
   /** Short text announced to screen readers when the headline result changes. */
   announcement: string;
 }) {
   const t = useT();
+  const resultRef = useRef<HTMLElement>(null);
   return (
     <div
       className="grid rounded-b-[var(--radius-card)] bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]"
@@ -71,11 +76,15 @@ export function CalculatorShell({
 
       <div className="border-line max-lg:border-t lg:border-l">
         <aside
+          ref={resultRef}
           aria-label={t("{title} result", { title })}
-          className="print-static flex flex-col gap-6 p-5 sm:p-8 lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto lg:overscroll-contain"
+          className="print-static flex scroll-mt-2 flex-col lg:sticky lg:top-0 lg:max-h-dvh"
         >
-          {result}
-          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5 print:hidden">
+          {/* Only the figures scroll on a low screen, so the buttons below stay in view. */}
+          <div className="print-static flex min-h-0 flex-col gap-6 p-5 sm:p-8 lg:overflow-y-auto lg:overscroll-contain">
+            {result}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mx-5 border-t border-line py-5 sm:mx-8 print:hidden">
             <CopyResultButton text={copyText} calculator={calculator} />
             <PrintResultButton disabled={!copyText} />
           </div>
@@ -84,6 +93,7 @@ export function CalculatorShell({
           </p>
         </aside>
       </div>
+      {headline && <ResultBar {...headline} target={resultRef} />}
     </div>
   );
 }

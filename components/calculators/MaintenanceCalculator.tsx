@@ -134,6 +134,9 @@ const BASIS_LABEL: Record<MaintenanceBasis, MsgKey> = {
   annual: "Per year",
 };
 
+/** One item starts open, to show what a row holds. */
+const FIRST_OPEN: ReadonlySet<MaintenanceItemId> = new Set(["oil"]);
+
 type Period = "monthly" | "annual";
 
 export function MaintenanceCalculator() {
@@ -144,6 +147,7 @@ export function MaintenanceCalculator() {
     unitsForSystem,
   });
   const [bases, setBases] = useState(DEFAULT_BASES);
+  const [opened, setOpened] = useState<ReadonlySet<MaintenanceItemId>>(FIRST_OPEN);
   const [period, setPeriod] = useState<Period>("monthly");
   const f = useFormatters();
   const t = useT();
@@ -168,6 +172,9 @@ export function MaintenanceCalculator() {
   );
   const { errors, warnings } = fieldMessages(form, outcome, t);
   const r = outcome.ok ? outcome.result : null;
+  const headlineLabel = t(period === "monthly" ? "Set aside each month" : "Budget per year");
+  const headlineValue = (b: { monthlyBudget: number; annualBudget: number }) =>
+    f.money(period === "monthly" ? b.monthlyBudget : b.annualBudget);
   const hasAnyItem = r ? r.lines.length > 0 || r.notIncluded.length > 0 : false;
   const ready = outcome.ok && !form.hasParseErrors && hasAnyItem;
 
@@ -188,6 +195,24 @@ export function MaintenanceCalculator() {
         distance: `${f.num(numbers[`${id}.intervalDistance`] ?? 0, 0)} ${du}`,
       });
     return t("per year");
+  };
+
+  const setOpen = (id: MaintenanceItemId, open: boolean) =>
+    setOpened((prev) => {
+      if (prev.has(id) === open) return prev;
+      const next = new Set(prev);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const incomplete = (id: MaintenanceItemId) =>
+    Object.keys(form.parseErrors).some((k) => k.startsWith(`${id}.`)) ||
+    (!outcome.ok && outcome.errors.some((e) => e.field.startsWith(`${id}.`)));
+  /** What a closed row says about its item. */
+  const summary = (id: MaintenanceItemId) => {
+    if (incomplete(id)) return t("Incomplete");
+    const cost = numbers[`${id}.cost`];
+    return cost === undefined ? t("Not added") : `${f.money(cost)}, ${describe(id)}`;
   };
 
   const notIncluded = (r?.notIncluded ?? [])
@@ -212,10 +237,12 @@ export function MaintenanceCalculator() {
 
   const reset = () => {
     form.reset();
+    setOpened(FIRST_OPEN);
     setBases(DEFAULT_BASES);
   };
   const loadExample = () => {
     form.load(EXAMPLES);
+    setOpened(new Set());
     setBases(DEFAULT_BASES);
   };
 
@@ -227,6 +254,7 @@ export function MaintenanceCalculator() {
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
+      headline={ready && r ? { label: headlineLabel, value: headlineValue(r) } : null}
       announcement={
         ready && r
           ? t("Maintenance budget {monthly} per month, {annual} per year", {
@@ -252,52 +280,74 @@ export function MaintenanceCalculator() {
             />
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Service items")}>
-            {ITEMS.map((item) => {
-              const basis = bases[item.id];
-              const label = t(MAINTENANCE_ITEM_LABELS[item.id]);
-              return (
-                <fieldset
-                  key={item.id}
-                  className="field-grid grid gap-4 rounded-[var(--radius-control)] border border-line p-4 sm:col-span-2 sm:grid-cols-2"
-                >
-                  <legend className="px-1 font-semibold text-ink">{label}</legend>
-                  {item.bases.length > 1 && (
-                    <div className="sm:col-span-2">
-                      <SegmentedUnitControl
-                        legend={t("{item}: how it recurs", { item: label })}
-                        hideLegend
-                        value={basis}
-                        options={item.bases.map((b) => ({ value: b, label: t(BASIS_LABEL[b]) }))}
-                        onChange={(b) => setBases((prev) => ({ ...prev, [item.id]: b }))}
+            <div className="rounded-[var(--radius-control)] border border-line sm:col-span-2">
+              {ITEMS.map((item) => {
+                const basis = bases[item.id];
+                const label = t(MAINTENANCE_ITEM_LABELS[item.id]);
+                return (
+                  <details
+                    key={item.id}
+                    className="group border-b border-line last:border-b-0"
+                    open={opened.has(item.id)}
+                    onToggle={(e) => setOpen(item.id, e.currentTarget.open)}
+                  >
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                      <span className="flex grow flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
+                        <span className="font-semibold text-ink">{label}</span>
+                        <span
+                          className={`tabular text-[0.95rem] ${incomplete(item.id) ? "text-danger" : "text-muted"}`}
+                        >
+                          {summary(item.id)}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="text-muted group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <fieldset className="field-grid grid gap-4 px-4 pt-1 pb-5 sm:grid-cols-2">
+                      <legend className="sr-only">{label}</legend>
+                      {item.bases.length > 1 && (
+                        <div className="sm:col-span-2">
+                          <SegmentedUnitControl
+                            legend={t("{item}: how it recurs", { item: label })}
+                            hideLegend
+                            value={basis}
+                            options={item.bases.map((b) => ({
+                              value: b,
+                              label: t(BASIS_LABEL[b]),
+                            }))}
+                            onChange={(b) => setBases((prev) => ({ ...prev, [item.id]: b }))}
+                          />
+                        </div>
+                      )}
+                      <NumberField
+                        label={basis === "annual" ? t("Amount per year") : t("Cost each time")}
+                        currency={f.symbol}
+                        optionalLabel=""
+                        hint={item.hint && t(item.hint)}
+                        {...field(`${item.id}.cost`)}
                       />
-                    </div>
-                  )}
-                  <NumberField
-                    label={basis === "annual" ? t("Amount per year") : t("Cost each time")}
-                    currency={f.symbol}
-                    optionalLabel=""
-                    hint={item.hint && t(item.hint)}
-                    {...field(`${item.id}.cost`)}
-                  />
-                  {basis === "months" && (
-                    <NumberField
-                      label={t("Every")}
-                      optionalLabel=""
-                      {...field(`${item.id}.frequencyMonths`)}
-                      suffix={<UnitText>{t("months")}</UnitText>}
-                    />
-                  )}
-                  {basis === "distance" && (
-                    <NumberField
-                      label={t("Every")}
-                      optionalLabel=""
-                      {...field(`${item.id}.intervalDistance`)}
-                      suffix={<UnitText>{du}</UnitText>}
-                    />
-                  )}
-                </fieldset>
-              );
-            })}
+                      {basis === "months" && (
+                        <NumberField
+                          label={t("Every")}
+                          optionalLabel=""
+                          {...field(`${item.id}.frequencyMonths`)}
+                          suffix={<UnitText>{t("months")}</UnitText>}
+                        />
+                      )}
+                      {basis === "distance" && (
+                        <NumberField
+                          label={t("Every")}
+                          optionalLabel=""
+                          {...field(`${item.id}.intervalDistance`)}
+                          suffix={<UnitText>{du}</UnitText>}
+                        />
+                      )}
+                    </fieldset>
+                  </details>
+                );
+              })}
+            </div>
           </CalculatorFormSection>
         </>
       }
@@ -316,8 +366,8 @@ export function MaintenanceCalculator() {
               />
             </div>
             <ResultSummaryCard
-              label={period === "monthly" ? t("Set aside each month") : t("Budget per year")}
-              value={f.money(period === "monthly" ? r.monthlyBudget : r.annualBudget)}
+              label={headlineLabel}
+              value={headlineValue(r)}
               sub={
                 period === "monthly"
                   ? `${f.money(r.annualBudget)} ${t("per year")}`

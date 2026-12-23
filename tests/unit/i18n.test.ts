@@ -65,7 +65,7 @@ describe("decimal comma", () => {
     expect(parseStrictNumber("1.5", true)).toEqual({ kind: "number", value: 1.5 });
   });
   it("still rejects thousands separators", () => {
-    for (const raw of ["1,234,5", "1.234,5", "1,234.5", "1 234"]) {
+    for (const raw of ["1,234,5", "1.234,5", "1,234.5"]) {
       expect(parseStrictNumber(raw, true).kind, raw).toBe("invalid");
     }
   });
@@ -73,7 +73,7 @@ describe("decimal comma", () => {
 
 describe("Azerbaijani number format", () => {
   it("does not depend on the browser having Azerbaijani data", () => {
-    expect(formatCurrency(12345.5, "AZN", "az")).toBe("12.345,50\u00a0AZN");
+    expect(formatCurrency(12345.5, "AZN", "az")).toBe("12.345,50\u00a0₼");
     expect(formatNumber(1234.5, 2, "az")).toBe("1.234,5");
     expect(formatPercent(0.18, 1, "az")).toBe("18%");
   });

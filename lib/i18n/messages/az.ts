@@ -238,6 +238,8 @@ export const az = {
   "By time": "Vaxta görə",
   "By distance": "Məsafəyə görə",
   "Per year": "İllik",
+  Incomplete: "Natamam",
+  "Not added": "Əlavə edilməyib",
   "every {n} months": "hər {n} aydan bir",
   "every {distance}": "hər {distance}",
   "per year": "ildə",
@@ -433,8 +435,8 @@ export const az = {
   CarMetric: "CarMetric",
   litres: "litr",
   "US gallons": "ABŞ qalonları",
-  "Use digits with a dot for decimals (e.g. 1234.5) — no commas or spaces.":
-    "Rəqəmi boşluqsuz və minlik ayırıcısı olmadan yazın, məsələn 1234,5.",
+  "Use digits with a dot for decimals (e.g. 1234.5) — no commas.":
+    "Minlikləri nöqtə və ya vergüllə ayırmayın, məsələn 1234,5.",
   "Enter a number, e.g. 42 or 42.5.": "Rəqəm yazın, məsələn 42 və ya 42,5.",
   "Enter a finite number.": "Sonlu rəqəm yazın.",
   "{label} is required.": "“{label}” xanasını doldurun.",

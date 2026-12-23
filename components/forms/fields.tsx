@@ -1,7 +1,8 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { type ReactNode, useId, useRef } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
+import { groupDigits } from "@/lib/formatting/format";
 import { InputError, InputWarning } from "./InputError";
 
 const controlBase =
@@ -46,6 +47,7 @@ export function NumberField({
   name,
 }: NumberFieldProps) {
   const id = useId();
+  const [editing, setEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const t = useT();
   const hintId = `${id}-hint`;
@@ -69,7 +71,7 @@ export function NumberField({
           {label}
         </label>
         {!required && (
-          <span id={optId} className="text-sm text-muted">
+          <span id={optId} className="shrink-0 text-sm text-muted">
             {optionalLabel ?? t("optional")}
           </span>
         )}
@@ -90,13 +92,17 @@ export function NumberField({
           autoComplete="off"
           spellCheck={false}
           className={controlBase}
-          value={value}
+          value={editing ? value : groupDigits(value)}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-required={required || undefined}
           aria-describedby={describedBy}
           onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
+          onFocus={() => setEditing(true)}
+          onBlur={() => {
+            setEditing(false);
+            onBlur?.();
+          }}
         />
         {(currency || suffix) && (
           <span className="unit-box relative flex shrink-0 items-stretch gap-1.5 border-l border-line bg-raised px-3 text-[0.95rem] text-muted">

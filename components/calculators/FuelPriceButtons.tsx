@@ -18,7 +18,7 @@ export function FuelPriceButtons({
 }: {
   /** Price now in the field, to mark the matching button. */
   pricePerLitre: number | undefined;
-  onPick: (pricePerLitre: number) => void;
+  onPick: (id: FuelGrade["id"]) => void;
 }) {
   const t = useT();
   const active = gradeForPrice(pricePerLitre);
@@ -30,7 +30,7 @@ export function FuelPriceButtons({
             key={g.id}
             type="button"
             aria-pressed={g === active}
-            onClick={() => onPick(g.pricePerLitre)}
+            onClick={() => onPick(g.id)}
             className="h-10 rounded-[var(--radius-control)] border border-control px-1 text-[0.95rem] whitespace-nowrap text-ink hover:border-focus aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
           >
             {t(g.label)}

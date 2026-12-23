@@ -142,6 +142,11 @@ export function LoanCalculator() {
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
+      headline={
+        ready && r
+          ? { label: t("Estimated monthly payment"), value: f.money(r.monthlyPayment) }
+          : null
+      }
       announcement={ready && r ? `${t("Monthly payment")}: ${f.money(r.monthlyPayment)}` : ""}
       form={
         <>

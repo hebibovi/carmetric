@@ -3,7 +3,7 @@ import * as ex from "./examples";
 import { fromPlain, numbersFor } from "./format";
 
 const { amt, num } = numbersFor("az");
-const azn = (n: number) => `${amt(n)} AZN`;
+const azn = (n: number) => `${amt(n)} ₼`;
 const line = (id: string) => ex.maintenance.lines.find((l) => l.id === id)?.annual ?? 0;
 const { dutyUsdPerCc: duty, excise, utilisationFee } = CUSTOMS_AZ;
 
@@ -206,9 +206,9 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
     formula: `
 1. **Gömrük dəyəri** = avtomobilin qiyməti + sərhədə qədər daşınma və sığorta, manatla.
 2. **İdxal rüsumu** = mühərrik həcmi × 1 sm³ üçün dollar dərəcəsi × məzənnə. 1 ilə qədər: ${duty.smallEngineMaxCc} sm³-ə qədər ${num(duty.new.small)} $, ondan yuxarı ${num(duty.new.large)} $. Daha köhnə: ${num(duty.used.small)} $ və ${num(duty.used.large)} $. Elektromobil 3 ilə qədər rüsum ödəmir, sonra gömrük dəyərinin 15%-ni ödəyir.
-3. **Aksiz** = 2000 sm³-ə qədər hər sm³ üçün ${amt(excise[0].perCc)} AZN. 2000-dən 3000 sm³-ə qədər ${excise[1].base} AZN və 2000-dən yuxarı hər sm³ üçün ${excise[1].perCc} AZN, 3000-dən sonra kəskin artır. 7 ildən köhnə avtomobildə benzin üçün 1,5-ə, dizel üçün 2-yə vurulur. Elektromobil aksiz ödəmir.
+3. **Aksiz** = 2000 sm³-ə qədər hər sm³ üçün ${amt(excise[0].perCc)} ₼. 2000-dən 3000 sm³-ə qədər ${excise[1].base} ₼ və 2000-dən yuxarı hər sm³ üçün ${excise[1].perCc} ₼, 3000-dən sonra kəskin artır. 7 ildən köhnə avtomobildə benzin üçün 1,5-ə, dizel üçün 2-yə vurulur. Elektromobil aksiz ödəmir.
 4. **ƏDV** = (gömrük dəyəri + rüsum + aksiz + gömrük yığımı + şəhadətnamə) × 18%.
-5. **Yığımlar** = gömrük dəyərinə görə gömrük yığımı (15–1000 AZN), nəqliyyat vasitəsinin şəhadətnaməsi 30 AZN, elektron xidmət 30 AZN + ƏDV, utilizasiya haqqı isə 4 yaşdan ${utilisationFee.from4To7} AZN, 7 yaşdan ${utilisationFee.over7} AZN.`,
+5. **Yığımlar** = gömrük dəyərinə görə gömrük yığımı (15–1000 ₼), nəqliyyat vasitəsinin şəhadətnaməsi 30 ₼, elektron xidmət 30 ₼ + ƏDV, utilizasiya haqqı isə 4 yaşdan ${utilisationFee.from4To7} ₼, 7 yaşdan ${utilisationFee.over7} ₼.`,
     assumptions: `
 - Dərəcələr ${CUSTOMS_AZ.asOf}-cı ildə gətirilən minik avtomobilləri üçündür. Rüsum, aksiz, ƏDV və gömrük yığımları Dövlət Gömrük Komitəsinin dərc etdiyi sənədlərə, utilizasiya haqqı isə mətbuat xülasələrinə əsaslanır. Yekun məbləği Komitə müəyyən edir.
 - Elektrik və hibrid avtomobillər ƏDV ödəyir: 2026-cı ildə Vergi Məcəlləsi onları azad etmir. Hibridlərin rüsumu və aksizi həmin həcmli digər avtomobillərlə eynidir.

@@ -240,6 +240,8 @@ export const ru: Dictionary = {
   "By time": "По времени",
   "By distance": "По пробегу",
   "Per year": "В год",
+  Incomplete: "Не заполнено до конца",
+  "Not added": "Не добавлено",
   "every {n} months": "раз в {n} мес.",
   "every {distance}": "каждые {distance}",
   "per year": "в год",
@@ -434,8 +436,8 @@ export const ru: Dictionary = {
   CarMetric: "CarMetric",
   litres: "литры",
   "US gallons": "галлоны США",
-  "Use digits with a dot for decimals (e.g. 1234.5) — no commas or spaces.":
-    "Введите число без пробелов и разделителей тысяч, например 1234,5.",
+  "Use digits with a dot for decimals (e.g. 1234.5) — no commas.":
+    "Не отделяйте тысячи точкой или запятой, например 1234,5.",
   "Enter a number, e.g. 42 or 42.5.": "Введите число, например 42 или 42,5.",
   "Enter a finite number.": "Введите конечное число.",
   "{label} is required.": "Заполните поле «{label}».",

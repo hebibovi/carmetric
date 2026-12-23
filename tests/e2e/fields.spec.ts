@@ -65,7 +65,7 @@ test("numbers start at the same place in money and other fields", async ({ page 
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", ...CALCULATORS.map((c) => c.href)]) {
       await page.goto(localePath("az", path));
-      const insets = await page.locator("main form input[inputmode]").evaluateAll((els) =>
+      const insets = await page.locator("main form input[inputmode]:visible").evaluateAll((els) =>
         els.map((el) => {
           const box = el.parentElement!.getBoundingClientRect();
           return Math.round(el.getBoundingClientRect().left - box.left);
@@ -176,4 +176,67 @@ test("open lists have space on the left and stay on the screen", async ({ page }
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await expect(unit).toHaveValue("km");
+});
+
+test("phones keep the result in sight until it is reached", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  const bar = page.getByTestId("result-bar");
+  for (const c of CALCULATORS) {
+    await page.goto(localePath("en", c.href));
+    await expect(bar).toHaveCount(0);
+    await page.getByRole("button", { name: "Load example" }).click();
+    await expect(bar).toBeVisible();
+    const headline = page.getByTestId("result-headline");
+    await expect(bar).toContainText((await headline.textContent())!);
+    await bar.click();
+    await expect(headline).toBeInViewport();
+    await expect(bar).toHaveCount(0);
+  }
+});
+
+test("copy and print stay in view on a low screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  for (const c of CALCULATORS) {
+    await page.goto(localePath("en", c.href));
+    await page.getByRole("button", { name: "Load example" }).click();
+    const print = page.getByRole("button", { name: "Print" });
+    await page
+      .locator("aside")
+      .evaluate((el) => window.scrollTo(0, el.parentElement!.offsetTop + 200));
+    await expect(print, c.href).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("maintenance items open one by one and sum up when closed", async ({ page }) => {
+  await page.goto("/az/car-maintenance-cost/");
+  const row = page.locator("summary", { hasText: "Şinlər" });
+  await expect(row).toContainText("Əlavə edilməyib");
+  await row.click();
+  const item = page.getByRole("group", { name: "Şinlər", exact: true });
+  await item.getByLabel("Hər dəfənin qiyməti").fill("12000");
+  await expect(row).toContainText("Natamam");
+  await item.getByLabel("Təkrarlanma").fill("50000");
+  await row.click();
+  await expect(item).toBeHidden();
+  await expect(row).toContainText("hər 50.000 km");
+});
+
+test("the manat price is suggested in gallons too, and again after a reset", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "carmetric:prefs",
+      JSON.stringify({ v: 2, theme: "light", unitSystem: "us", currency: "AZN" }),
+    ),
+  );
+  for (const path of ["/", "/fuel-cost-calculator"]) {
+    await page.goto(localePath("en", path));
+    // 1.15 × 3.785411784
+    await expect(page.getByLabel("Fuel price", { exact: true })).toHaveValue("4.35");
+  }
+  const price = page.getByLabel("Fuel price", { exact: true });
+  await price.fill("9");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(price).toHaveValue("4.35");
+  await page.getByRole("button", { name: "Load example" }).click();
+  await expect(price).toHaveValue("4.35");
 });

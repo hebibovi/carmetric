@@ -210,6 +210,16 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     [setValue, decimalComma],
   );
 
+  /** Like `fill`, for a value the form starts with: the note above the form stays. */
+  const prefill = useCallback(
+    (field: F, value: number) =>
+      setValues((prev) => ({
+        ...prev,
+        [field]: withSeparator(toInputString(value, 2), decimalComma),
+      })),
+    [decimalComma],
+  );
+
   const parsed = useMemo(() => {
     const numbers = {} as Record<F, number | undefined>;
     const parseErrors: Partial<Record<F, string>> = {};
@@ -228,6 +238,8 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     values,
     setValue,
     fill,
+    prefill,
+    synced: syncedSystem === unitSystem,
     units,
     setUnit,
     touched,

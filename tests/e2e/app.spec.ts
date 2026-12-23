@@ -80,7 +80,7 @@ test.describe("every calculator completes with valid inputs, without console err
       await expect(page.getByTestId("empty-result")).toBeVisible();
       await page.getByRole("button", { name: "Load example" }).click();
       await expect(page.getByTestId("result-headline")).toHaveText(
-        c.id === "customs" ? /^AZN\s[\d,]+\.\d{2}$/ : /^\$[\d,]+\.\d{2}$/,
+        c.id === "customs" ? /^₼[\d,]+\.\d{2}$/ : /^\$[\d,]+\.\d{2}$/,
       );
       await expect(page.getByRole("button", { name: "Copy result" })).toBeEnabled();
       expect(errors).toEqual([]);

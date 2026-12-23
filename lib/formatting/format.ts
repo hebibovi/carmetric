@@ -31,9 +31,15 @@ function clean(value: number): number {
   return Object.is(value, -0) ? 0 : value;
 }
 
+/** The manat has a sign of its own, but browsers print "AZN" unless asked for it. */
+const signFor = (currency: string): Intl.NumberFormatOptions =>
+  currency === "AZN" ? { currencyDisplay: "narrowSymbol" } : {};
+
 export function formatCurrency(amount: number, currency: string, locale = "en-US"): string {
   if (!Number.isFinite(amount)) return "—";
-  return formatter(locale, { style: "currency", currency }).format(clean(amount));
+  return formatter(locale, { style: "currency", currency, ...signFor(currency) }).format(
+    clean(amount),
+  );
 }
 
 /** Currency with extra precision for small unit prices (e.g. per kWh or per km). */
@@ -44,6 +50,7 @@ export function formatUnitPrice(amount: number, currency: string, locale = "en-U
   return formatter(locale, {
     style: "currency",
     currency,
+    ...signFor(currency),
     minimumFractionDigits: digits,
     maximumFractionDigits: Math.max(digits, Math.min(digits + 2, 4)),
   }).format(clean(amount));
@@ -64,6 +71,10 @@ export function formatNumber(
 
 export function formatPercent(fraction: number, maxFractionDigits = 1, locale = "en-US"): string {
   if (!Number.isFinite(fraction)) return "—";
+  // A small share is not nothing.
+  const smallest = 0.01 / 10 ** maxFractionDigits;
+  if (fraction > 0 && fraction < smallest / 2)
+    return `<${formatPercent(smallest, maxFractionDigits, locale)}`;
   const text = formatter(locale, {
     style: "percent",
     maximumFractionDigits: maxFractionDigits,
@@ -88,4 +99,14 @@ export function toInputString(value: number, maxDecimals = 4): string {
   if (!Number.isFinite(value)) return "";
   const rounded = Number(value.toFixed(maxDecimals));
   return String(clean(rounded));
+}
+
+/**
+ * A typed number as shown while its field is not being edited: "32000" → "32 000".
+ * Shorter numbers and anything that is not a plain number stay as typed.
+ */
+export function groupDigits(raw: string): string {
+  return /^\d{5,}(?:[.,]\d*)?$/.test(raw)
+    ? raw.replace(/^\d+/, (digits) => digits.replace(/\B(?=(\d{3})+$)/g, "\u00a0"))
+    : raw;
 }

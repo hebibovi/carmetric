@@ -2,18 +2,16 @@
 
 import { LocaleLink, useT } from "@/lib/i18n/client";
 import type { MsgKey } from "@/lib/i18n/translate";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { calculateVehicleTrip, type VehicleTripField } from "@/lib/calculations/vehicle";
 import {
   convertDistance,
   fromLitres,
   fromLPer100Km,
-  fromPricePerLitre,
   toPricePerLitre,
   UNIT_LABELS,
   unitDefaultsFor,
 } from "@/lib/conversions/units";
-import { AZN_FUEL_PRICES } from "@/lib/constants/fuel-prices";
 import { ROADS_FROM_BAKU } from "@/lib/constants/roads";
 import { type DrivingMix, type Vehicle, vehicleName } from "@/lib/vehicles/catalog";
 import {
@@ -23,8 +21,10 @@ import {
   SegmentedUnitControl,
   UnitText,
 } from "@/components/forms/fields";
+import { ResultBar } from "@/components/results/ResultBar";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
+import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
 import { DISTANCE_OPTIONS, PRICE_VOLUME_OPTIONS, VOLUME_SHORT } from "./shared";
 import { CatalogNote, VehiclePicker } from "./VehiclePicker";
@@ -64,7 +64,7 @@ export function CarEstimate() {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [mix, setMix] = useState<DrivingMix>("combined");
   const [back, setBack] = useState(false);
-  const [priceSource, setPriceSource] = useState<"none" | "suggested" | "own">("none");
+  const resultRef = useRef<HTMLDivElement>(null);
   const f = useFormatters();
   const t = useT();
   const { numbers, units } = form;
@@ -73,28 +73,13 @@ export function CarEstimate() {
   const price = numbers[priceField];
   const vol = units.priceVolume;
 
-  // In manat the state-set AI-92 price is filled in. It must not stay for another currency.
-  const inManat = f.currency === "AZN";
-  if (inManat && priceSource === "none") {
-    setPriceSource("suggested");
-    form.fill("fuelPrice", fromPricePerLitre(AZN_FUEL_PRICES.items[0].pricePerLitre, vol));
-  } else if (!inManat && priceSource === "suggested") {
-    setPriceSource("none");
-    form.setValue("fuelPrice", "");
-  }
-
-  // Also cleared when the currency changes, as it is a manat price.
-  const pickPrice = (pricePerLitre: number) => {
-    setPriceSource("suggested");
-    form.fill("fuelPrice", fromPricePerLitre(pricePerLitre, vol));
-  };
+  const fuelPrice = useManatFuelPrice(form, f.currency, vol);
   // A suggested price follows the car: diesel for diesel cars, otherwise AI-92.
   const selectVehicle = (v: Vehicle | null) => {
     setVehicle(v);
-    if (!v || v.fuel === "electric" || priceSource !== "suggested") return;
+    if (!v || v.fuel === "electric" || !fuelPrice.suggested) return;
     if ((v.fuel === "diesel") === (vehicle?.fuel === "diesel")) return;
-    const id = v.fuel === "diesel" ? "diesel" : "ai92";
-    pickPrice(AZN_FUEL_PRICES.items.find((g) => g.id === id)!.pricePerLitre);
+    fuelPrice.pick(v.fuel === "diesel" ? "diesel" : "ai92");
   };
 
   const distance = numbers.distance === undefined ? undefined : numbers.distance * (back ? 2 : 1);
@@ -187,16 +172,13 @@ export function CarEstimate() {
                 optionalLabel=""
                 currency={f.symbol}
                 value={form.values.fuelPrice}
-                onChange={(v) => {
-                  setPriceSource("own");
-                  form.setValue("fuelPrice", v);
-                }}
+                onChange={fuelPrice.type}
                 error={priceError}
                 shortcuts={
-                  inManat && (
+                  fuelPrice.inManat && (
                     <FuelPriceButtons
                       pricePerLitre={price === undefined ? undefined : toPricePerLitre(price, vol)}
-                      onPick={pickPrice}
+                      onPick={fuelPrice.pick}
                     />
                   )
                 }
@@ -222,7 +204,15 @@ export function CarEstimate() {
           <CheckboxField label={t("Include the way back")} checked={back} onChange={setBack} />
         </form>
 
+        {r?.cost !== undefined && (
+          <ResultBar
+            label={t(r.electric ? "Electricity cost" : "Fuel cost")}
+            value={f.money(r.cost)}
+            target={resultRef}
+          />
+        )}
         <div
+          ref={resultRef}
           className="border-t border-line p-5 sm:px-8 sm:py-6"
           aria-live="polite"
           aria-atomic="true"

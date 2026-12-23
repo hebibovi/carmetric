@@ -66,9 +66,10 @@ const AGE_OPTIONS: readonly { value: CarAge; label: MsgKey }[] = [
   { value: "from4To7", label: "Over 4, up to 7 years" },
   { value: "over7", label: "Over 7 years" },
 ];
+const MANAT = "₼";
 const CURRENCY_OPTIONS: readonly Option<PriceCurrency>[] = [
-  { value: "USD", label: "USD" },
-  { value: "AZN", label: "AZN" },
+  { value: "USD", label: "$" },
+  { value: "AZN", label: MANAT },
 ];
 
 const EXAMPLE = {
@@ -96,6 +97,7 @@ export function CustomsCalculator() {
   const [age, setAge] = useState<CarAge>("from4To7");
   const [freeTradeOrigin, setFreeTradeOrigin] = useState(false);
   const [vatExempt, setVatExempt] = useState(false);
+  const priceSymbol = CURRENCY_OPTIONS.find((o) => o.value === priceCurrency)!.label;
   const f = useFormatters();
   const t = useT();
   // Customs charges are always in manat, whatever display currency is selected.
@@ -180,6 +182,9 @@ export function CustomsCalculator() {
       }}
       onLoadExample={loadExample}
       copyText={copyText}
+      headline={
+        ready && r ? { label: t("Total customs charges"), value: azn(r.totalCharges) } : null
+      }
       announcement={ready && r ? `${t("Total customs charges")}: ${azn(r.totalCharges)}` : ""}
       form={
         <>
@@ -224,14 +229,14 @@ export function CustomsCalculator() {
             <NumberField
               label={t("Transport and insurance")}
               {...field("shipping")}
-              suffix={<UnitText>{priceCurrency}</UnitText>}
+              suffix={<UnitText>{priceSymbol}</UnitText>}
             />
             <NumberField
               label={t("Exchange rate")}
               required
               {...field("usdRate")}
               hint={t("Manat for 1 US dollar")}
-              suffix={<UnitText>AZN</UnitText>}
+              suffix={<UnitText>{MANAT}</UnitText>}
             />
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Exemptions and extras")}>
@@ -250,7 +255,7 @@ export function CustomsCalculator() {
             <NumberField
               label={t("Other fees")}
               {...field("otherFees")}
-              suffix={<UnitText>AZN</UnitText>}
+              suffix={<UnitText>{MANAT}</UnitText>}
             />
           </CalculatorFormSection>
         </>
@@ -298,7 +303,7 @@ export function CustomsCalculator() {
                   : [
                       { label: t("Engine capacity"), value: `${form.values.engineCc} ${t("cm³")}` },
                     ]),
-                { label: t("Car price"), value: `${form.values.carPrice} ${priceCurrency}` },
+                { label: t("Car price"), value: `${form.values.carPrice} ${priceSymbol}` },
               ]}
             />
           </>

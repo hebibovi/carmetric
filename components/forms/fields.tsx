@@ -167,7 +167,7 @@ export function InlineUnitSelect<T extends string>({
       </span>
       <select
         aria-label={label}
-        className="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0"
+        className="absolute inset-0 size-full cursor-pointer appearance-none pl-3 text-base opacity-0"
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
       >

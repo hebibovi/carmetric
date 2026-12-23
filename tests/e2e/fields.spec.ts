@@ -148,3 +148,32 @@ test("the unit list and its focus ring cover the whole unit box", async ({ page 
     }
   }
 });
+
+test("open lists have space on the left and stay on the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const path of ["/", ...CALCULATORS.map((c) => c.href)]) {
+    await page.goto(localePath("az", path));
+    for (const select of await page.locator("select:visible").all()) {
+      if (await select.isDisabled()) continue;
+      await select.click();
+      const option = select.locator("option:checked");
+      await expect(option).toBeVisible();
+      const gap = await option.evaluate((o) => parseFloat(getComputedStyle(o).paddingLeft));
+      expect(gap).toBeGreaterThanOrEqual(8);
+      const box = (await option.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(1280);
+      await page.keyboard.press("Escape");
+    }
+  }
+  // Choosing with the mouse and the keyboard both work.
+  await page.goto("/az/fuel-cost-calculator/");
+  const unit = page.getByLabel("Məsafə vahidi");
+  await unit.click();
+  await unit.locator("option", { hasText: "mil" }).click();
+  await expect(unit).toHaveValue("mi");
+  await unit.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(unit).toHaveValue("km");
+});

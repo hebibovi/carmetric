@@ -1,11 +1,8 @@
 import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
 import { SITE } from "@/lib/constants/site";
-import { KM_PER_MILE, LITRES_PER_US_GALLON, MPG_US_FACTOR } from "@/lib/conversions/units";
 import { LANG_KEY, PREFS_KEY } from "@/lib/storage/keys";
 import { CATALOG_YEARS } from "@/lib/vehicles/catalog";
 import type { InfoContent, InfoId } from "./index";
-
-const comma = (n: number) => String(n).replace(".", ",");
 
 export const az: Record<InfoId, InfoContent> = {
   about: {
@@ -36,7 +33,8 @@ export const az: Record<InfoId, InfoContent> = {
 ## Bilmək faydalıdır
 
 - Modelə görə sərfiyyat ${CATALOG_YEARS.from}–${CATALOG_YEARS.to}-ci illərdə ABŞ-da satılan avtomobillərin EPA sınaq göstəricisidir. Elektromobillərdə doldurma itkisi artıq daxildir, ona görə itkini 0% yazın.
-- MPG ABŞ MPG-sidir: ${comma(MPG_US_FACTOR)} ÷ L/100 km. 1 mil = ${comma(KM_PER_MILE)} km, 1 ABŞ qalonu = ${comma(LITRES_PER_US_GALLON)} L.
+- Çin markaları və ABŞ-da satılmayan modellərdə elan edilmiş göstərici verilir. Göstərici tapılmayan modeldə sərfiyyatı özünüz yazırsınız.
+- Yeni ABŞ modellərinin adları və illəri: FuelEconomy.gov, [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db) vasitəsilə (CC BY 4.0).
 - Valyutanı dəyişəndə yalnız işarə dəyişir, məbləğ çevrilmir.
 - Yalnız ekrandakı rəqəmlər yuvarlaqlaşdırılır.`,
   },
@@ -47,7 +45,7 @@ export const az: Record<InfoId, InfoContent> = {
     title: "Məxfilik",
     lead: "Yazdığınız rəqəmlər cihazınızdan çıxmır və saxlanılmır.",
     body: `
-- **Brauzerinizdə saxlanılır:** yalnız mövzu, ölçü vahidi, valyuta və dil, \`${PREFS_KEY}\` və \`${LANG_KEY}\` açarları ilə.
+- **Brauzerinizdə saxlanılır:** yalnız ölçü vahidi, valyuta və dil, \`${PREFS_KEY}\` və \`${LANG_KEY}\` açarları ilə.
 - **Yoxdur:** hesab, kuki, reklam və izləmə. Analitika söndürülüb. Bu dəyişsə, əvvəlcə bu səhifədə yazılacaq.
 - **Hostinq xidməti görür:** IP ünvanı kimi standart texniki məlumatı və hansı markanın faylını yüklədiyinizi. Yazdıqlarınızı görmür.
 

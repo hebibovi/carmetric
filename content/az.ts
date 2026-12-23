@@ -17,13 +17,12 @@ export const azContent = fromPlain({
 Bütün rəqəmlər əvvəlcə eyni vahidlərə çevrilir: kilometr, litr və 100 km üçün litr. Ona görə fərqli vahidlər nəticəni təhrif etmir.
 
 1. **İşlənən yanacaq** = məsafə (km) × sərfiyyat (L/100 km) ÷ 100
-2. **Yanacaq xərci** = işlənən yanacaq (L) × 1 litrin qiyməti. ABŞ qalonunun qiyməti 3,785411784-ə bölünür.
+2. **Yanacaq xərci** = işlənən yanacaq (L) × 1 litrin qiyməti.
 3. **100 km üçün xərc** = sərfiyyat (L/100 km) × 1 litrin qiyməti. 100 mil üçün xərc bunun 1,609344 mislidir.
 
 Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir. Buna görə 100 km üçün xərc ilə ümumi məbləğ həmişə uyğun gəlir.`,
     assumptions: `
-- MPG — ABŞ MPG-sidir (1 ABŞ qalonu = 3,785411784 L). Britaniya MPG-si hələ dəstəklənmir.
-- Çevirmə: MPG (ABŞ) = 235,214583 ÷ L/100 km; km/L = 100 ÷ L/100 km.
+- Çevirmə: km/L = 100 ÷ L/100 km.
 - Sərfiyyat bütün yol boyu sabit sayılır. Əslində o, sürətə, yükə, havaya, relyefə və tıxaca görə dəyişir.
 - Yanacağın qiyməti sizin yazdığınız rəqəmdir. CarMetric-də canlı qiymət yoxdur.`,
     scenario:
@@ -41,11 +40,7 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
       ],
       [
         "Rəqəmin böyük, yoxsa kiçik olması yaxşıdır?",
-        "Vahiddən asılıdır. L/100 km-də kiçik rəqəm yaxşıdır, km/L və MPG-də isə böyük rəqəm. Kalkulyator vahidləri özü çevirir, cihaz panelinizdəki vahidi seçin.",
-      ],
-      [
-        "Britaniya MPG-sini yaza bilərəm?",
-        "Birbaşa yox. Britaniya qalonu ABŞ qalonundan böyükdür, əvvəlcə çevirin: ABŞ MPG-si = Britaniya MPG-si × 0,8327. Və ya vahidi L/100 km seçib həmin rəqəmi yazın.",
+        "Vahiddən asılıdır. L/100 km-də kiçik rəqəm yaxşıdır, km/L-də isə böyük rəqəm. Kalkulyator vahidləri özü çevirir, cihaz panelinizdəki vahidi seçin.",
       ],
       [
         "Vahidi dəyişəndə yazdığım rəqəmlər niyə dəyişir?",

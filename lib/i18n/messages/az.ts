@@ -282,6 +282,7 @@ export const az = {
   Maintenance: "Texniki xidmət",
   Fuel: "Yanacaq",
   turbo: "turbo",
+  petrol: "benzin",
   diesel: "dizel",
   hybrid: "hibrid",
   "plug-in hybrid": "plug-in hibrid",
@@ -302,9 +303,17 @@ export const az = {
   "Choose engine": "Mühərriki seçin",
   "The car list could not be loaded. Check your connection and choose the make again.":
     "Avtomobil siyahısı yüklənmədi. İnterneti yoxlayın və markanı yenidən seçin.",
-  "No electric models listed for this make.": "Bu marka üçün siyahıda elektrik modeli yoxdur.",
-  "No petrol or diesel models listed for this make.":
-    "Bu marka üçün siyahıda benzin və ya dizel modeli yoxdur.",
+  "All years": "Bütün illər",
+  "Other years": "Digər illər",
+  "We have no figures for this make. Enter the consumption yourself.":
+    "Bu marka üçün sərfiyyat göstəricisi yoxdur. Sərfiyyatı özünüz yazın.",
+  "Declared figure. Real consumption is usually higher.":
+    "Elan edilmiş göstərici. Real sərfiyyat adətən daha yüksək olur.",
+  "See the car’s documents or its screen.": "Sənədlərdə və ya avtomobilin ekranında yazılır.",
+  "We have no figure for this car. Enter its consumption to see the cost.":
+    "Bu avtomobilin göstəricisi bizdə yoxdur. Xərci görmək üçün sərfiyyatını yazın.",
+  "Download as Excel": "Excel faylını yüklə",
+  Result: "Nəticə",
   "Don’t know your consumption? Find your car": "Sərfiyyatı bilmirsiniz? Avtomobilinizi tapın",
   mi: "mil",
   "km/L": "km/L",
@@ -334,13 +343,10 @@ export const az = {
   Menu: "Menyu",
   Mobile: "Mobil",
   Preferences: "Seçimlər",
-  Theme: "Mövzu",
   Units: "Ölçü vahidləri",
   "Metric (km, L)": "Metrik (km, L)",
   "US (mi, gal)": "ABŞ (mil, qalon)",
   Currency: "Valyuta",
-  "Switch to light theme": "Açıq mövzuya keç",
-  "Switch to dark theme": "Tünd mövzuya keç",
   "About CarMetric": "CarMetric haqqında",
   "Skip to content": "Məzmuna keç",
   Main: "Əsas menyu",

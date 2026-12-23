@@ -7,40 +7,57 @@ export type DrivingMix = "combined" | "city" | "highway";
 export interface VehicleVariant {
   label: string;
   fuel: VehicleFuel;
-  /** L/100 km, or kWh/100 km (from the wall) for electric cars. */
-  consumption: Record<DrivingMix, number>;
+  /**
+   * L/100 km, or kWh/100 km (from the wall) for electric cars. Empty when no figure is
+   * known; some cars only have a combined one.
+   */
+  consumption: Partial<Record<DrivingMix, number>>;
   /** Plug-in hybrid: figures describe driving on petrol after the battery is used up. */
   plugIn: boolean;
+  /** US test, or declared by the manufacturer. Undefined without figures. */
+  source: "us-test" | "declared" | undefined;
 }
 
 export interface Vehicle extends VehicleVariant {
   make: string;
   model: string;
+  /** Empty for a car listed without model years. */
   year: string;
 }
 
-type RawVariant = [string, VehicleFuel, number, number, number, 1?];
-/** model → year → variants, as written by scripts/build-vehicles.mjs. */
+/** Label, fuel, combined, city, highway (0 = unknown), plug-in, not from the US dataset. */
+type RawVariant = [string, VehicleFuel, number, number, number, (0 | 1)?, 1?];
+/** Year key for models listed without years, or for years the US dataset does not have. */
+export const ALL_YEARS = "all";
+/** model → year → variants, as written by scripts/build-vehicles.mjs and add-vehicles.mjs. */
 export type MakeCatalog = Record<string, Record<string, RawVariant[]>>;
 
 export const MAKES: readonly { name: string; slug: string }[] = makesFile.makes;
 export const CATALOG_YEARS = { from: makesFile.minYear, to: makesFile.maxYear };
 
 export function variantsOf(catalog: MakeCatalog, model: string, year: string): VehicleVariant[] {
-  return (catalog[model]?.[year] ?? []).map(([label, fuel, combined, city, highway, plugIn]) => ({
-    label,
-    fuel,
-    consumption: { combined, city, highway },
-    plugIn: plugIn === 1,
-  }));
+  return (catalog[model]?.[year] ?? []).map(
+    ([label, fuel, combined, city, highway, plugIn, added]) => ({
+      label,
+      fuel,
+      consumption: {
+        ...(combined && { combined }),
+        ...(city && { city }),
+        ...(highway && { highway }),
+      },
+      plugIn: plugIn === 1,
+      source: !combined ? undefined : added ? "declared" : "us-test",
+    }),
+  );
 }
 
 export function yearsOf(catalog: MakeCatalog, model: string): string[] {
-  return Object.keys(catalog[model] ?? {}).sort((a, b) => Number(b) - Number(a));
+  const order = (year: string) => (year === ALL_YEARS ? 0 : Number(year));
+  return Object.keys(catalog[model] ?? {}).sort((a, b) => order(b) - order(a));
 }
 
 export function vehicleName(v: Vehicle): string {
-  return `${v.make} ${v.model} ${v.year}`;
+  return `${v.make} ${v.model} ${v.year}`.trim();
 }
 
 const cache = new Map<string, Promise<MakeCatalog>>();

@@ -171,6 +171,45 @@ export function CustomsCalculator() {
         )
       : null;
 
+  const manat = (label: string, value: number) => ({ label, value, unit: MANAT, money: true });
+  const sheet = () => ({
+    title: t("CarMetric — Azerbaijan car customs estimate"),
+    sections: [
+      {
+        title: t("Inputs used"),
+        rows: [
+          { label: t("Fuel type"), value: fuelLabel },
+          { label: t("Age"), value: ageLabel },
+          ...(electric
+            ? []
+            : [{ label: t("Engine capacity"), value: numbers.engineCc ?? 0, unit: t("cm³") }]),
+          { ...manat(t("Car price"), numbers.carPrice ?? 0), unit: priceSymbol },
+          { ...manat(t("Transport and insurance"), numbers.shipping ?? 0), unit: priceSymbol },
+          { label: t("Exchange rate"), value: numbers.usdRate ?? 0, unit: MANAT },
+        ],
+      },
+      {
+        title: t("What you pay"),
+        rows: r
+          ? [
+              ...charges.map((c) => manat(t(c.label), c.amount)),
+              manat(t("Total customs charges"), r.totalCharges),
+            ]
+          : [],
+      },
+      {
+        title: t("Result"),
+        rows: r
+          ? [
+              manat(t("Customs value"), r.customsValue),
+              manat(t("Car, transport and customs"), r.landedCost),
+            ]
+          : [],
+      },
+    ],
+    note: t("Estimate only; the State Customs Committee sets the final amount."),
+  });
+
   return (
     <CalculatorShell
       calculator="customs"
@@ -182,6 +221,7 @@ export function CustomsCalculator() {
       }}
       onLoadExample={loadExample}
       copyText={copyText}
+      sheet={sheet}
       headline={
         ready && r ? { label: t("Total customs charges"), value: azn(r.totalCharges) } : null
       }

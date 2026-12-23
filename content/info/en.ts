@@ -34,7 +34,9 @@ export const en: Record<InfoId, InfoContent> = {
 ## Good to know
 
 - Consumption by model is US EPA test data for cars sold in the USA, ${CATALOG_YEARS.from}–${CATALOG_YEARS.to}. For electric cars it already includes charging losses, so set the loss to 0%.
-- MPG means US MPG: ${MPG_US_FACTOR} ÷ L/100 km. 1 mile = ${KM_PER_MILE} km, 1 US gallon = ${LITRES_PER_US_GALLON} L.
+- Chinese makes and models not sold in the USA use the declared figure. Where none was found, you enter the consumption.
+- Names and years of newer US models: FuelEconomy.gov via [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db) (CC BY 4.0).
+- Units are kilometres and litres. US units can be chosen in the header; MPG then means US MPG: ${MPG_US_FACTOR} ÷ L/100 km. 1 mile = ${KM_PER_MILE} km, 1 US gallon = ${LITRES_PER_US_GALLON} L.
 - Changing the currency changes only the symbol. Amounts are not converted.
 - Only the displayed numbers are rounded.`,
   },
@@ -45,7 +47,7 @@ export const en: Record<InfoId, InfoContent> = {
     title: "Privacy",
     lead: "The numbers you type never leave your device and are not saved.",
     body: `
-- **Saved in your browser:** theme, units, currency and language only, under \`${PREFS_KEY}\` and \`${LANG_KEY}\`.
+- **Saved in your browser:** units, currency and language only, under \`${PREFS_KEY}\` and \`${LANG_KEY}\`.
 - **No** accounts, cookies, advertising or tracking. Analytics are off. If that changes, this page will say so first.
 - **The hosting provider sees** standard technical data such as your IP address, and which car make’s file you load. It does not see what you type.
 

@@ -3,7 +3,7 @@
 import { LocaleLink, useRoute, useT } from "@/lib/i18n/client";
 import { useEffect, useId, useRef, useState } from "react";
 import { CALCULATORS, INFO_PAGES } from "@/lib/constants/calculators";
-import { CurrencySelector, ThemeToggle, UnitSystemSelect } from "./PreferenceControls";
+import { CurrencySelector, UnitSystemSelect } from "./PreferenceControls";
 
 export function MobileNavigation() {
   const [open, setOpen] = useState(false);
@@ -89,10 +89,6 @@ export function MobileNavigation() {
             <p className="text-sm text-muted">{t("Preferences")}</p>
             <UnitSystemSelect />
             <CurrencySelector />
-            <div className="flex items-center gap-2 sm:hidden">
-              <span className="text-[0.95rem] text-muted">{t("Theme")}</span>
-              <ThemeToggle />
-            </div>
           </div>
         </div>
       )}

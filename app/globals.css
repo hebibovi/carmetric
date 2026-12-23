@@ -1,10 +1,6 @@
 @import "tailwindcss";
 
-/* Theme selection is driven by data-theme on <html>; light is the default. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-:root,
-[data-theme="light"] {
+:root {
   --bg: #edf1f4;
   --surface: #ffffff;
   --surface-raised: #f3f6f8;
@@ -29,30 +25,8 @@
   --ruler: #b9721a;
   --radius-card: 6px;
   --radius-control: 6px;
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --bg: #12181d;
-  --surface: #1a2229;
-  --surface-raised: #212b33;
-  --border: #2e3a44;
-  --border-strong: #43525e;
-  --control: #71828f;
-  --focus: #9cc7e6;
-  --text: #eaf0f4;
-  --muted: #a3b1bc;
-  --accent: #9cc7e6;
-  --accent-strong: #6fa5cc;
-  --on-accent: #12181d;
-  --accent-text: #9cc7e6;
-  --success: #8fe388;
-  --warning: #f4c66a;
-  --danger: #ff8a8a;
-  --track: #2a353e;
-  --band: #1f3c52;
-  --ruler: #f2b45c;
-  color-scheme: dark;
+  /* "only" keeps browsers from darkening the page by themselves. */
+  color-scheme: only light;
 }
 
 /* The blue band at the top of every page recolours whatever is placed in it. */
@@ -102,11 +76,6 @@
   background: #ffffff;
   color: #222b33;
   --focus: #2b506d;
-}
-[data-theme="dark"] .tab-active {
-  background: #1a2229;
-  color: #eaf0f4;
-  --focus: #9cc7e6;
 }
 
 html {
@@ -260,9 +229,6 @@ body {
   background-color: var(--accent);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E");
 }
-[data-theme="dark"] .checkbox:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%2312181d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 7.5 3 3 6-7'/%3E%3C/svg%3E");
-}
 @media (forced-colors: active) {
   .checkbox {
     appearance: auto;
@@ -328,8 +294,6 @@ body {
 
 @media print {
   :root,
-  [data-theme="dark"],
-  [data-theme="light"],
   .band {
     --band: #ffffff;
     --bg: #ffffff;
@@ -341,7 +305,6 @@ body {
     --accent: #000000;
     --accent-text: #000000;
     --track: #eeeeee;
-    color-scheme: light;
   }
   .print-hide {
     display: none !important;

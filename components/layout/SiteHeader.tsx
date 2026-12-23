@@ -3,7 +3,7 @@
 import { LocaleLink, useRoute, useT } from "@/lib/i18n/client";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
-import { CurrencySelector, ThemeToggle, UnitSystemSelect } from "./PreferenceControls";
+import { CurrencySelector, UnitSystemSelect } from "./PreferenceControls";
 import { MobileNavigation } from "./MobileNavigation";
 
 export function SiteHeader() {
@@ -32,13 +32,9 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <UnitSystemSelect compact />
           <CurrencySelector compact />
-          <ThemeToggle />
         </div>
         <div className="ml-auto flex items-center gap-2 lg:hidden">
           <LanguageSwitcher />
-          <div className="hidden sm:block">
-            <ThemeToggle />
-          </div>
           <MobileNavigation />
         </div>
       </div>

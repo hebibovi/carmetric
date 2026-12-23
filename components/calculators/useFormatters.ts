@@ -22,6 +22,13 @@ export function useFormatters() {
       symbol: currencySymbol(currency, locale),
       money: (n: number) => formatCurrency(n, currency, locale),
       unitPrice: (n: number) => formatUnitPrice(n, currency, locale),
+      /** An Excel row with an amount in the selected currency. */
+      moneyRow: (label: string, value: number, per = "") => ({
+        label,
+        value,
+        unit: `${currencySymbol(currency, locale)}${per}`,
+        money: true,
+      }),
       num: (n: number, digits = 2) => formatNumber(n, digits, locale),
       pct: (fraction: number, digits = 1) => formatPercent(fraction, digits, locale),
     }),

@@ -44,7 +44,7 @@ test("focus is clearly visible in the light theme", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
       "carmetric:prefs",
-      JSON.stringify({ v: 2, theme: "light", unitSystem: "metric", currency: "AZN" }),
+      JSON.stringify({ unitSystem: "metric", currency: "AZN" }),
     ),
   );
   await page.goto("/en/fuel-cost-calculator/");
@@ -223,10 +223,7 @@ test("maintenance items open one by one and sum up when closed", async ({ page }
 
 test("the manat price is suggested in gallons too, and again after a reset", async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem(
-      "carmetric:prefs",
-      JSON.stringify({ v: 2, theme: "light", unitSystem: "us", currency: "AZN" }),
-    ),
+    localStorage.setItem("carmetric:prefs", JSON.stringify({ unitSystem: "us", currency: "AZN" })),
   );
   for (const path of ["/", "/fuel-cost-calculator"]) {
     await page.goto(localePath("en", path));

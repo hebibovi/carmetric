@@ -7,7 +7,6 @@ import { I18nProvider } from "@/lib/i18n/client";
 import { LOCALES } from "@/lib/i18n/config";
 import { dictionaryFor } from "@/lib/i18n/dictionaries";
 import { type LangProps, pageLocale } from "@/lib/i18n/params";
-import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/storage/keys";
 import "../globals.css";
 
 export const dynamicParams = false;
@@ -18,7 +17,7 @@ export function generateStaticParams() {
 
 export const viewport: Viewport = {
   themeColor: "#2b506d",
-  colorScheme: "light dark",
+  colorScheme: "only light",
   // Keeps the result bar above the on-screen keyboard where the browser supports it.
   interactiveWidget: "resizes-content",
 };
@@ -29,10 +28,7 @@ export default async function RootLayout({
 }: LangProps & { children: ReactNode }) {
   const locale = await pageLocale({ params });
   return (
-    <html lang={locale} data-theme="light" suppressHydrationWarning className={fontClass}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-      </head>
+    <html lang={locale} className={fontClass}>
       <body className="flex min-h-dvh flex-col bg-bg text-ink">
         <I18nProvider locale={locale} dictionary={dictionaryFor(locale)}>
           <SiteHeader />

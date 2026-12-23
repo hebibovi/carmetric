@@ -22,7 +22,7 @@ async function setMetricUsd(page: Page) {
     if (!localStorage.getItem("carmetric:prefs")) {
       localStorage.setItem(
         "carmetric:prefs",
-        JSON.stringify({ v: 2, theme: "dark", unitSystem: "metric", currency: "USD" }),
+        JSON.stringify({ unitSystem: "metric", currency: "USD" }),
       );
     }
   });
@@ -147,28 +147,58 @@ test("currency selection changes formatting only", async ({ page }) => {
   await expect(page.getByTestId("result-headline")).toHaveText("€29.25");
 });
 
-test("theme preference persists after refresh", async ({ page }) => {
-  await page.goto("/en");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("banner").getByRole("button", { name: "Switch to dark theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(
-    page.getByRole("banner").getByRole("button", { name: "Switch to light theme" }),
-  ).toBeVisible();
-});
-
-test("a dark theme saved while it was the default does not stick", async ({ page }) => {
+test("the page stays light, also with a dark theme saved before", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() =>
     localStorage.setItem(
       "carmetric:prefs",
-      JSON.stringify({ theme: "dark", unitSystem: "metric", currency: "EUR" }),
+      JSON.stringify({ v: 2, theme: "dark", unitSystem: "metric", currency: "EUR" }),
     ),
   );
   await page.goto("/en");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(237, 241, 244)");
   await expect(page.getByRole("banner").getByLabel("Currency")).toHaveValue("EUR");
+});
+
+test("a Chinese car: declared figure, or the reader’s own", async ({ page }) => {
+  await page.goto("/az");
+  const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
+  await car.getByLabel("Məsafə", { exact: true }).fill("100");
+  await car.getByLabel("Marka").selectOption("BYD");
+  // One entry, so the year and the engine are chosen at once.
+  await car.getByLabel("Model").selectOption("Destroyer 05");
+  await expect(page.getByTestId("estimate-used")).toHaveText("4,6 L");
+  await expect(car).toContainText("Elan edilmiş göstərici");
+  await expect(car).toContainText("5,29");
+
+  await car.getByLabel("Marka").selectOption("Changan");
+  await car.getByLabel("Model").selectOption("UNI-K");
+  await car.getByLabel("Mühərrik").selectOption("benzin");
+  await expect(page.getByTestId("estimate-used")).toHaveCount(0);
+  await car.getByLabel("Sərfiyyat", { exact: true }).fill("10");
+  await expect(page.getByTestId("estimate-used")).toHaveText("10 L");
+  await expect(car).toContainText("11,50");
+});
+
+test("the result downloads as an Excel file", async ({ page }) => {
+  await page.goto("/az/auto-loan-calculator");
+  const excel = page.getByRole("button", { name: "Excel faylını yüklə" });
+  await expect(excel).toBeDisabled();
+  await page.locator("form button").first().click();
+  const [download] = await Promise.all([page.waitForEvent("download"), excel.click()]);
+  expect(download.suggestedFilename()).toBe("carmetric-loan.xlsx");
+});
+
+test("gallons are offered only with US units, on the English pages", async ({ page }) => {
+  await setMetricUsd(page);
+  await page.goto("/en/fuel-cost-calculator");
+  await expect(page.getByLabel("Fuel price unit")).toHaveCount(0);
+  await expect(page.getByLabel("Consumption unit").locator("option")).toHaveCount(2);
+  await page.getByRole("banner").getByLabel("Units").selectOption("us");
+  await expect(page.getByLabel("Fuel price unit")).toHaveValue("gal");
+  await page.goto("/az/fuel-cost-calculator");
+  await expect(page.getByRole("banner").getByLabel("Ölçü vahidləri")).toHaveCount(0);
+  await expect(page.getByLabel("Məsafə vahidi")).toHaveValue("km");
 });
 
 test("home in manat: example car, return trip, roads from Baku", async ({ page }) => {

@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FuelCalculator } from "@/components/calculators/FuelCalculator";
 import { LoanCalculator } from "@/components/calculators/LoanCalculator";
 import { MaintenanceCalculator } from "@/components/calculators/MaintenanceCalculator";
 import { EvCalculator } from "@/components/calculators/EvCalculator";
 import { NumberField } from "@/components/forms/fields";
-import { ThemeToggle } from "@/components/layout/PreferenceControls";
 import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { __resetPreferencesCache, PREFS_KEY } from "@/lib/storage/preferences";
 
@@ -21,10 +20,7 @@ function setPrefs(prefs: Record<string, string>) {
 beforeEach(() => {
   localStorage.clear();
   __resetPreferencesCache();
-  setPrefs({ theme: "dark", unitSystem: "metric", currency: "USD" });
-});
-afterEach(() => {
-  document.documentElement.removeAttribute("data-theme");
+  setPrefs({ unitSystem: "metric", currency: "USD" });
 });
 
 const headline = () => screen.getByTestId("result-headline").textContent;
@@ -76,20 +72,24 @@ describe("FuelCalculator", () => {
   });
 
   it("converts entered values when the unit changes, keeping the result", async () => {
+    setPrefs({ unitSystem: "us", currency: "USD" });
     const user = userEvent.setup();
     render(<FuelCalculator />);
-    await fillFuel(user);
-    await user.selectOptions(screen.getByLabelText("Distance unit"), "mi");
-    expect(screen.getByLabelText("Distance")).toHaveValue("155.3428");
-    await user.selectOptions(screen.getByLabelText("Consumption unit"), "mpg");
-    await user.selectOptions(screen.getByLabelText("Fuel price unit"), "gal");
-    expect(screen.getByLabelText("Fuel price")).toHaveValue("6.8137");
-    expect(headline()).toBe("$29.25");
+    await user.type(screen.getByLabelText("Distance"), "300");
+    await user.type(screen.getByLabelText("Fuel consumption"), "30");
+    await user.type(screen.getByLabelText("Fuel price"), "3.5");
+    expect(headline()).toBe("$35.00");
+    await user.selectOptions(screen.getByLabelText("Distance unit"), "km");
+    expect(screen.getByLabelText("Distance")).toHaveValue("482.8032");
+    await user.selectOptions(screen.getByLabelText("Consumption unit"), "L/100km");
+    await user.selectOptions(screen.getByLabelText("Fuel price unit"), "L");
+    expect(screen.getByLabelText("Fuel price")).toHaveValue("0.9246");
+    expect(headline()).toBe("$35.00");
     expect(screen.getByText(/Converted entered values from/)).toBeInTheDocument();
   });
 
   it("formats with the selected currency", async () => {
-    setPrefs({ theme: "dark", unitSystem: "metric", currency: "EUR" });
+    setPrefs({ unitSystem: "metric", currency: "EUR" });
     const user = userEvent.setup();
     render(<FuelCalculator />);
     await fillFuel(user);
@@ -97,7 +97,7 @@ describe("FuelCalculator", () => {
   });
 
   it("uses US units when that is the preference", async () => {
-    setPrefs({ theme: "dark", unitSystem: "us", currency: "USD" });
+    setPrefs({ unitSystem: "us", currency: "USD" });
     const user = userEvent.setup();
     render(<FuelCalculator />);
     expect(screen.getByLabelText("Distance unit")).toHaveValue("mi");
@@ -174,17 +174,6 @@ describe("other calculators", () => {
     await user.click(screen.getByLabelText("Home + public"));
     // 283.33 × (0.8 × 0.25 + 0.2 × 0.55) = 283.33 × 0.31 = 87.83
     expect(headline()).toBe("$87.83");
-  });
-});
-
-describe("ThemeToggle", () => {
-  it("switches theme and persists it", async () => {
-    const user = userEvent.setup();
-    render(<ThemeToggle />);
-    await user.click(screen.getByRole("button", { name: "Switch to dark theme" }));
-    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    expect(JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}").theme).toBe("dark");
-    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
   });
 });
 

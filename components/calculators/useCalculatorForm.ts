@@ -18,7 +18,7 @@ import {
 import { toInputString } from "@/lib/formatting/format";
 import { parseStrictNumber } from "@/lib/validation/parse";
 import type { CalcOutcome, FieldIssue } from "@/lib/validation/validator";
-import { usePreferences } from "@/lib/storage/preferences";
+import { useUnitSystem } from "@/lib/storage/useUnitSystem";
 
 /** What a unit selector measures, which decides how bound field values are converted. */
 export type UnitDimension = "distance" | "pricePerVolume" | "consumption" | "evEfficiency";
@@ -37,6 +37,9 @@ function convertValue(dimension: UnitDimension, value: number, from: string, to:
       return convertEvEfficiency(value, from as EvEfficiencyUnit, to as EvEfficiencyUnit);
   }
 }
+
+/** Offered only to readers who chose US units. */
+const US_ONLY: ReadonlySet<AnyUnit> = new Set(["gal", "mpg", "mi/kWh", "kWh/100mi"]);
 
 function unitLabel(unit: AnyUnit): Msg {
   return { key: UNIT_LABELS[unit] };
@@ -119,7 +122,7 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
   config: CalculatorFormConfig<F, U>,
 ) {
   const { fields, initialUnits, bindings, unitsForSystem, initialValues } = config;
-  const { unitSystem } = usePreferences();
+  const unitSystem = useUnitSystem();
   const t = useT();
   // Azerbaijani and Russian readers write 1,5; English readers write 1.5.
   const decimalComma = useLang() !== "en";
@@ -234,6 +237,9 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     return { numbers, parseErrors };
   }, [fields, values, decimalComma, t]);
 
+  const unitOptions = <O extends { value: AnyUnit }>(options: readonly O[]): O[] =>
+    options.filter((o) => unitSystem === "us" || !US_ONLY.has(o.value));
+
   return {
     values,
     setValue,
@@ -241,6 +247,7 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     prefill,
     synced: syncedSystem === unitSystem,
     units,
+    unitOptions,
     setUnit,
     touched,
     touch,

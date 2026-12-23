@@ -99,15 +99,6 @@ export const fuelContent: CalculatorContent = {
       ),
     },
     {
-      question: "Can I use a UK (Imperial) MPG figure?",
-      answer: (
-        <p>
-          Not directly. A UK gallon is larger than a US gallon, so convert first: US MPG = UK MPG ×
-          0.8327. Alternatively, switch the consumption unit to L/100 km and enter that figure.
-        </p>
-      ),
-    },
-    {
       question: "Why does switching units change the numbers I typed?",
       answer: (
         <p>

@@ -3,6 +3,7 @@
 import { useNumberLocale, useT } from "@/lib/i18n/client";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatPercent } from "@/lib/formatting/format";
+import { downloadXlsx, type Sheet } from "@/lib/export/xlsx";
 import { track } from "@/lib/analytics";
 import type { CalculatorId } from "@/lib/constants/calculators";
 
@@ -237,6 +238,33 @@ export function PrintResultButton({ disabled }: { disabled?: boolean }) {
       onClick={() => window.print()}
     >
       {t("Print")}
+    </button>
+  );
+}
+
+export function ExcelButton({
+  sheet,
+  calculator,
+}: {
+  /** Built on click; null when there is no valid result. */
+  sheet: (() => Sheet) | null;
+  calculator: CalculatorId | "car";
+}) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className={buttonClass}
+      disabled={!sheet}
+      aria-label={t("Download as Excel")}
+      title={t("Download as Excel")}
+      onClick={() => {
+        if (!sheet) return;
+        downloadXlsx(sheet(), `carmetric-${calculator}.xlsx`);
+        if (calculator !== "car") track("result_exported", { calculator });
+      }}
+    >
+      Excel
     </button>
   );
 }

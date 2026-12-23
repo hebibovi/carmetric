@@ -125,6 +125,55 @@ export function LoanCalculator() {
         )
       : null;
 
+  const sheet = () => ({
+    title: t("CarMetric — Auto loan estimate"),
+    sections: [
+      {
+        title: t("Inputs used"),
+        rows: FIELDS.filter((k) => numbers[k] !== undefined).map((k) => {
+          const value = numbers[k] ?? 0;
+          if (k === "apr") return { label: t(LABELS[k]), value, unit: "%" };
+          if (k === "termMonths") return { label: t(LABELS[k]), value, unit: t("months") };
+          return f.moneyRow(t(LABELS[k]), value);
+        }),
+      },
+      {
+        title: t("Result"),
+        rows: r
+          ? [
+              f.moneyRow(t("Monthly payment"), r.monthlyPayment),
+              f.moneyRow(t("Amount financed"), r.amountFinanced),
+              f.moneyRow(t("Total interest"), r.totalInterest),
+              f.moneyRow(t("Total of payments"), r.totalScheduledPayments),
+              f.moneyRow(t("Paid upfront"), r.upfrontCash),
+              f.moneyRow(t("Total cost of the vehicle"), r.totalCostOfVehicle),
+            ]
+          : [],
+      },
+      {
+        title: r?.extra
+          ? t("With {extra} extra each month", { extra: f.money(r.extra.extraMonthlyPayment) })
+          : "",
+        rows: r?.extra
+          ? [
+              { label: t("Paid off in"), value: r.extra.payoffMonths, unit: t("months") },
+              { label: t("Time saved"), value: r.extra.monthsSaved, unit: t("months") },
+              f.moneyRow(t("Interest"), r.extra.totalInterest),
+              f.moneyRow(t("Interest saved"), r.extra.interestSaved),
+            ]
+          : [],
+      },
+    ],
+    table: r?.schedule.length
+      ? {
+          title: t("Amortization by year"),
+          head: [t("Year"), t("Principal"), t("Interest"), t("Balance")],
+          rows: r.schedule.map((y) => [y.year, y.principal, y.interest, y.endingBalance]),
+        }
+      : undefined,
+    note: t("Illustrative only; lender terms, taxes and fees may differ."),
+  });
+
   const reset = () => {
     form.reset();
     setFinanceFees(false);
@@ -142,6 +191,7 @@ export function LoanCalculator() {
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
+      sheet={sheet}
       headline={
         ready && r
           ? { label: t("Estimated monthly payment"), value: f.money(r.monthlyPayment) }

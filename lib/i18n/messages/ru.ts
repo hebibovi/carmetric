@@ -283,6 +283,7 @@ export const ru: Dictionary = {
   Maintenance: "Обслуживание",
   Fuel: "Топливо",
   turbo: "турбо",
+  petrol: "бензин",
   diesel: "дизель",
   hybrid: "гибрид",
   "plug-in hybrid": "подключаемый гибрид",
@@ -303,9 +304,17 @@ export const ru: Dictionary = {
   "Choose engine": "Выберите двигатель",
   "The car list could not be loaded. Check your connection and choose the make again.":
     "Не удалось загрузить список машин. Проверьте соединение и выберите марку ещё раз.",
-  "No electric models listed for this make.": "У этой марки в списке нет электромобилей.",
-  "No petrol or diesel models listed for this make.":
-    "У этой марки в списке нет бензиновых и дизельных моделей.",
+  "All years": "Все годы",
+  "Other years": "Другие годы",
+  "We have no figures for this make. Enter the consumption yourself.":
+    "Для этой марки нет данных о расходе. Введите расход сами.",
+  "Declared figure. Real consumption is usually higher.":
+    "Заявленный расход. Реальный обычно выше.",
+  "See the car’s documents or its screen.": "Указан в документах или на экране автомобиля.",
+  "We have no figure for this car. Enter its consumption to see the cost.":
+    "У нас нет данных по этой машине. Введите её расход, чтобы увидеть стоимость.",
+  "Download as Excel": "Скачать файл Excel",
+  Result: "Результат",
   "Don’t know your consumption? Find your car": "Не знаете расход? Найдите свою машину",
   mi: "миль",
   "km/L": "км/л",
@@ -336,13 +345,10 @@ export const ru: Dictionary = {
   Menu: "Меню",
   Mobile: "Мобильное меню",
   Preferences: "Настройки",
-  Theme: "Тема",
   Units: "Единицы",
   "Metric (km, L)": "Метрические (км, л)",
   "US (mi, gal)": "США (мили, галлоны)",
   Currency: "Валюта",
-  "Switch to light theme": "Включить светлую тему",
-  "Switch to dark theme": "Включить тёмную тему",
   "About CarMetric": "О CarMetric",
   "Skip to content": "Перейти к содержанию",
   Main: "Основное меню",

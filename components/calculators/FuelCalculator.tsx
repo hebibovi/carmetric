@@ -108,6 +108,40 @@ export function FuelCalculator() {
         )
       : null;
 
+  const sheet = () => ({
+    title: t("CarMetric — Fuel cost estimate"),
+    sections: [
+      {
+        title: t("Inputs used"),
+        rows: [
+          { label: t("Distance"), value: numbers.distance ?? 0, unit: du },
+          {
+            label: t("Consumption"),
+            value: numbers.consumption ?? 0,
+            unit: t(UNIT_LABELS[units.consumption]),
+          },
+          f.moneyRow(t("Fuel price"), numbers.fuelPrice ?? 0, ` ${t(VOLUME_PER[vol])}`),
+        ],
+      },
+      {
+        title: t("Result"),
+        rows: r
+          ? [
+              f.moneyRow(t("Total fuel cost"), r.fuelCost),
+              { label: t("Fuel used"), value: fuelInVolume, unit: t(VOLUME_SHORT[vol]) },
+              f.moneyRow(t("Cost per 100 {unit}", { unit: du }), r.costPer100DistanceUnit),
+              {
+                // Too small for two decimals.
+                ...f.moneyRow(t("Cost per {unit}", { unit: du }), r.costPerDistanceUnit),
+                money: false,
+              },
+            ]
+          : [],
+      },
+    ],
+    note: t("Estimate based on your inputs; not a price quote."),
+  });
+
   return (
     <CalculatorShell
       calculator="fuel"
@@ -122,6 +156,7 @@ export function FuelCalculator() {
         fuelPrice.restart();
       }}
       copyText={copyText}
+      sheet={sheet}
       headline={ready && r ? { label: t("Total fuel cost"), value: f.money(r.fuelCost) } : null}
       announcement={ready && r ? `${t("Total fuel cost")}: ${f.money(r.fuelCost)}` : ""}
       form={
@@ -139,7 +174,7 @@ export function FuelCalculator() {
                 <InlineUnitSelect
                   label={t("Distance unit")}
                   value={dist}
-                  options={t.options(DISTANCE_OPTIONS)}
+                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
@@ -148,9 +183,10 @@ export function FuelCalculator() {
           <CalculatorFormSection title={t("Vehicle and fuel")}>
             <VehicleLookup
               kind="fuel"
-              onSelect={(v) =>
-                form.fill("consumption", fromLPer100Km(v.consumption.combined, units.consumption))
-              }
+              onSelect={(v) => {
+                const { combined } = v.consumption;
+                if (combined) form.fill("consumption", fromLPer100Km(combined, units.consumption));
+              }}
             />
             <NumberField
               label={t("Fuel consumption")}
@@ -164,7 +200,7 @@ export function FuelCalculator() {
                 <InlineUnitSelect
                   label={t("Consumption unit")}
                   value={units.consumption}
-                  options={t.options(CONSUMPTION_OPTIONS)}
+                  options={t.options(form.unitOptions(CONSUMPTION_OPTIONS))}
                   onChange={(u) => form.setUnit("consumption", u)}
                 />
               }
@@ -194,7 +230,7 @@ export function FuelCalculator() {
                 <InlineUnitSelect
                   label={t("Fuel price unit")}
                   value={vol}
-                  options={t.options(PRICE_VOLUME_OPTIONS)}
+                  options={t.options(form.unitOptions(PRICE_VOLUME_OPTIONS))}
                   onChange={(u) => form.setUnit("priceVolume", u)}
                 />
               }

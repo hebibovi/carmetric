@@ -8,6 +8,7 @@ import {
   convertDistance,
   fromLitres,
   fromLPer100Km,
+  toLPer100Km,
   toPricePerLitre,
   UNIT_LABELS,
   unitDefaultsFor,
@@ -22,21 +23,29 @@ import {
   UnitText,
 } from "@/components/forms/fields";
 import { ResultBar } from "@/components/results/ResultBar";
+import { ExcelButton } from "@/components/results/results";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
-import { DISTANCE_OPTIONS, PRICE_VOLUME_OPTIONS, VOLUME_SHORT } from "./shared";
-import { CatalogNote, VehiclePicker } from "./VehiclePicker";
+import { DISTANCE_OPTIONS, PRICE_VOLUME_OPTIONS, VOLUME_PER, VOLUME_SHORT } from "./shared";
+import { CatalogNote, variantLabel, VehiclePicker } from "./VehiclePicker";
 
-const FIELDS = ["distance", "fuelPrice", "electricityPrice"] as const;
+const FIELDS = [
+  "distance",
+  "fuelPrice",
+  "electricityPrice",
+  "consumption",
+  "electricConsumption",
+] as const;
 const unitsForSystem = (system: "metric" | "us") => {
   const d = unitDefaultsFor(system);
-  return { distance: d.distance, priceVolume: d.volume };
+  return { distance: d.distance, priceVolume: d.volume, consumption: d.consumption };
 };
 const BINDINGS = {
   distance: { dimension: "distance", fields: ["distance"] },
   priceVolume: { dimension: "pricePerVolume", fields: ["fuelPrice"] },
+  consumption: { dimension: "consumption", fields: ["consumption"] },
 } as const;
 const MIX_OPTIONS: { value: DrivingMix; label: MsgKey }[] = [
   { value: "combined", label: "Mixed" },
@@ -71,6 +80,10 @@ export function CarEstimate() {
   const electric = vehicle?.fuel === "electric";
   const priceField = electric ? "electricityPrice" : "fuelPrice";
   const price = numbers[priceField];
+  // Without a figure for the car, the visitor's own one is used.
+  const askConsumption = vehicle !== null && vehicle.consumption.combined === undefined;
+  const consumptionField = electric ? "electricConsumption" : "consumption";
+  const ownConsumption = numbers[consumptionField];
   const vol = units.priceVolume;
 
   const fuelPrice = useManatFuelPrice(form, f.currency, vol);
@@ -86,20 +99,53 @@ export function CarEstimate() {
   const outcome = useMemo(
     () =>
       calculateVehicleTrip({
-        vehicle,
+        vehicle:
+          vehicle && askConsumption
+            ? {
+                fuel: vehicle.fuel,
+                consumption: {
+                  combined:
+                    electric || !ownConsumption
+                      ? ownConsumption
+                      : toLPer100Km(ownConsumption, units.consumption),
+                },
+              }
+            : vehicle,
         mix,
         distance,
         distanceUnit: units.distance,
         energyPrice:
           price === undefined ? undefined : electric ? price : toPricePerLitre(price, vol),
       }),
-    [vehicle, mix, distance, units.distance, price, electric, vol],
+    [
+      vehicle,
+      askConsumption,
+      ownConsumption,
+      units.consumption,
+      mix,
+      distance,
+      units.distance,
+      price,
+      electric,
+      vol,
+    ],
   );
   const { errors } = fieldMessages<VehicleTripField, unknown>(form, outcome, t);
   const priceIssue = outcome.ok ? undefined : outcome.errors.find((e) => e.field === "energyPrice");
   const priceError = form.parseErrors[priceField] ?? (priceIssue && t(priceIssue.text));
+  const consumptionIssue = outcome.ok
+    ? undefined
+    : outcome.errors.find((e) => e.field === "consumption");
+  const consumptionError =
+    form.parseErrors[consumptionField] ??
+    (consumptionIssue && (ownConsumption !== undefined || form.touched[consumptionField])
+      ? t(consumptionIssue.text)
+      : undefined);
   const r =
-    outcome.ok && !form.parseErrors.distance && !form.parseErrors[priceField]
+    outcome.ok &&
+    !form.parseErrors.distance &&
+    !form.parseErrors[priceField] &&
+    !(askConsumption && form.parseErrors[consumptionField])
       ? outcome.result
       : null;
 
@@ -123,6 +169,58 @@ export function CarEstimate() {
         : `${f.num(fromLPer100Km(r.consumption, consumptionUnit), 1)} ${t(UNIT_LABELS[consumptionUnit])}`,
     },
   ];
+
+  const sheet = () => ({
+    title: "CarMetric",
+    sections: [
+      {
+        title: t("Inputs used"),
+        rows:
+          r && vehicle
+            ? [
+                { label: t("Car"), value: vehicleName(vehicle) },
+                { label: t("Engine"), value: variantLabel(vehicle.label, t) },
+                { label: t("Distance"), value: distance ?? 0, unit: t(units.distance) },
+                {
+                  label: t("Consumption"),
+                  value: r.electric
+                    ? r.consumption
+                    : fromLPer100Km(r.consumption, units.consumption),
+                  unit: t(r.electric ? "kWh/100 km" : UNIT_LABELS[units.consumption]),
+                },
+                ...(price === undefined
+                  ? []
+                  : [
+                      f.moneyRow(
+                        t(r.electric ? "Electricity price" : "Fuel price"),
+                        price,
+                        ` ${t(r.electric ? "per kWh" : VOLUME_PER[vol])}`,
+                      ),
+                    ]),
+              ]
+            : [],
+      },
+      {
+        title: t("Result"),
+        rows: r
+          ? [
+              ...(r.cost === undefined || r.costPer100Km === undefined
+                ? []
+                : [
+                    f.moneyRow(t(r.electric ? "Electricity cost" : "Fuel cost"), r.cost),
+                    f.moneyRow(t("Cost per 100 {unit}", { unit: t("km") }), r.costPer100Km),
+                  ]),
+              {
+                label: t(r.electric ? "Electricity" : "Fuel"),
+                value: r.electric ? r.energyUsed : fromLitres(r.energyUsed, vol),
+                unit: t(r.electric ? "kWh" : VOLUME_SHORT[vol]),
+              },
+            ]
+          : [],
+      },
+    ],
+    note: t("Estimate based on your inputs; not a price quote."),
+  });
 
   return (
     <>
@@ -151,7 +249,7 @@ export function CarEstimate() {
                 <InlineUnitSelect
                   label={t("Distance unit")}
                   value={units.distance}
-                  options={t.options(DISTANCE_OPTIONS)}
+                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
@@ -186,20 +284,36 @@ export function CarEstimate() {
                   <InlineUnitSelect
                     label={t("Fuel price unit")}
                     value={vol}
-                    options={t.options(PRICE_VOLUME_OPTIONS)}
+                    options={t.options(form.unitOptions(PRICE_VOLUME_OPTIONS))}
                     onChange={(u) => form.setUnit("priceVolume", u)}
                   />
                 }
               />
             )}
-            <div className="sm:col-span-2 sm:row-span-3">
-              <SegmentedUnitControl
-                legend={t("Driving")}
-                value={mix}
-                options={t.options(MIX_OPTIONS)}
-                onChange={setMix}
+            {askConsumption && (
+              <NumberField
+                label={t("Consumption")}
+                required
+                hint={t("See the car’s documents or its screen.")}
+                value={form.values[consumptionField]}
+                onChange={(v) => form.setValue(consumptionField, v)}
+                onBlur={() => form.touch(consumptionField)}
+                error={consumptionError}
+                suffix={
+                  <UnitText>{t(electric ? "kWh/100 km" : UNIT_LABELS[units.consumption])}</UnitText>
+                }
               />
-            </div>
+            )}
+            {(!vehicle || vehicle.consumption.city !== undefined) && (
+              <div className="sm:col-span-2 sm:row-span-3">
+                <SegmentedUnitControl
+                  legend={t("Driving")}
+                  value={mix}
+                  options={t.options(MIX_OPTIONS)}
+                  onChange={setMix}
+                />
+              </div>
+            )}
           </div>
           <CheckboxField label={t("Include the way back")} checked={back} onChange={setBack} />
         </form>
@@ -241,6 +355,9 @@ export function CarEstimate() {
                     </div>
                   ))}
                 </dl>
+                <div className="sm:ml-auto">
+                  <ExcelButton sheet={sheet} calculator="car" />
+                </div>
               </div>
               {vehicle.fuel === "premium" && (
                 <p className="mt-3 text-sm text-muted">
@@ -255,13 +372,17 @@ export function CarEstimate() {
             </>
           ) : (
             <p className="text-muted">
-              {t("Enter the distance and choose your car. We look up its consumption for you.")}
+              {t(
+                askConsumption
+                  ? "We have no figure for this car. Enter its consumption to see the cost."
+                  : "Enter the distance and choose your car. We look up its consumption for you.",
+              )}
             </p>
           )}
         </div>
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 px-5 pb-5 sm:px-8 sm:pb-6">
-          <CatalogNote />
-          <p className="text-sm">
+          <CatalogNote source={vehicle?.source} />
+          <p className="ml-auto text-sm">
             {t("Car not listed?")}{" "}
             <LocaleLink
               href="/fuel-cost-calculator"

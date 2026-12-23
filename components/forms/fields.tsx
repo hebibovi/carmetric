@@ -161,6 +161,8 @@ export function InlineUnitSelect<T extends string>({
   options: readonly Option<T>[];
   onChange: (value: T) => void;
 }) {
+  // Nothing to choose from.
+  if (options.length === 1) return <UnitText>{options[0].label}</UnitText>;
   // The select lies invisibly over the whole unit box, currency included. That way the focus
   // ring and the list line up with the box, which stays as wide as the chosen unit.
   return (

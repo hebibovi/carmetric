@@ -7,7 +7,7 @@ import {
   exciseForEngine,
 } from "@/lib/calculations/customs";
 import { calculateVehicleTrip } from "@/lib/calculations/vehicle";
-import { type MakeCatalog, MAKES, variantsOf, yearsOf } from "@/lib/vehicles/catalog";
+import { ALL_YEARS, type MakeCatalog, MAKES, variantsOf, yearsOf } from "@/lib/vehicles/catalog";
 
 const base: CustomsInput = {
   carPrice: 12000,
@@ -127,6 +127,12 @@ describe("vehicle trip", () => {
     expect(calculateVehicleTrip({ ...input, vehicle: null }).ok).toBe(false);
     expect(calculateVehicleTrip({ ...input, distance: undefined }).ok).toBe(false);
   });
+  it("falls back to the combined figure, and needs at least that one", () => {
+    const car = { fuel: "petrol" as const, consumption: { combined: 8 } };
+    const out = calculateVehicleTrip({ ...input, vehicle: car, mix: "city" });
+    expect(out.ok && out.result.consumption).toBe(8);
+    expect(calculateVehicleTrip({ ...input, vehicle: { ...car, consumption: {} } }).ok).toBe(false);
+  });
 });
 
 describe("vehicle data files", () => {
@@ -149,5 +155,20 @@ describe("vehicle data files", () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+
+  it("lists Chinese makes, with the source of each figure", () => {
+    const read = (slug: string) =>
+      JSON.parse(readFileSync(`public/data/vehicles/${slug}.json`, "utf8")) as MakeCatalog;
+    expect(variantsOf(read("byd"), "Destroyer 05", ALL_YEARS)[0]).toMatchObject({
+      consumption: { combined: 4.6 },
+      plugIn: true,
+      source: "declared",
+    });
+    expect(variantsOf(read("changan"), "UNI-K", ALL_YEARS)[0]).toMatchObject({
+      consumption: {},
+      source: undefined,
+    });
+    expect(yearsOf(read("suzuki"), "Swift").at(-1)).toBe(ALL_YEARS);
   });
 });

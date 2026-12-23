@@ -235,6 +235,39 @@ export function MaintenanceCalculator() {
         )
       : null;
 
+  const sheet = () => ({
+    title: t("CarMetric — Maintenance budget"),
+    sections: [
+      {
+        title: t("Inputs used"),
+        rows: [
+          ...(numbers.annualDistance === undefined
+            ? []
+            : [{ label: t("Distance per year"), value: numbers.annualDistance, unit: du }]),
+          ...(r?.lines ?? []).map((l) =>
+            f.moneyRow(t(MAINTENANCE_ITEM_LABELS[l.id]), l.eventCost, ` ${describe(l.id)}`),
+          ),
+        ],
+      },
+      {
+        title: t("Result"),
+        rows: r
+          ? [
+              f.moneyRow(t("Monthly budget"), r.monthlyBudget),
+              f.moneyRow(t("Annual budget"), r.annualBudget),
+            ]
+          : [],
+      },
+      {
+        title: t("Per year, by item"),
+        rows: (r?.lines ?? []).map((l) => f.moneyRow(t(MAINTENANCE_ITEM_LABELS[l.id]), l.annual)),
+      },
+    ],
+    note: r?.notIncluded.length
+      ? t("Not included (needs annual distance): {items}", { items: notIncluded })
+      : t("Budgeting estimate only — not a service schedule or mechanical diagnosis."),
+  });
+
   const reset = () => {
     form.reset();
     setOpened(FIRST_OPEN);
@@ -254,6 +287,7 @@ export function MaintenanceCalculator() {
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
+      sheet={sheet}
       headline={ready && r ? { label: headlineLabel, value: headlineValue(r) } : null}
       announcement={
         ready && r
@@ -273,7 +307,7 @@ export function MaintenanceCalculator() {
                 <InlineUnitSelect
                   label={t("Distance unit")}
                   value={dist}
-                  options={t.options(DISTANCE_OPTIONS)}
+                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }

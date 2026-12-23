@@ -14,7 +14,7 @@ export interface VehicleTripInput {
   energyPrice: number | undefined;
 }
 
-export type VehicleTripField = "vehicle" | "distance" | "energyPrice";
+export type VehicleTripField = "vehicle" | "consumption" | "distance" | "energyPrice";
 
 export interface VehicleTripResult {
   distanceKm: number;
@@ -34,13 +34,20 @@ export function calculateVehicleTrip(
   const v = new Validator<VehicleTripField>();
   const { vehicle } = input;
   if (!vehicle) v.error("vehicle", "required", "Choose your car.");
+  // A car without a figure for this kind of driving uses its combined one.
+  const consumption =
+    vehicle &&
+    v.positive(
+      "consumption",
+      vehicle.consumption[input.mix] ?? vehicle.consumption.combined,
+      "Consumption",
+    );
   const distance = v.positive("distance", input.distance, "Distance");
   const price = v.optionalNonNegative("energyPrice", input.energyPrice, "Price");
-  if (!vehicle || distance === undefined || !v.valid) return v.fail();
+  if (!vehicle || consumption == null || distance === undefined || !v.valid) return v.fail();
 
   const distanceKm = toKm(distance, input.distanceUnit);
   const electric = vehicle.fuel === "electric";
-  const consumption = vehicle.consumption[input.mix];
   const energyUsed = (distanceKm * consumption) / 100;
   const co2Factor = electric
     ? 0

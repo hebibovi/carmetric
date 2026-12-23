@@ -1,11 +1,8 @@
 import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
 import { SITE } from "@/lib/constants/site";
-import { KM_PER_MILE, LITRES_PER_US_GALLON, MPG_US_FACTOR } from "@/lib/conversions/units";
 import { LANG_KEY, PREFS_KEY } from "@/lib/storage/keys";
 import { CATALOG_YEARS } from "@/lib/vehicles/catalog";
 import type { InfoContent, InfoId } from "./index";
-
-const comma = (n: number) => String(n).replace(".", ",");
 
 export const ru: Record<InfoId, InfoContent> = {
   about: {
@@ -36,7 +33,8 @@ export const ru: Record<InfoId, InfoContent> = {
 ## Полезно знать
 
 - Расход по модели — это данные испытаний EPA для машин, продававшихся в США в ${CATALOG_YEARS.from}–${CATALOG_YEARS.to} годах. Для электромобилей потери при зарядке уже учтены, поэтому укажите потери 0%.
-- MPG — это MPG США: ${comma(MPG_US_FACTOR)} ÷ л/100 км. 1 миля = ${comma(KM_PER_MILE)} км, 1 галлон США = ${comma(LITRES_PER_US_GALLON)} л.
+- Для китайских марок и моделей, не продававшихся в США, указан заявленный расход. Если данных нет, расход вводите вы.
+- Названия и годы новых моделей США: FuelEconomy.gov через [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db) (CC BY 4.0).
 - При смене валюты меняется только знак, суммы не пересчитываются.
 - Округляются только числа на экране.`,
   },
@@ -47,7 +45,7 @@ export const ru: Record<InfoId, InfoContent> = {
     title: "Конфиденциальность",
     lead: "Введённые числа не покидают ваше устройство и не сохраняются.",
     body: `
-- **В браузере хранятся** только тема, единицы, валюта и язык, под ключами \`${PREFS_KEY}\` и \`${LANG_KEY}\`.
+- **В браузере хранятся** только единицы, валюта и язык, под ключами \`${PREFS_KEY}\` и \`${LANG_KEY}\`.
 - **Нет** аккаунтов, cookie, рекламы и отслеживания. Аналитика отключена. Если это изменится, сначала об этом будет написано здесь.
 - **Хостинг видит** стандартные технические данные, например IP-адрес, и файл какой марки вы загрузили. Введённые числа он не видит.
 

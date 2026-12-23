@@ -3,8 +3,9 @@
 import { useT } from "@/lib/i18n/client";
 import { type ReactNode, useRef } from "react";
 import { ResultBar } from "@/components/results/ResultBar";
-import { CopyResultButton, PrintResultButton } from "@/components/results/results";
+import { CopyResultButton, ExcelButton, PrintResultButton } from "@/components/results/results";
 import type { CalculatorId } from "@/lib/constants/calculators";
+import type { Sheet } from "@/lib/export/xlsx";
 
 export function CalculatorShell({
   calculator,
@@ -15,6 +16,7 @@ export function CalculatorShell({
   form,
   result,
   copyText,
+  sheet,
   headline,
   announcement,
 }: {
@@ -28,6 +30,8 @@ export function CalculatorShell({
   result: ReactNode;
   /** Plain-text result for copying; null when there is no valid result. */
   copyText: string | null;
+  /** The result for Excel; only used when there is a valid result. */
+  sheet: () => Sheet;
   /** Main figure, kept in sight on phones; null when there is no valid result. */
   headline: { label: string; value: string } | null;
   /** Short text announced to screen readers when the headline result changes. */
@@ -86,6 +90,7 @@ export function CalculatorShell({
           </div>
           <div className="flex flex-wrap items-center gap-2 mx-5 border-t border-line py-5 sm:mx-8 print:hidden">
             <CopyResultButton text={copyText} calculator={calculator} />
+            <ExcelButton sheet={copyText ? sheet : null} calculator={calculator} />
             <PrintResultButton disabled={!copyText} />
           </div>
           <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">

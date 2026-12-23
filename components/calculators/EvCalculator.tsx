@@ -181,9 +181,9 @@ export function EvCalculator() {
       case "fuelConsumption":
         return t(UNIT_LABELS[units.fuelConsumption]);
       case "fuelPrice":
-        return `${f.currency} ${t(VOLUME_PER[units.fuelPriceVolume])}`;
+        return `${f.symbol} ${t(VOLUME_PER[units.fuelPriceVolume])}`;
       default:
-        return `${f.currency}/${t("kWh")}`;
+        return `${f.symbol}/${t("kWh")}`;
     }
   };
   const kwh = (n: number) => `${f.num(n, 1)} ${t("kWh")}`;
@@ -211,6 +211,45 @@ export function EvCalculator() {
         )
       : null;
 
+  // Only what the calculation used: the other pricing mode keeps its values out of sight.
+  const usedFields = FIELDS.filter((k) => {
+    if (numbers[k] === undefined) return false;
+    if (k === "pricePerKWh") return pricingMode === "single";
+    if (k === "homePrice" || k === "publicPrice" || k === "homeSharePercent")
+      return pricingMode === "split";
+    return compare || (k !== "fuelConsumption" && k !== "fuelPrice");
+  });
+  const sheet = () => ({
+    title: t("CarMetric — EV charging cost estimate"),
+    sections: [
+      {
+        title: t("Inputs used"),
+        rows: usedFields.map((k) => ({
+          label: t(LABELS[k]),
+          value: numbers[k] ?? 0,
+          unit: k === "distance" ? du : printUnit(k),
+        })),
+      },
+      {
+        title: t("Result"),
+        rows: r
+          ? [
+              f.moneyRow(t("Charging cost"), r.chargingCost),
+              f.moneyRow(t("Cost per 100 {unit}", { unit: du }), per100),
+              { label: t("Energy from the grid"), value: r.energyFromGrid, unit: t("kWh") },
+              { label: t("Energy into the battery"), value: r.energyAtBattery, unit: t("kWh") },
+              { label: t("Charging losses"), value: r.chargingLossEnergy, unit: t("kWh") },
+              ...(r.homeCost === undefined
+                ? []
+                : [f.moneyRow(t("Home"), r.homeCost), f.moneyRow(t("Public"), r.publicCost ?? 0)]),
+              ...(r.comparison ? [f.moneyRow(t("Petrol/diesel"), r.comparison.fuelCost)] : []),
+            ]
+          : [],
+      },
+    ],
+    note: t("Estimate based on your inputs; not a price quote."),
+  });
+
   const reset = () => {
     form.reset();
     fuelPrice.restart();
@@ -232,6 +271,7 @@ export function EvCalculator() {
       onReset={reset}
       onLoadExample={loadExample}
       copyText={copyText}
+      sheet={sheet}
       headline={ready && r ? { label: t("Charging cost"), value: f.money(r.chargingCost) } : null}
       announcement={ready && r ? `${t("Charging cost")}: ${f.money(r.chargingCost)}` : ""}
       form={
@@ -245,7 +285,7 @@ export function EvCalculator() {
                 <InlineUnitSelect
                   label={t("Distance unit")}
                   value={dist}
-                  options={t.options(DISTANCE_OPTIONS)}
+                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
                   onChange={(u) => form.setUnit("distance", u)}
                 />
               }
@@ -253,8 +293,10 @@ export function EvCalculator() {
             <VehicleLookup
               kind="electric"
               onSelect={(v) => {
-                form.fill("efficiency", fromKWhPer100Km(v.consumption.combined, units.efficiency));
-                // EPA figures are measured at the wall, so losses are already included.
+                const { combined } = v.consumption;
+                if (!combined) return;
+                form.fill("efficiency", fromKWhPer100Km(combined, units.efficiency));
+                // Test figures are measured at the wall, so losses are already included.
                 form.setValue("chargingLossPercent", "0");
               }}
             />
@@ -266,7 +308,7 @@ export function EvCalculator() {
                 <InlineUnitSelect
                   label={t("Efficiency unit")}
                   value={units.efficiency}
-                  options={t.options(EV_EFFICIENCY_OPTIONS)}
+                  options={t.options(form.unitOptions(EV_EFFICIENCY_OPTIONS))}
                   onChange={(u) => form.setUnit("efficiency", u)}
                 />
               }
@@ -345,7 +387,7 @@ export function EvCalculator() {
                     <InlineUnitSelect
                       label={t("Consumption unit")}
                       value={units.fuelConsumption}
-                      options={t.options(CONSUMPTION_OPTIONS)}
+                      options={t.options(form.unitOptions(CONSUMPTION_OPTIONS))}
                       onChange={(u) => form.setUnit("fuelConsumption", u)}
                     />
                   }
@@ -372,7 +414,7 @@ export function EvCalculator() {
                     <InlineUnitSelect
                       label={t("Fuel price unit")}
                       value={units.fuelPriceVolume}
-                      options={t.options(PRICE_VOLUME_OPTIONS)}
+                      options={t.options(form.unitOptions(PRICE_VOLUME_OPTIONS))}
                       onChange={(u) => form.setUnit("fuelPriceVolume", u)}
                     />
                   }

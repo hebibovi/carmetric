@@ -14,7 +14,7 @@ type AnalyticsEvents = {
   calculator_opened: { calculator: CalculatorId };
   calculation_completed: { calculator: CalculatorId };
   result_copied: { calculator: CalculatorId };
-  theme_changed: { theme: "dark" | "light" };
+  result_exported: { calculator: CalculatorId };
   unit_system_changed: { unitSystem: "metric" | "us" };
   related_calculator_clicked: { from: CalculatorId; to: CalculatorId };
 };

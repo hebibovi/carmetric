@@ -18,7 +18,7 @@ neither). Addresses without a language are forwarded the same way by the 404 pag
 Plus the home page, `/how-we-calculate`, `/about`, `/privacy`, `/disclaimer`, `/contact`, `/sitemap.xml`
 and `/robots.txt`.
 
-No backend, no accounts, no paid APIs, no live prices. Only theme, unit system, currency and
+No backend, no accounts, no paid APIs, no live prices. Only unit system, currency and
 language are stored, in `localStorage` (`carmetric:prefs`, `carmetric:lang`), with a “Clear saved data” action on `/privacy`.
 
 ## Requirements
@@ -63,12 +63,13 @@ lib/
   conversions/units.ts  All unit conversions (km/mi, L/gal, L/100 km ⇄ km/L ⇄ US MPG, EV efficiency)
   validation/           Strict number parser + shared Validator producing typed field errors
   formatting/           Intl.NumberFormat-based currency/number formatting
-  storage/              Preferences store (useSyncExternalStore + localStorage) and theme script
+  storage/              Preferences store (useSyncExternalStore + localStorage)
+  export/               Excel (.xlsx) writer for results, no dependency
   constants/            Calculator registry, currencies, site config
   analytics.ts          Disabled analytics placeholder (typed events, never input values)
 tests/
   unit/                 Conversions, parsing/validation/formatting, all calculation modules
-  components/           React Testing Library tests for calculators, theme toggle, mobile menu
+  components/           React Testing Library tests for calculators, mobile menu
   e2e/                  Playwright journeys, SEO checks, link check, mobile overflow, axe scans
 ```
 
@@ -117,7 +118,8 @@ Where the spec left room, these defaults were chosen:
 
 ## Data that needs updating
 
-- **Car consumption** (`public/data/vehicles`, `lib/vehicles/makes.json`): US EPA fuel economy data, currently 2000–2020. Download the newest `vehicles.csv` from <https://www.fueleconomy.gov/feg/download.shtml> and run `node scripts/build-vehicles.mjs vehicles.csv`.
+- **Car consumption** (`public/data/vehicles`, `lib/vehicles/makes.json`): US EPA fuel economy data, currently 2000–2020. Download the newest `vehicles.csv` from <https://www.fueleconomy.gov/feg/download.shtml> and run `node scripts/build-vehicles.mjs vehicles.csv`, then `node scripts/add-vehicles.mjs`.
+- **Other models** (`scripts/data/`): `other-models.mjs` is a hand-written list of Chinese, European and other makes, with the few declared figures that were found and their sources. `newer-us-models.json` has US model names and years from 2021 on (FuelEconomy.gov, via [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db), CC BY 4.0). Cars without a figure ask the visitor for the consumption. Run `node scripts/add-vehicles.mjs` after an edit.
 - **Azerbaijan customs rates**: `lib/constants/customs-az.ts` (sources are listed in the file).
 - **Azerbaijan fuel prices**: `lib/constants/fuel-prices.ts`.
 

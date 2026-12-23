@@ -2,46 +2,29 @@
 
 import { useSyncExternalStore } from "react";
 import type { UnitSystem } from "@/lib/conversions/units";
-import {
-  DEFAULT_CURRENCY,
-  isSupportedCurrency,
-  regionOf,
-  suggestCurrency,
-} from "@/lib/constants/currencies";
-
-export type Theme = "dark" | "light";
+import { DEFAULT_CURRENCY, isSupportedCurrency, suggestCurrency } from "@/lib/constants/currencies";
 
 export interface Preferences {
-  theme: Theme;
   unitSystem: UnitSystem;
   currency: string;
 }
 
-import { LANG_KEY, PREFS_KEY, PREFS_VERSION } from "./keys";
+import { LANG_KEY, PREFS_KEY } from "./keys";
 
 export { PREFS_KEY };
 
 export const SERVER_PREFERENCES: Preferences = Object.freeze({
-  theme: "light",
   unitSystem: "metric",
   currency: DEFAULT_CURRENCY,
 });
 
-/** Countries that use miles and US gallons by default. */
-const US_CUSTOMARY_REGIONS = new Set(["US", "LR", "MM"]);
-
 export function defaultsForLocale(locale: string): Preferences {
-  const region = regionOf(locale);
-  return {
-    theme: "light",
-    unitSystem: region && US_CUSTOMARY_REGIONS.has(region) ? "us" : "metric",
-    currency: suggestCurrency(locale),
-  };
+  return { unitSystem: "metric", currency: suggestCurrency(locale) };
 }
 
 function defaultsLocale(): string {
   // Many people in Azerbaijan use a phone set to English or Russian, so the Azerbaijani
-  // pages suggest manat and metric units whatever the browser language is.
+  // pages suggest manat whatever the browser language is.
   if (document.documentElement.lang === "az") return "az-AZ";
   return navigator.language || "en-US";
 }
@@ -50,7 +33,6 @@ function sanitize(raw: unknown, fallback: Preferences): Preferences {
   if (!raw || typeof raw !== "object") return fallback;
   const r = raw as Record<string, unknown>;
   return {
-    theme: r.v === PREFS_VERSION && r.theme === "dark" ? "dark" : fallback.theme,
     unitSystem:
       r.unitSystem === "us" || r.unitSystem === "metric" ? r.unitSystem : fallback.unitSystem,
     currency:
@@ -89,7 +71,6 @@ function emit(): void {
 function onStorage(event: StorageEvent): void {
   if (event.key === PREFS_KEY || event.key === null) {
     cached = load();
-    applyTheme(cached.theme);
     emit();
   }
 }
@@ -103,19 +84,14 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-function applyTheme(theme: Theme): void {
-  document.documentElement.setAttribute("data-theme", theme);
-}
-
 export function setPreferences(patch: Partial<Preferences>): void {
   const next = { ...getSnapshot(), ...patch };
   cached = next;
   try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify({ ...next, v: PREFS_VERSION }));
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(next));
   } catch {
     // Storage unavailable (private mode, quota): keep the in-memory value.
   }
-  applyTheme(next.theme);
   emit();
 }
 
@@ -128,7 +104,6 @@ export function clearPreferences(): void {
     // ignore
   }
   cached = defaultsForLocale(defaultsLocale());
-  applyTheme(cached.theme);
   emit();
 }
 

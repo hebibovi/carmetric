@@ -5,6 +5,7 @@ import type { MsgKey, Translate } from "@/lib/i18n/translate";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SelectField } from "@/components/forms/fields";
 import {
+  ALL_YEARS,
   CATALOG_YEARS,
   loadMake,
   type MakeCatalog,
@@ -19,6 +20,7 @@ const MAKE_OPTIONS = MAKES.map((m) => ({ value: m.slug, label: m.name }));
 
 const VARIANT_WORDS = {
   turbo: "turbo",
+  petrol: "petrol",
   diesel: "diesel",
   hybrid: "hybrid",
   "plug-in hybrid": "plug-in hybrid",
@@ -45,13 +47,18 @@ export function variantLabel(label: string, t: Translate): string {
     .join(", ");
 }
 
-/** Keeps only models/years that have a variant of the requested kind. */
+/**
+ * Keeps only models/years that have a variant of the requested kind. Such a picker fills in a
+ * consumption, so cars without a figure are left out as well.
+ */
 function filterCatalog(catalog: MakeCatalog, kind: "any" | "fuel" | "electric"): MakeCatalog {
   if (kind === "any") return catalog;
   const out: MakeCatalog = {};
   for (const [model, years] of Object.entries(catalog)) {
     for (const [year, variants] of Object.entries(years)) {
-      const kept = variants.filter((v) => (v[1] === "electric") === (kind === "electric"));
+      const kept = variants.filter(
+        (v) => v[2] > 0 && (v[1] === "electric") === (kind === "electric"),
+      );
       if (kept.length) (out[model] ??= {})[year] = kept;
     }
   }
@@ -87,6 +94,7 @@ export function VehiclePicker({
   const [year, setYear] = useState("");
   const [variant, setVariant] = useState("");
   const [catalog, setCatalog] = useState<MakeCatalog | null>(null);
+  const [source, setSource] = useState<Vehicle["source"]>();
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
   const latest = useRef(example?.make ?? "");
   const select = useRef(onSelect);
@@ -107,6 +115,7 @@ export function VehiclePicker({
         setVariant(String(index));
         const name = MAKES.find((x) => x.slug === example.make)?.name ?? example.make;
         select.current({ ...variants[index], make: name, model, year });
+        setSource(variants[index].source);
       },
       () => active && latest.current === example.make && setStatus("failed"),
     );
@@ -141,7 +150,10 @@ export function VehiclePicker({
   function emit(m: string, y: string, index: number) {
     const chosen = catalog && variantsOf(catalog, m, y)[index];
     const makeName = MAKES.find((x) => x.slug === make)?.name ?? make;
-    onSelect(chosen ? { ...chosen, make: makeName, model: m, year: y } : null);
+    setSource(chosen ? chosen.source : undefined);
+    onSelect(
+      chosen ? { ...chosen, make: makeName, model: m, year: y === ALL_YEARS ? "" : y } : null,
+    );
   }
 
   function pickYear(m: string, y: string) {
@@ -187,7 +199,11 @@ export function VehiclePicker({
         value={year}
         placeholder={t("Choose year")}
         disabled={!model}
-        options={years.map(opt)}
+        options={years.map((y) =>
+          y === ALL_YEARS
+            ? { value: y, label: t(years.length > 1 ? "Other years" : "All years") }
+            : opt(y),
+        )}
         onChange={(y) => pickYear(model, y)}
       />
       <SelectField
@@ -211,27 +227,29 @@ export function VehiclePicker({
         )}
         {status === "idle" && catalog && models.length === 0 && (
           <span className="text-muted">
-            {t(
-              kind === "electric"
-                ? "No electric models listed for this make."
-                : "No petrol or diesel models listed for this make.",
-            )}
+            {t("We have no figures for this make. Enter the consumption yourself.")}
           </span>
         )}
       </div>
       {!wide && (
         <div className="col-span-full">
-          <CatalogNote />
+          <CatalogNote source={source} />
         </div>
       )}
     </div>
   );
 }
 
-export function CatalogNote() {
+/** Where the figure of the chosen car comes from. */
+export function CatalogNote({ source }: { source: Vehicle["source"] }) {
   const t = useT();
+  if (!source) return null;
   return (
-    <p className="text-sm text-muted">{t("US test figures, {from}–{to} models", CATALOG_YEARS)}</p>
+    <p className="text-sm text-muted">
+      {source === "us-test"
+        ? t("US test figures, {from}–{to} models", CATALOG_YEARS)
+        : t("Declared figure. Real consumption is usually higher.")}
+    </p>
   );
 }
 

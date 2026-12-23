@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { fontClass } from "@/lib/fonts";
 import { LANGUAGE_NAMES, LOCALES, localePath } from "@/lib/i18n/config";
-import { languageRedirectScript, THEME_BOOTSTRAP_SCRIPT } from "@/lib/storage/keys";
+import { languageRedirectScript } from "@/lib/storage/keys";
 
 /**
  * Complete document for the pages that have no language: the site root and the 404 page.
@@ -19,10 +19,9 @@ export function LanguageChooser({
   children?: ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning className={fontClass}>
+    <html lang="en" className={fontClass}>
       {/* eslint-disable-next-line @next/next/no-head-element -- this is a root layout */}
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: languageRedirectScript(forward) }} />
       </head>
       <body className="min-h-dvh bg-bg text-ink">

@@ -14,8 +14,8 @@ export interface NumberFieldProps {
   onBlur?: () => void;
   /** Static text or a control (e.g. a unit select) shown after the input. */
   suffix?: ReactNode;
-  /** Usually the currency symbol. */
-  prefix?: ReactNode;
+  /** Currency symbol, shown with the unit so that all numbers start on the same line. */
+  currency?: ReactNode;
   hint?: ReactNode;
   /** Buttons that fill in common values. */
   shortcuts?: ReactNode;
@@ -34,7 +34,7 @@ export function NumberField({
   onChange,
   onBlur,
   suffix,
-  prefix,
+  currency,
   hint,
   shortcuts,
   error,
@@ -81,18 +81,6 @@ export function NumberField({
             : "border-control has-[input:focus]:border-focus has-[input:focus]:ring-focus"
         }`}
       >
-        {prefix && (
-          <span
-            className="flex cursor-text items-center pl-3 text-muted select-none"
-            aria-hidden="true"
-            onPointerDown={(e) => {
-              e.preventDefault();
-              inputRef.current?.focus();
-            }}
-          >
-            {prefix}
-          </span>
-        )}
         <input
           ref={inputRef}
           id={id}
@@ -110,8 +98,20 @@ export function NumberField({
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
         />
-        {suffix && (
-          <span className="flex shrink-0 items-center border-l border-line bg-raised text-[0.95rem] text-muted">
+        {(currency || suffix) && (
+          <span className="flex shrink-0 items-stretch border-l border-line bg-raised text-[0.95rem] text-muted">
+            {currency && (
+              <span
+                className={`flex cursor-text items-center pl-3 select-none ${suffix ? "-mr-1.5" : "pr-3"}`}
+                aria-hidden="true"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  inputRef.current?.focus();
+                }}
+              >
+                {currency}
+              </span>
+            )}
             {suffix}
           </span>
         )}
@@ -135,7 +135,7 @@ export function NumberField({
 
 /** Static unit text for a NumberField suffix. */
 export function UnitText({ children }: { children: ReactNode }) {
-  return <span className="px-3">{children}</span>;
+  return <span className="flex items-center px-3 whitespace-nowrap">{children}</span>;
 }
 
 export interface Option<T extends string> {
@@ -155,19 +155,28 @@ export function InlineUnitSelect<T extends string>({
   options: readonly Option<T>[];
   onChange: (value: T) => void;
 }) {
+  // The select lies invisibly over its label: alone, it would be as wide as its longest option.
   return (
-    <select
-      aria-label={label}
-      className="select-arrow h-full cursor-pointer bg-raised py-0 pr-9 pl-3 text-base text-ink sm:text-[0.95rem] outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-      value={value}
-      onChange={(e) => onChange(e.target.value as T)}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <span className="relative flex has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-[-2px]">
+      <span
+        aria-hidden="true"
+        className="select-arrow flex items-center pr-9 pl-3 whitespace-nowrap text-ink"
+      >
+        {options.find((o) => o.value === value)?.label}
+      </span>
+      <select
+        aria-label={label}
+        className="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0"
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </span>
   );
 }
 

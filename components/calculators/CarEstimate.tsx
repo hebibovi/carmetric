@@ -15,7 +15,6 @@ import {
 } from "@/lib/conversions/units";
 import { AZN_FUEL_PRICES } from "@/lib/constants/fuel-prices";
 import { ROADS_FROM_BAKU } from "@/lib/constants/roads";
-import { formatNumber } from "@/lib/formatting/format";
 import { type DrivingMix, type Vehicle, vehicleName } from "@/lib/vehicles/catalog";
 import {
   CheckboxField,
@@ -25,6 +24,7 @@ import {
   UnitText,
 } from "@/components/forms/fields";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
+import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useFormatters } from "./useFormatters";
 import { DISTANCE_OPTIONS, PRICE_VOLUME_OPTIONS, VOLUME_SHORT } from "./shared";
 import { CatalogNote, VehiclePicker } from "./VehiclePicker";
@@ -83,6 +83,20 @@ export function CarEstimate() {
     form.setValue("fuelPrice", "");
   }
 
+  // Also cleared when the currency changes, as it is a manat price.
+  const pickPrice = (pricePerLitre: number) => {
+    setPriceSource("suggested");
+    form.fill("fuelPrice", fromPricePerLitre(pricePerLitre, vol));
+  };
+  // A suggested price follows the car: diesel for diesel cars, otherwise AI-92.
+  const selectVehicle = (v: Vehicle | null) => {
+    setVehicle(v);
+    if (!v || v.fuel === "electric" || priceSource !== "suggested") return;
+    if ((v.fuel === "diesel") === (vehicle?.fuel === "diesel")) return;
+    const id = v.fuel === "diesel" ? "diesel" : "ai92";
+    pickPrice(AZN_FUEL_PRICES.items.find((g) => g.id === id)!.pricePerLitre);
+  };
+
   const distance = numbers.distance === undefined ? undefined : numbers.distance * (back ? 2 : 1);
   const outcome = useMemo(
     () =>
@@ -139,7 +153,7 @@ export function CarEstimate() {
           onSubmit={(e) => e.preventDefault()}
           noValidate
         >
-          <VehiclePicker wide example={EXAMPLE_CAR} onSelect={setVehicle} />
+          <VehiclePicker wide example={EXAMPLE_CAR} onSelect={selectVehicle} />
           <div className="field-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <NumberField
               label={t("Distance")}
@@ -161,7 +175,7 @@ export function CarEstimate() {
               <NumberField
                 label={t("Electricity price")}
                 optionalLabel=""
-                prefix={f.symbol}
+                currency={f.symbol}
                 value={form.values.electricityPrice}
                 onChange={(v) => form.setValue("electricityPrice", v)}
                 error={priceError}
@@ -171,13 +185,21 @@ export function CarEstimate() {
               <NumberField
                 label={t("Fuel price")}
                 optionalLabel=""
-                prefix={f.symbol}
+                currency={f.symbol}
                 value={form.values.fuelPrice}
                 onChange={(v) => {
                   setPriceSource("own");
                   form.setValue("fuelPrice", v);
                 }}
                 error={priceError}
+                shortcuts={
+                  inManat && (
+                    <FuelPriceButtons
+                      pricePerLitre={price === undefined ? undefined : toPricePerLitre(price, vol)}
+                      onPick={pickPrice}
+                    />
+                  )
+                }
                 suffix={
                   <InlineUnitSelect
                     label={t("Fuel price unit")}
@@ -197,27 +219,7 @@ export function CarEstimate() {
               />
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-            <CheckboxField label={t("Include the way back")} checked={back} onChange={setBack} />
-            {inManat && !electric && (
-              <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-                <span>{t("Azerbaijan, {year}:", { year: AZN_FUEL_PRICES.asOf })}</span>
-                {AZN_FUEL_PRICES.items.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setPriceSource("own");
-                      form.fill("fuelPrice", fromPricePerLitre(p.pricePerLitre, vol));
-                    }}
-                    className="min-h-9 rounded-[var(--radius-control)] border border-line-strong px-3 text-ink hover:border-focus"
-                  >
-                    {t(p.label)} {formatNumber(p.pricePerLitre, 2, f.locale, 2)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <CheckboxField label={t("Include the way back")} checked={back} onChange={setBack} />
         </form>
 
         <div

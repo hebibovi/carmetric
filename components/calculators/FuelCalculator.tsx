@@ -2,7 +2,14 @@
 
 import { useMemo } from "react";
 import { calculateFuel, type FuelField } from "@/lib/calculations/fuel";
-import { fromLitres, UNIT_LABELS, unitDefaultsFor, fromLPer100Km } from "@/lib/conversions/units";
+import {
+  fromPricePerLitre,
+  toPricePerLitre,
+  fromLitres,
+  UNIT_LABELS,
+  unitDefaultsFor,
+  fromLPer100Km,
+} from "@/lib/conversions/units";
 import { CalculatorFormSection, InlineUnitSelect, NumberField } from "@/components/forms/fields";
 import {
   EmptyResultState,
@@ -16,6 +23,7 @@ import {
 import { CalculatorShell } from "./CalculatorShell";
 import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
+import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useFormatters } from "./useFormatters";
 import { useT } from "@/lib/i18n/client";
 import type { MsgKey } from "@/lib/i18n/translate";
@@ -156,7 +164,20 @@ export function FuelCalculator() {
             <NumberField
               label={t("Fuel price")}
               required
-              prefix={f.symbol}
+              currency={f.symbol}
+              shortcuts={
+                f.currency === "AZN" && (
+                  <FuelPriceButtons
+                    pricePerLitre={
+                      numbers.fuelPrice === undefined
+                        ? undefined
+                        : toPricePerLitre(numbers.fuelPrice, vol)
+                    }
+                    onPick={(p) => form.fill("fuelPrice", fromPricePerLitre(p, vol))}
+                  />
+                )
+              }
+
               value={form.values.fuelPrice}
               onChange={(v) => form.setValue("fuelPrice", v)}
               onBlur={() => form.touch("fuelPrice")}

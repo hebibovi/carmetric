@@ -98,7 +98,7 @@ export function LoanCalculator() {
     error: errors[name],
     warning: warnings[name],
   });
-  const money = { prefix: f.symbol };
+  const money = { currency: f.symbol };
 
   const copyText =
     ready && r
@@ -178,7 +178,7 @@ export function LoanCalculator() {
               suffix={<UnitText>{t("months")}</UnitText>}
               shortcuts={
                 <div
-                  className="flex flex-wrap gap-1.5"
+                  className="grid grid-cols-7 gap-1"
                   role="group"
                   aria-label={t("Common loan terms")}
                 >
@@ -188,7 +188,7 @@ export function LoanCalculator() {
                       type="button"
                       aria-pressed={form.values.termMonths === String(months)}
                       onClick={() => form.setValue("termMonths", String(months))}
-                      className="h-10 min-w-11 rounded-[var(--radius-control)] border border-control px-2.5 text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
+                      className="h-10 rounded-[var(--radius-control)] border border-control text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
                     >
                       {months}
                     </button>

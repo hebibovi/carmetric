@@ -274,7 +274,7 @@ export function MaintenanceCalculator() {
                   )}
                   <NumberField
                     label={basis === "annual" ? t("Amount per year") : t("Cost each time")}
-                    prefix={f.symbol}
+                    currency={f.symbol}
                     optionalLabel=""
                     hint={item.hint && t(item.hint)}
                     {...field(`${item.id}.cost`)}

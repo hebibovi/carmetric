@@ -6,8 +6,8 @@
 export const AZN_FUEL_PRICES = {
   asOf: "2026",
   items: [
-    { id: "ai92", label: "AI-92", pricePerLitre: 1.15 },
-    { id: "ai95", label: "AI-95 (approx.)", pricePerLitre: 1.6 },
-    { id: "diesel", label: "Diesel", pricePerLitre: 1.1 },
+    { id: "ai92", label: "AI-92", pricePerLitre: 1.15, approximate: false },
+    { id: "ai95", label: "AI-95", pricePerLitre: 1.6, approximate: true },
+    { id: "diesel", label: "Diesel", pricePerLitre: 1.1, approximate: false },
   ],
 } as const;

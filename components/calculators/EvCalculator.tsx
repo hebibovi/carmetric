@@ -2,7 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { calculateEv, type EvField, type EvPricingMode } from "@/lib/calculations/ev";
-import { fromKm, UNIT_LABELS, unitDefaultsFor, fromKWhPer100Km } from "@/lib/conversions/units";
+import {
+  fromPricePerLitre,
+  toPricePerLitre,
+  fromKm,
+  UNIT_LABELS,
+  unitDefaultsFor,
+  fromKWhPer100Km,
+} from "@/lib/conversions/units";
 
 import {
   CalculatorFormSection,
@@ -25,6 +32,7 @@ import {
 import { CalculatorShell } from "./CalculatorShell";
 import { VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
+import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useFormatters } from "./useFormatters";
 import { useT } from "@/lib/i18n/client";
 import { inline } from "@/lib/i18n/markdown";
@@ -281,25 +289,25 @@ export function EvCalculator() {
               <NumberField
                 label={t("Price per kWh")}
                 required
-                prefix={f.symbol}
+                currency={f.symbol}
                 {...field("pricePerKWh")}
-                suffix={<UnitText>{`/${t("kWh")}`}</UnitText>}
+                suffix={<UnitText>{t("per kWh")}</UnitText>}
               />
             ) : (
               <>
                 <NumberField
                   label={t("Home price per kWh")}
                   required
-                  prefix={f.symbol}
+                  currency={f.symbol}
                   {...field("homePrice")}
-                  suffix={<UnitText>{`/${t("kWh")}`}</UnitText>}
+                  suffix={<UnitText>{t("per kWh")}</UnitText>}
                 />
                 <NumberField
                   label={t("Public price per kWh")}
                   required
-                  prefix={f.symbol}
+                  currency={f.symbol}
                   {...field("publicPrice")}
-                  suffix={<UnitText>{`/${t("kWh")}`}</UnitText>}
+                  suffix={<UnitText>{t("per kWh")}</UnitText>}
                 />
                 <NumberField
                   label={t("Share charged at home")}
@@ -341,7 +349,21 @@ export function EvCalculator() {
                 <NumberField
                   label={t("Fuel price")}
                   required
-                  prefix={f.symbol}
+                  currency={f.symbol}
+                  shortcuts={
+                    f.currency === "AZN" && (
+                      <FuelPriceButtons
+                        pricePerLitre={
+                          numbers.fuelPrice === undefined
+                            ? undefined
+                            : toPricePerLitre(numbers.fuelPrice, units.fuelPriceVolume)
+                        }
+                        onPick={(p) =>
+                          form.fill("fuelPrice", fromPricePerLitre(p, units.fuelPriceVolume))
+                        }
+                      />
+                    )
+                  }
                   {...field("fuelPrice")}
                   suffix={
                     <InlineUnitSelect

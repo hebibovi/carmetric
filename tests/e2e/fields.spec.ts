@@ -56,6 +56,72 @@ test("focus is clearly visible in the light theme", async ({ page }) => {
 test("clicking the currency symbol focuses the field", async ({ page }) => {
   await page.goto("/en/auto-loan-calculator/");
   const input = page.getByLabel("Vehicle price");
-  await input.locator("xpath=preceding-sibling::span").click();
+  await input.locator("xpath=following-sibling::span/span").click();
   await expect(input).toBeFocused();
+});
+
+test("numbers start at the same place in money and other fields", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", ...CALCULATORS.map((c) => c.href)]) {
+      await page.goto(localePath("az", path));
+      const insets = await page.locator("main form input[inputmode]").evaluateAll((els) =>
+        els.map((el) => {
+          const box = el.parentElement!.getBoundingClientRect();
+          return Math.round(el.getBoundingClientRect().left - box.left);
+        }),
+      );
+      expect(new Set(insets).size, `${path} at ${width}`).toBe(1);
+      const clipped = await page
+        .locator("main form input[inputmode]")
+        .evaluateAll(
+          (els) =>
+            els.filter((el) => el.parentElement!.scrollWidth > el.parentElement!.clientWidth)
+              .length,
+        );
+      expect(clipped, `${path} at ${width}`).toBe(0);
+    }
+  }
+});
+
+test("fuel type buttons fill in the price", async ({ page }) => {
+  for (const path of ["/", "/fuel-cost-calculator"]) {
+    await page.goto(localePath("az", path));
+    const price = page.getByLabel("Yanacaq qiyməti", { exact: true });
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    for (const [name, value] of [
+      ["Aİ-92", "1,15"],
+      ["Aİ-95", "1,6"],
+      ["Dizel", "1,1"],
+    ]) {
+      await button(name).click();
+      await expect(price).toHaveValue(value);
+      await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+    }
+    // A price of one's own belongs to no button.
+    await price.fill("2");
+    await expect(button("Dizel")).toHaveAttribute("aria-pressed", "false");
+  }
+  // The prices are in manat, so other currencies get no buttons.
+  await page.getByRole("banner").getByLabel("Valyuta").selectOption("EUR");
+  await expect(page.getByRole("button", { name: "Aİ-92" })).toHaveCount(0);
+});
+
+test("the suggested price follows a diesel car, but a typed price stays", async ({ page }) => {
+  await page.goto("/az/");
+  const price = page.getByLabel("Yanacaq qiyməti", { exact: true });
+  const pick = async (make: string, model: string, year: string, engine: RegExp) => {
+    await page.getByLabel("Marka", { exact: true }).selectOption({ label: make });
+    await page.getByLabel("Model", { exact: true }).selectOption({ label: model });
+    await page.getByLabel("İl", { exact: true }).selectOption({ label: year });
+    const select = page.getByLabel("Mühərrik", { exact: true });
+    const label = (await select.locator("option").allTextContents()).find((o) => engine.test(o));
+    await select.selectOption({ label });
+  };
+  await expect(price).toHaveValue("1,15");
+  await pick("Volkswagen", "Jetta", "2014", /dizel/i);
+  await expect(price).toHaveValue("1,1");
+  await price.fill("2");
+  await pick("Toyota", "Camry", "2020", /2\.5/);
+  await expect(price).toHaveValue("2");
 });

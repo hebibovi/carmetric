@@ -99,10 +99,10 @@ export function NumberField({
           onBlur={onBlur}
         />
         {(currency || suffix) && (
-          <span className="flex shrink-0 items-stretch border-l border-line bg-raised text-[0.95rem] text-muted">
+          <span className="unit-box relative flex shrink-0 items-stretch gap-1.5 border-l border-line bg-raised px-3 text-[0.95rem] text-muted">
             {currency && (
               <span
-                className={`flex cursor-text items-center pl-3 select-none ${suffix ? "-mr-1.5" : "pr-3"}`}
+                className="flex cursor-text items-center select-none"
                 aria-hidden="true"
                 onPointerDown={(e) => {
                   e.preventDefault();
@@ -135,7 +135,7 @@ export function NumberField({
 
 /** Static unit text for a NumberField suffix. */
 export function UnitText({ children }: { children: ReactNode }) {
-  return <span className="flex items-center px-3 whitespace-nowrap">{children}</span>;
+  return <span className="flex items-center whitespace-nowrap">{children}</span>;
 }
 
 export interface Option<T extends string> {
@@ -155,12 +155,13 @@ export function InlineUnitSelect<T extends string>({
   options: readonly Option<T>[];
   onChange: (value: T) => void;
 }) {
-  // The select lies invisibly over its label: alone, it would be as wide as its longest option.
+  // The select lies invisibly over the whole unit box, currency included. That way the focus
+  // ring and the list line up with the box, which stays as wide as the chosen unit.
   return (
-    <span className="relative flex has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-[-2px]">
+    <>
       <span
         aria-hidden="true"
-        className="select-arrow flex items-center pr-9 pl-3 whitespace-nowrap text-ink"
+        className="select-arrow -mr-3 flex items-center pr-9 whitespace-nowrap text-ink"
       >
         {options.find((o) => o.value === value)?.label}
       </span>
@@ -176,7 +177,7 @@ export function InlineUnitSelect<T extends string>({
           </option>
         ))}
       </select>
-    </span>
+    </>
   );
 }
 
@@ -258,7 +259,7 @@ export function SegmentedUnitControl<T extends string>({
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[4px] px-3.5 py-2 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[4px] px-3.5 py-2 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus ${
                 checked ? "bg-accent font-semibold text-on-accent" : "text-muted hover:text-ink"
               }`}
             >

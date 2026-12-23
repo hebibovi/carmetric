@@ -125,3 +125,26 @@ test("the suggested price follows a diesel car, but a typed price stays", async 
   await pick("Toyota", "Camry", "2020", /2\.5/);
   await expect(price).toHaveValue("2");
 });
+
+test("the unit list and its focus ring cover the whole unit box", async ({ page }) => {
+  for (const locale of LOCALES) {
+    for (const path of ["/", ...CALCULATORS.map((c) => c.href)]) {
+      await page.goto(localePath(locale, path));
+      const wrong = await page.locator(".unit-box").evaluateAll((boxes) =>
+        boxes.flatMap((box) => {
+          const b = box.getBoundingClientRect();
+          const parts = [...box.querySelectorAll(":scope > span")].map((s) =>
+            s.getBoundingClientRect(),
+          );
+          const overlap = parts.slice(1).some((p, i) => p.left < parts[i].right);
+          const outside = parts.some((p) => p.left < b.left || p.right > b.right + 0.5);
+          const select = box.querySelector("select")?.getBoundingClientRect();
+          // The box's left border is not part of the select.
+          const uneven = select && Math.abs(select.width - b.width) > 1.5;
+          return overlap || outside || uneven ? [(box as HTMLElement).innerText] : [];
+        }),
+      );
+      expect(wrong, `${locale} ${path}`).toEqual([]);
+    }
+  }
+});

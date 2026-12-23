@@ -131,9 +131,18 @@ body {
   color: var(--on-accent);
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+/* In a layer, so that fields with a ring of their own can turn this one off. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  summary {
+    border-radius: 6px;
+  }
+  summary:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 /* One arrow for every select, instead of a different one per browser. */
@@ -161,6 +170,14 @@ body {
   .field-grid > .field > :first-child {
     align-self: end;
   }
+}
+
+.unit-box {
+  border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0;
+}
+.unit-box:has(select:focus) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .checkbox {

@@ -397,23 +397,13 @@ export const ru: Dictionary = {
   Price: "Цена",
   "Fuel Cost Calculator": "Калькулятор стоимости топлива",
   "Fuel Calculator": "Калькулятор топлива",
-  "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.":
-    "Количество и стоимость топлива на любое расстояние: л/100 км, км/л или MPG США.",
   "Auto Loan Calculator": "Калькулятор автокредита",
   "Auto Loan": "Кредит на авто",
-  "Monthly payment, total interest and payoff with extra payments.":
-    "Ежемесячный платёж, проценты и досрочное погашение.",
   "Car Maintenance Cost Calculator": "Калькулятор расходов на обслуживание",
-  "Annual and monthly budget from your own service costs and intervals.":
-    "Годовой и месячный бюджет по вашим ценам и интервалам.",
   "EV Charging Cost Calculator": "Калькулятор стоимости зарядки электромобиля",
   "EV Calculator": "Калькулятор электромобиля",
-  "Charging cost with losses, home/public split and a petrol comparison.":
-    "Стоимость зарядки с потерями, ценами дома и на станциях и сравнением с бензином.",
   "Car Customs Calculator (Azerbaijan)": "Калькулятор растаможки автомобиля (Азербайджан)",
   "Customs Calculator": "Таможенный калькулятор",
-  "Import duty, excise, VAT and fees by engine size, age and fuel type, in manat.":
-    "Пошлина, акциз, НДС и сборы по объёму двигателя, возрасту и типу топлива, в манатах.",
   About: "О проекте",
   Privacy: "Конфиденциальность",
   Disclaimer: "Отказ от ответственности",

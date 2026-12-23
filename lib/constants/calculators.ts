@@ -10,7 +10,6 @@ export interface CalculatorMeta {
   title: MsgKey;
   /** One word for the tabs at the top of the page. */
   tab: MsgKey;
-  summary: MsgKey;
 }
 
 export const CALCULATORS: readonly CalculatorMeta[] = [
@@ -20,7 +19,6 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Fuel Cost Calculator",
     title: "Fuel Calculator",
     tab: "Fuel",
-    summary: "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.",
   },
   {
     id: "loan",
@@ -28,7 +26,6 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Auto Loan Calculator",
     title: "Auto Loan",
     tab: "Loan",
-    summary: "Monthly payment, total interest and payoff with extra payments.",
   },
   {
     id: "maintenance",
@@ -36,7 +33,6 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Car Maintenance Cost Calculator",
     title: "Maintenance",
     tab: "Maintenance",
-    summary: "Annual and monthly budget from your own service costs and intervals.",
   },
   {
     id: "ev",
@@ -44,7 +40,6 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "EV Charging Cost Calculator",
     title: "EV Calculator",
     tab: "Electric car",
-    summary: "Charging cost with losses, home/public split and a petrol comparison.",
   },
   {
     id: "customs",
@@ -52,7 +47,6 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Car Customs Calculator (Azerbaijan)",
     title: "Customs Calculator",
     tab: "Customs",
-    summary: "Import duty, excise, VAT and fees by engine size, age and fuel type, in manat.",
   },
 ] as const;
 

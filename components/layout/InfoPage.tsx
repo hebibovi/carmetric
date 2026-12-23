@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { getInfo, type InfoId } from "@/content/info";
-import { CALCULATORS } from "@/lib/constants/calculators";
-import { LocaleLink } from "@/lib/i18n/client";
 import type { Locale } from "@/lib/i18n/config";
-import { getT } from "@/lib/i18n/dictionaries";
 import { inline, md } from "@/lib/i18n/markdown";
 import { pageMetadata } from "@/lib/seo";
 import { ClearSavedData } from "./ClearSavedData";
@@ -21,19 +18,7 @@ export function infoMetadata(id: InfoId, locale: Locale): Metadata {
 
 export function InfoPage({ id, locale }: { id: InfoId; locale: Locale }) {
   const { title, lead, body } = getInfo(id, locale);
-  const t = getT(locale);
-  const slots = {
-    clearData: <ClearSavedData />,
-    calculators: (
-      <ul>
-        {CALCULATORS.map((c) => (
-          <li key={c.id}>
-            <LocaleLink href={c.href}>{t(c.name)}</LocaleLink> — {t(c.summary)}
-          </li>
-        ))}
-      </ul>
-    ),
-  };
+  const slots = { clearData: <ClearSavedData /> };
   return (
     <>
       <PageBand title={title} />

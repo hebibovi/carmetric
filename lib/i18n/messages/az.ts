@@ -396,23 +396,13 @@ export const az = {
   Price: "Qiymət",
   "Fuel Cost Calculator": "Yanacaq xərci kalkulyatoru",
   "Fuel Calculator": "Yanacaq kalkulyatoru",
-  "Fuel quantity and cost for any distance, in L/100 km, km/L or US MPG.":
-    "İstənilən məsafə üçün yanacaq miqdarı və xərci: L/100 km, km/L və ya ABŞ MPG-si.",
   "Auto Loan Calculator": "Avtokredit kalkulyatoru",
   "Auto Loan": "Avtomobil krediti",
-  "Monthly payment, total interest and payoff with extra payments.":
-    "Aylıq ödəniş, cəmi faiz və əlavə ödənişlə bağlanma müddəti.",
   "Car Maintenance Cost Calculator": "Texniki xidmət xərci kalkulyatoru",
-  "Annual and monthly budget from your own service costs and intervals.":
-    "Öz servis qiymətləriniz və intervallarınız əsasında illik və aylıq büdcə.",
   "EV Charging Cost Calculator": "Elektromobil doldurma xərci kalkulyatoru",
   "EV Calculator": "Elektromobil kalkulyatoru",
-  "Charging cost with losses, home/public split and a petrol comparison.":
-    "İtkilər, ev və stansiya qiyməti nəzərə alınan doldurma xərci və benzinlə müqayisə.",
   "Car Customs Calculator (Azerbaijan)": "Avtomobilin gömrük kalkulyatoru (Azərbaycan)",
   "Customs Calculator": "Gömrük kalkulyatoru",
-  "Import duty, excise, VAT and fees by engine size, age and fuel type, in manat.":
-    "Mühərrik həcminə, yaşına və yanacaq növünə görə idxal rüsumu, aksiz, ƏDV və yığımlar, manatla.",
   About: "Haqqımızda",
   Privacy: "Məxfilik",
   Disclaimer: "Məsuliyyətdən imtina",

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { calculateLoan, type LoanField, SUGGESTED_TERMS } from "@/lib/calculations/loan";
+import { RangeSlider } from "@/components/forms/RangeSlider";
 import { CalculatorFormSection, NumberField, UnitText } from "@/components/forms/fields";
 import {
   BreakdownList,
@@ -171,23 +172,16 @@ export function LoanCalculator() {
               {...field("termMonths")}
               suffix={<UnitText>{t("months")}</UnitText>}
               shortcuts={
-                <div
-                  className="grid grid-cols-7 gap-1"
-                  role="group"
-                  aria-label={t("Common loan terms")}
-                >
-                  {SUGGESTED_TERMS.map((months) => (
-                    <button
-                      key={months}
-                      type="button"
-                      aria-pressed={form.values.termMonths === String(months)}
-                      onClick={() => form.setValue("termMonths", String(months))}
-                      className="h-10 rounded-[var(--radius-control)] border border-control text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent"
-                    >
-                      {months}
-                    </button>
-                  ))}
-                </div>
+                <RangeSlider
+                  label={t("Common loan terms")}
+                  value={numbers.termMonths}
+                  valueText={
+                    numbers.termMonths === undefined ? "—" : monthCount(numbers.termMonths, lang)
+                  }
+                  marks={SUGGESTED_TERMS}
+                  step={6}
+                  onChange={(months) => form.setValue("termMonths", String(months))}
+                />
               }
             />
           </CalculatorFormSection>

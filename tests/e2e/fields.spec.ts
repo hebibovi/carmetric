@@ -246,7 +246,7 @@ test("typing over a whole number replaces it, also when it was shown in groups",
   const price = page.getByLabel("Avtomobilin satış qiyməti");
   await price.fill("32.000");
   await page.getByLabel("İllik faiz dərəcəsi").fill("0");
-  await page.getByRole("button", { name: "12", exact: true }).click();
+  await page.getByRole("slider").click({ position: { x: 12, y: 20 } });
   await expect(page.getByTestId("result-headline")).toHaveText("2.666,67 ₼");
   await price.fill("32000");
   await price.blur();
@@ -283,4 +283,21 @@ test("a diesel car brings the diesel price", async ({ page }) => {
     "aria-pressed",
     "true",
   );
+});
+
+test("the loan term slider and its field show the same number", async ({ page }) => {
+  await page.goto("/az/auto-loan-calculator/");
+  const slider = page.getByRole("slider");
+  const term = page.getByLabel("Kreditin müddəti", { exact: true });
+  await slider.fill("48");
+  await expect(term).toHaveValue("48");
+  await slider.press("ArrowRight");
+  await expect(term).toHaveValue("54");
+  // A typed term need not be one of the slider's, and stays as typed.
+  await term.fill("120");
+  await expect(slider).toHaveValue("84");
+  await expect(term).toHaveValue("120");
+  await page.getByText("36", { exact: true }).click();
+  await expect(term).toHaveValue("36");
+  await expect(slider).toHaveValue("36");
 });

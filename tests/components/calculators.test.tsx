@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, within } from "@testing-library/react";
+import { fireEvent, act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FuelCalculator } from "@/components/calculators/FuelCalculator";
@@ -137,7 +137,7 @@ describe("other calculators", () => {
     render(<LoanCalculator />);
     await user.type(screen.getByLabelText("Vehicle price"), "12000");
     await user.type(screen.getByLabelText("APR"), "0");
-    await user.click(screen.getByRole("button", { name: "48" }));
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "48" } });
     expect(headline()).toBe("$250.00");
     await user.type(screen.getByLabelText("Down payment"), "2400");
     expect(headline()).toBe("$200.00");

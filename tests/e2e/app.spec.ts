@@ -113,7 +113,7 @@ test("loan: shows a clear error when down payment exceeds the price", async ({ p
   await page.getByLabel("Vehicle price", { exact: true }).fill("10000");
   await page.getByLabel("Down payment", { exact: true }).fill("15000");
   await page.getByLabel("APR", { exact: true }).fill("5");
-  await page.getByRole("button", { name: "60", exact: true }).click();
+  await page.getByRole("slider").fill("60");
   await expect(page.getByText("Down payment cannot exceed the vehicle price.")).toBeVisible();
 });
 

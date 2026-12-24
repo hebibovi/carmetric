@@ -24,12 +24,13 @@ import {
   UnitText,
 } from "@/components/forms/fields";
 import { ResultBar } from "@/components/results/ResultBar";
-import { ExcelButton, WarningList } from "@/components/results/results";
+import { ExcelButton, ShareButton, WarningList } from "@/components/results/results";
+import { CarCompare } from "./CarCompare";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
-import { DISTANCE_OPTIONS, PRICE_VOLUME_OPTIONS, VOLUME_PER, VOLUME_SHORT } from "./shared";
+import { DISTANCE_OPTIONS, lines, PRICE_VOLUME_OPTIONS, VOLUME_PER, VOLUME_SHORT } from "./shared";
 import { CatalogNote, variantLabel, VehiclePicker } from "./VehiclePicker";
 
 const FIELDS = [
@@ -171,6 +172,16 @@ export function CarEstimate() {
         : `${f.num(fromLPer100Km(r.consumption, consumptionUnit), 1)} ${t(UNIT_LABELS[consumptionUnit])}`,
     },
   ];
+
+  const shareText =
+    r && vehicle && r.cost !== undefined
+      ? lines(
+          vehicleName(vehicle),
+          `${t("Distance")}: ${f.num(distance ?? 0, 0)} ${t(units.distance)}`,
+          `${t(r.electric ? "Electricity" : "Fuel")}: ${used}`,
+          `${t(r.electric ? "Electricity cost" : "Fuel cost")}: ${f.money(r.cost)}`,
+        )
+      : null;
 
   const sheet = () => ({
     title: "CarMetric",
@@ -329,7 +340,7 @@ export function CarEstimate() {
         )}
         <div
           ref={resultRef}
-          className="border-t border-line p-5 sm:px-8 sm:py-6"
+          className="border-t border-line bg-tint p-5 sm:px-8 sm:py-6"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -357,7 +368,8 @@ export function CarEstimate() {
                     </div>
                   ))}
                 </dl>
-                <div className="sm:ml-auto">
+                <div className="flex gap-2 sm:ml-auto">
+                  <ShareButton text={shareText} />
                   <ExcelButton sheet={sheet} calculator="car" />
                 </div>
               </div>
@@ -387,7 +399,20 @@ export function CarEstimate() {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 px-5 pb-5 sm:px-8 sm:pb-6">
+        {r?.cost !== undefined && vehicle && price !== undefined && (
+          <CarCompare
+            first={{
+              vehicle,
+              cost: r.cost,
+              price: electric ? price : toPricePerLitre(price, vol),
+              consumption: r.consumption,
+            }}
+            mix={mix}
+            distance={distance}
+            distanceUnit={units.distance}
+          />
+        )}
+        <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 px-5 py-5 border-t border-line sm:px-8">
           <CatalogNote source={vehicle?.source} />
           <p className="ml-auto text-sm">
             {t("Car not listed?")}{" "}

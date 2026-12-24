@@ -48,6 +48,7 @@ export const az: Record<InfoId, InfoContent> = {
 - **Brauzerinizdə saxlanılır:** yalnız ölçü vahidi, valyuta və dil, \`${PREFS_KEY}\` və \`${LANG_KEY}\` açarları ilə.
 - **Yoxdur:** hesab, kuki, reklam və izləmə. Analitika söndürülüb. Bu dəyişsə, əvvəlcə bu səhifədə yazılacaq.
 - **Hostinq xidməti görür:** IP ünvanı kimi standart texniki məlumatı və hansı markanın faylını yüklədiyinizi. Yazdıqlarınızı görmür.
+- **Paylaş düyməsi** nəticəni yalnız özünüz seçdiyiniz tətbiqə göndərir.
 
 {{clearData}}`,
   },

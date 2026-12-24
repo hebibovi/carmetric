@@ -21,6 +21,8 @@
   --warning: #8a5a00;
   --danger: #b3261e;
   --track: #dfe6eb;
+  /* Behind the main figure of a result. */
+  --tint: #e4edf3;
   --band: #2b506d;
   --ruler: #b9721a;
   --radius-card: 6px;
@@ -66,6 +68,7 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-track: var(--track);
+  --color-tint: var(--tint);
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
   --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
@@ -76,6 +79,26 @@
   background: #ffffff;
   color: #222b33;
   --focus: #2b506d;
+}
+
+/* More tabs that way. */
+.tab-row {
+  --fade-left: 0px;
+  --fade-right: 0px;
+}
+.tab-row[data-fade~="left"] {
+  --fade-left: 2.5rem;
+}
+.tab-row[data-fade~="right"] {
+  --fade-right: 3.5rem;
+}
+.tab-row[data-fade] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-left) calc(100% - var(--fade-right)),
+    transparent calc(100% - min(var(--fade-right), 1.25rem))
+  );
 }
 
 html {
@@ -305,6 +328,7 @@ body {
     --accent: #000000;
     --accent-text: #000000;
     --track: #eeeeee;
+    --tint: #ffffff;
   }
   .print-hide {
     display: none !important;

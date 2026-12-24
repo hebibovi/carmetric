@@ -5,6 +5,7 @@ import type { MsgKey, Translate } from "@/lib/i18n/translate";
 import { forget, recall, remember, useKeptState } from "@/lib/storage/kept";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SelectField } from "@/components/forms/fields";
+import { SearchSelect } from "@/components/forms/SearchSelect";
 import {
   ALL_YEARS,
   CATALOG_YEARS,
@@ -213,16 +214,17 @@ export function VehiclePicker({
 
   return (
     <div
-      className={`field-grid grid grid-cols-1 gap-4 sm:grid-cols-2 ${wide ? "lg:grid-cols-4" : ""}`}
+      className={`field-grid grid grid-cols-[minmax(0,1fr)_7.75rem] gap-4 max-sm:gap-x-3 sm:grid-cols-2 ${wide ? "lg:grid-cols-4" : ""}`}
     >
-      <SelectField
+      <SearchSelect
+        className="max-sm:col-span-full"
         label={t("Make")}
         value={make}
         placeholder={t("Choose make")}
         options={MAKE_OPTIONS}
         onChange={pickMake}
       />
-      <SelectField
+      <SearchSelect
         label={t("Model")}
         value={model}
         placeholder={t(status === "loading" ? "Loading…" : "Choose model")}
@@ -243,6 +245,7 @@ export function VehiclePicker({
         onChange={(y) => pickYear(model, y)}
       />
       <SelectField
+        className="max-sm:col-span-full"
         label={t("Engine")}
         value={variant}
         placeholder={t("Choose engine")}

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { CALCULATORS } from "../../lib/constants/calculators";
 import { LOCALES, localePath } from "../../lib/i18n/config";
+import { pick } from "./pick";
 
 for (const locale of LOCALES) {
   test(`neighbouring fields stay level (${locale})`, async ({ page }) => {
@@ -110,19 +111,19 @@ test("fuel type buttons fill in the price", async ({ page }) => {
 test("the suggested price follows a diesel car, but a typed price stays", async ({ page }) => {
   await page.goto("/az/");
   const price = page.getByLabel("Yanacaq qiyməti", { exact: true });
-  const pick = async (make: string, model: string, year: string, engine: RegExp) => {
-    await page.getByLabel("Marka", { exact: true }).selectOption({ label: make });
-    await page.getByLabel("Model", { exact: true }).selectOption({ label: model });
+  const pickCar = async (make: string, model: string, year: string, engine: RegExp) => {
+    await pick(page.getByLabel("Marka", { exact: true }), make);
+    await pick(page.getByLabel("Model", { exact: true }), model);
     await page.getByLabel("İl", { exact: true }).selectOption({ label: year });
     const select = page.getByLabel("Mühərrik", { exact: true });
     const label = (await select.locator("option").allTextContents()).find((o) => engine.test(o));
     await select.selectOption({ label });
   };
   await expect(price).toHaveValue("1,15");
-  await pick("Volkswagen", "Jetta", "2014", /dizel/i);
+  await pickCar("Volkswagen", "Jetta", "2014", /dizel/i);
   await expect(price).toHaveValue("1,1");
   await price.fill("2");
-  await pick("Toyota", "Camry", "2020", /2\.5/);
+  await pickCar("Toyota", "Camry", "2020", /2\.5/);
   await expect(price).toHaveValue("2");
 });
 
@@ -249,7 +250,7 @@ test("typing over a whole number replaces it, also when it was shown in groups",
   await expect(page.getByTestId("result-headline")).toHaveText("2.666,67 ₼");
   await price.fill("32000");
   await price.blur();
-  await expect(price).toHaveValue(/^32\s000$/);
+  await expect(price).toHaveValue("32.000");
   await price.fill("24000");
   await expect(price).toHaveValue("24000");
   await price.blur();
@@ -269,14 +270,14 @@ test("typing over a whole number replaces it, also when it was shown in groups",
 test("a diesel car brings the diesel price", async ({ page }) => {
   await page.goto("/az/fuel-cost-calculator/");
   await page.locator("details summary").first().click();
-  await page.getByLabel("Marka").selectOption("BMW");
-  await page.getByLabel("Model").selectOption("116d");
+  await pick(page.getByLabel("Marka"), "BMW");
+  await pick(page.getByLabel("Model"), "116d");
   await expect(page.getByRole("button", { name: "Dizel", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await page.getByLabel("Marka").selectOption("Changan");
-  await page.getByLabel("Model").selectOption("UNI-Z");
+  await pick(page.getByLabel("Marka"), "Changan");
+  await pick(page.getByLabel("Model"), "UNI-Z");
   await page.getByLabel("Mühərrik").selectOption({ index: 1 });
   await expect(page.getByRole("button", { name: "Aİ-92", exact: true })).toHaveAttribute(
     "aria-pressed",

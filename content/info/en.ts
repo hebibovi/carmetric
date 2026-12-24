@@ -50,6 +50,7 @@ export const en: Record<InfoId, InfoContent> = {
 - **Saved in your browser:** units, currency and language only, under \`${PREFS_KEY}\` and \`${LANG_KEY}\`.
 - **No** accounts, cookies, advertising or tracking. Analytics are off. If that changes, this page will say so first.
 - **The hosting provider sees** standard technical data such as your IP address, and which car make’s file you load. It does not see what you type.
+- **The Share button** sends a result only to the app you choose.
 
 {{clearData}}`,
   },

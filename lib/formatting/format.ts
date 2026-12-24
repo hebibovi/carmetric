@@ -102,11 +102,13 @@ export function toInputString(value: number, maxDecimals = 4): string {
 }
 
 /**
- * A typed number as shown while its field is not being edited: "32000" → "32 000".
- * Shorter numbers and anything that is not a plain number stay as typed.
+ * A typed number as shown while its field is not being edited, in the same style as the
+ * results: "32000" → "32.000", "32,000" or "32 000". Anything that is not a plain number
+ * stays as typed.
  */
-export function groupDigits(raw: string): string {
-  return /^\d{5,}(?:[.,]\d*)?$/.test(raw)
-    ? raw.replace(/^\d+/, (digits) => digits.replace(/\B(?=(\d{3})+$)/g, "\u00a0"))
-    : raw;
+export function groupDigits(raw: string, locale = "en-US"): string {
+  const separator = formatNumber(1000, 0, locale).slice(1, -3);
+  const [, whole, rest] = /^(\d{4,})([.,]\d*)?$/.exec(raw) ?? [];
+  if (!whole || rest?.startsWith(separator)) return raw;
+  return whole.replace(/\B(?=(\d{3})+$)/g, separator) + (rest ?? "");
 }

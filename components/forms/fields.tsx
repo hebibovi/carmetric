@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "@/lib/i18n/client";
+import { useNumberLocale, useT } from "@/lib/i18n/client";
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { groupDigits } from "@/lib/formatting/format";
 import { InputError, InputWarning } from "./InputError";
@@ -25,6 +25,8 @@ export interface NumberFieldProps {
   required?: boolean;
   optionalLabel?: string;
   integer?: boolean;
+  /** Shown without thousands separators, e.g. an engine size. */
+  ungrouped?: boolean;
   placeholder?: string;
   name?: string;
 }
@@ -43,13 +45,14 @@ export function NumberField({
   required,
   optionalLabel,
   integer,
+  ungrouped,
   placeholder,
   name,
 }: NumberFieldProps) {
   const id = useId();
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  // Focus takes the spaces out of "32 000", which undoes the browser's selection of the number
+  // Focus takes the spaces out of "32.000", which undoes the browser's selection of the number
   // and would make typing add to it. A click places the caret, as usual.
   const clicked = useRef(false);
   useLayoutEffect(() => {
@@ -57,6 +60,7 @@ export function NumberField({
     clicked.current = false;
   }, [editing]);
   const t = useT();
+  const locale = useNumberLocale();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const warnId = `${id}-warn`;
@@ -99,7 +103,7 @@ export function NumberField({
           autoComplete="off"
           spellCheck={false}
           className={controlBase}
-          value={editing ? value : groupDigits(value)}
+          value={editing || ungrouped ? value : groupDigits(value, locale)}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-required={required || undefined}
@@ -207,6 +211,7 @@ export function SelectField<T extends string>({
   hint,
   placeholder,
   disabled,
+  className = "",
 }: {
   label: string;
   value: T;
@@ -216,10 +221,11 @@ export function SelectField<T extends string>({
   /** Shown as an unselectable first entry while `value` is empty. */
   placeholder?: string;
   disabled?: boolean;
+  className?: string;
 }) {
   const id = useId();
   return (
-    <div className="field flex min-w-0 flex-col gap-1.5">
+    <div className={`field flex min-w-0 flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="text-[0.95rem] font-medium text-ink">
         {label}
       </label>

@@ -231,6 +231,7 @@ export function CustomsCalculator() {
               <NumberField
                 label={t("Engine capacity")}
                 required
+                ungrouped
                 {...field("engineCc")}
                 suffix={<UnitText>{t("cm³")}</UnitText>}
               />
@@ -314,12 +315,12 @@ export function CustomsCalculator() {
                   : [
                       { label: t("Engine capacity"), value: `${form.values.engineCc} ${t("cm³")}` },
                     ]),
-                { label: t("Car price"), value: `${form.values.carPrice} ${priceSymbol}` },
+                { label: t("Car price"), value: `${f.num(numbers.carPrice ?? 0)} ${priceSymbol}` },
                 ...(numbers.shipping
                   ? [
                       {
                         label: t("Transport and insurance"),
-                        value: `${form.values.shipping} ${priceSymbol}`,
+                        value: `${f.num(numbers.shipping ?? 0)} ${priceSymbol}`,
                       },
                     ]
                   : []),

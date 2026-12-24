@@ -16,7 +16,7 @@ export interface ReadoutProps {
 /** The headline figure of a result: large condensed numerals. */
 export function ResultSummaryCard({ label, value, sub }: ReadoutProps) {
   return (
-    <div>
+    <div className="rounded-[var(--radius-control)] bg-tint px-4 py-3.5 print:p-0">
       <p className="text-[0.95rem] text-muted">{label}</p>
       <p
         className="tabular mt-1 text-[clamp(2.1rem,5vw,2.625rem)] leading-tight font-bold text-accent-text"
@@ -220,11 +220,35 @@ export function CopyResultButton({
             : ""}
       </span>
       {status === "failed" && (
-        <span className="text-sm text-danger" aria-hidden="true">
+        <span className="col-span-full text-sm text-danger" aria-hidden="true">
           {t("Copy failed — select and copy manually.")}
         </span>
       )}
     </>
+  );
+}
+
+/** Opens the phone's own share menu, or WhatsApp where there is none. */
+export function ShareButton({ text }: { text: string | null }) {
+  const t = useT();
+  async function share() {
+    if (!text) return;
+    const message = `${text}\n${location.origin}${location.pathname}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: message });
+        return;
+      } catch (e) {
+        // Closing the menu is not a failure.
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+  }
+  return (
+    <button type="button" className={buttonClass} disabled={!text} onClick={share}>
+      {t("Share")}
+    </button>
   );
 }
 

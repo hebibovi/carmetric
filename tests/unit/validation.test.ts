@@ -1,3 +1,4 @@
+import { searchOptions } from "@/lib/search";
 import { describe, expect, it } from "vitest";
 import { parseStrictNumber } from "@/lib/validation/parse";
 import { Validator } from "@/lib/validation/validator";
@@ -109,9 +110,13 @@ describe("formatting", () => {
     expect(formatNumber(Number.NaN)).toBe("—");
   });
   it("groups long typed numbers for reading", () => {
-    expect(groupDigits("32000")).toBe("32\u00a0000");
-    expect(groupDigits("1234567,5")).toBe("1\u00a0234\u00a0567,5");
-    for (const raw of ["1500", "0.12345", "62.137123", "12a45", "-32000", ""])
+    expect(groupDigits("32000")).toBe("32,000");
+    expect(groupDigits("1500", "az")).toBe("1.500");
+    expect(groupDigits("1234567,5", "az")).toBe("1.234.567,5");
+    expect(groupDigits("1234567,5", "ru")).toBe("1\u00a0234\u00a0567,5");
+    // The decimal mark of another language must not end up among the separators.
+    expect(groupDigits("32000.5", "az")).toBe("32000.5");
+    for (const raw of ["150", "0.12345", "62.137123", "12a45", "-32000", ""])
       expect(groupDigits(raw)).toBe(raw);
   });
   it("does not call a small share nothing", () => {
@@ -126,5 +131,21 @@ describe("formatting", () => {
   it("produces re-parseable input strings", () => {
     expect(toInputString(62.13711922373339)).toBe("62.1371");
     expect(parseStrictNumber(toInputString(1234567.891)).kind).toBe("number");
+  });
+});
+
+describe("searchOptions", () => {
+  const options = ["Camry", "Camry Hybrid", "UNI-K", "GLC63 AMG", "Citroën"].map((label) => ({
+    label,
+  }));
+  const search = (query: string) => searchOptions(options, query).map((o) => o.label);
+  it("finds names whatever the spelling, best match first", () => {
+    expect(search("uni k")).toEqual(["UNI-K"]);
+    expect(search("unık")).toEqual(["UNI-K"]);
+    expect(search("hybrid cam")).toEqual(["Camry Hybrid"]);
+    expect(search("camry")).toEqual(["Camry", "Camry Hybrid"]);
+    expect(search("citroen")).toEqual(["Citroën"]);
+    expect(search("  ")).toHaveLength(5);
+    expect(search("volvo")).toEqual([]);
   });
 });

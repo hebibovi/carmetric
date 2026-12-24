@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { CALCULATORS, INFO_PAGES } from "../../lib/constants/calculators";
 import { LOCALES, localePath } from "../../lib/i18n/config";
+import { pick } from "./pick";
 
 /** Every page in every language. The tests below use the English pages unless noted. */
 const PATHS = ["/", ...CALCULATORS.map((c) => c.href), ...INFO_PAGES.map((p) => p.href)];
@@ -46,8 +47,8 @@ test("home estimate: distance and car model give fuel used and cost", async ({ p
   await setMetricUsd(page);
   await page.goto("/en");
   await page.getByLabel("Distance", { exact: true }).fill("100");
-  await page.getByLabel("Make").selectOption("Toyota");
-  await page.getByLabel("Model").selectOption("Camry");
+  await pick(page.getByLabel("Make"), "Toyota");
+  await pick(page.getByLabel("Model"), "Camry");
   await page.getByLabel("Year").selectOption("2015");
   await page.getByLabel("Engine").selectOption({ index: 1 });
   const car = page.getByRole("region", { name: "How much will your car use?" });
@@ -55,7 +56,7 @@ test("home estimate: distance and car model give fuel used and cost", async ({ p
   await expect(car).toContainText("Add a price");
   await page.getByLabel("Fuel price", { exact: true }).fill("2");
   await expect(car).toContainText(/\$1[6-9]\.\d{2}/);
-  await page.getByLabel("Make").selectOption("Honda");
+  await pick(page.getByLabel("Make"), "Honda");
   await expect(page.getByTestId("estimate-used")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -64,8 +65,8 @@ test("fuel: choosing a car fills in the consumption", async ({ page }) => {
   await setMetricUsd(page);
   await page.goto("/en/fuel-cost-calculator");
   await page.getByText("Don’t know your consumption? Find your car").click();
-  await page.getByLabel("Make").selectOption("Toyota");
-  await page.getByLabel("Model").selectOption("Prius");
+  await pick(page.getByLabel("Make"), "Toyota");
+  await pick(page.getByLabel("Model"), "Prius");
   await page.getByLabel("Year").selectOption("2010");
   await expect(page.getByLabel("Fuel consumption", { exact: true })).toHaveValue("4.7");
 });
@@ -162,15 +163,15 @@ test("a Chinese car: declared figure, or the reader’s own", async ({ page }) =
   await page.goto("/az");
   const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
   await car.getByLabel("Məsafə", { exact: true }).fill("100");
-  await car.getByLabel("Marka").selectOption("BYD");
+  await pick(car.getByLabel("Marka"), "BYD");
   // One entry, so the year and the engine are chosen at once.
-  await car.getByLabel("Model").selectOption("Destroyer 05");
+  await pick(car.getByLabel("Model"), "Destroyer 05");
   await expect(page.getByTestId("estimate-used")).toHaveText("4,6 L");
   await expect(car).toContainText("Elan edilmiş göstərici");
   await expect(car).toContainText("5,29");
 
-  await car.getByLabel("Marka").selectOption("Changan");
-  await car.getByLabel("Model").selectOption("UNI-S");
+  await pick(car.getByLabel("Marka"), "Changan");
+  await pick(car.getByLabel("Model"), "UNI-S");
   await car.getByLabel("Mühərrik").selectOption("benzin");
   await expect(page.getByTestId("estimate-used")).toHaveCount(0);
   await car.getByLabel("Sərfiyyat", { exact: true }).fill("500");
@@ -183,12 +184,12 @@ test("a Chinese car: declared figure, or the reader’s own", async ({ page }) =
 test("the calculators list every car, also those without a figure", async ({ page }) => {
   await page.goto("/az/fuel-cost-calculator");
   await page.locator("details summary").first().click();
-  await page.getByLabel("Marka").selectOption("Changan");
-  await page.getByLabel("Model").selectOption("UNI-Z");
+  await pick(page.getByLabel("Marka"), "Changan");
+  await pick(page.getByLabel("Model"), "UNI-Z");
   await page.getByLabel("Mühərrik").selectOption("1.5 L, 4 silindr, turbo");
   const own = page.getByLabel("Yanacaq sərfiyyatı", { exact: true });
   await expect(own).toHaveValue("7,1");
-  await page.getByLabel("Model").selectOption("UNI-S");
+  await pick(page.getByLabel("Model"), "UNI-S");
   await page.getByLabel("Mühərrik").selectOption("benzin");
   await expect(page.getByText("Bu avtomobilin göstəricisi bizdə yoxdur")).toBeVisible();
   // The figure of the car chosen before does not stay behind.
@@ -196,8 +197,8 @@ test("the calculators list every car, also those without a figure", async ({ pag
 
   await page.goto("/az/ev-charging-cost");
   await page.locator("details summary").first().click();
-  await page.getByLabel("Marka").selectOption("BYD");
-  await page.getByLabel("Model").selectOption("Dolphin");
+  await pick(page.getByLabel("Marka"), "BYD");
+  await pick(page.getByLabel("Model"), "Dolphin");
   await page.getByLabel("Məsafə", { exact: true }).fill("100");
   await page.getByLabel("1 kVt·saat qiyməti").fill("1");
   // Test data already include the charging losses; a figure from the car itself does not.
@@ -206,7 +207,7 @@ test("the calculators list every car, also those without a figure", async ({ pag
   await page.getByLabel("Elektromobilin sərfiyyatı").fill("18");
   await expect(page.getByTestId("result-headline")).toHaveText("20,00 ₼");
   await expect(page.getByText("Doldurma itkiləri, 10%")).toBeVisible();
-  await page.getByLabel("Model").selectOption("Seagull");
+  await pick(page.getByLabel("Model"), "Seagull");
   await expect(page.getByText("Bu avtomobilin göstəricisi bizdə yoxdur")).toBeVisible();
   await expect(page.getByLabel("Elektromobilin sərfiyyatı")).toHaveValue("");
 });
@@ -214,12 +215,12 @@ test("the calculators list every car, also those without a figure", async ({ pag
 test("the source note goes away with the car", async ({ page }) => {
   await page.goto("/az/fuel-cost-calculator");
   await page.locator("details summary").first().click();
-  await page.getByLabel("Marka").selectOption("Toyota");
-  await page.getByLabel("Model").selectOption("Camry");
+  await pick(page.getByLabel("Marka"), "Toyota");
+  await pick(page.getByLabel("Model"), "Camry");
   await page.getByLabel("İl", { exact: true }).selectOption("2020");
   await page.getByLabel("Mühərrik").selectOption({ index: 1 });
   await expect(page.getByText("ABŞ sınaq")).toBeVisible();
-  await page.getByLabel("Marka").selectOption("Audi");
+  await pick(page.getByLabel("Marka"), "Audi");
   await expect(page.getByText("ABŞ sınaq")).toHaveCount(0);
 });
 
@@ -363,8 +364,8 @@ test("entries are still there after visiting another calculator, until a reload"
   await distance.fill("700");
   await page.getByRole("button", { name: "Aİ-95", exact: true }).click();
   await page.locator("details summary").first().click();
-  await page.getByLabel("Marka").selectOption("Changan");
-  await page.getByLabel("Model").selectOption("UNI-Z");
+  await pick(page.getByLabel("Marka"), "Changan");
+  await pick(page.getByLabel("Model"), "UNI-Z");
   await page.getByLabel("Mühərrik").selectOption({ index: 1 });
   await consumption.fill("8,5");
   await tab("Gömrük").click();
@@ -395,8 +396,8 @@ test("entries are still there after visiting another calculator, until a reload"
 test("the home page keeps the chosen car", async ({ page }) => {
   await page.goto("/az");
   const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
-  await car.getByLabel("Marka").selectOption("BYD");
-  await car.getByLabel("Model").selectOption("Chazor");
+  await pick(car.getByLabel("Marka"), "BYD");
+  await pick(car.getByLabel("Model"), "Chazor");
   await expect(car).toContainText("19,04");
   await page.getByRole("main").getByRole("link", { name: "Avtokredit", exact: true }).click();
   await expect(page).toHaveURL(/auto-loan/);
@@ -409,7 +410,7 @@ test("a printout has every input and no closed boxes", async ({ page }) => {
   await page.goto("/az/customs-calculator");
   await page.locator("form button").first().click();
   await page.emulateMedia({ media: "print" });
-  await expect(page.getByText("1500 $")).toBeVisible();
+  await expect(page.getByText("1.500 $")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
   await page.goto("/az/auto-loan-calculator");
   await page.locator("form button").first().click();
@@ -426,4 +427,63 @@ test("entries follow the reader to another language", async ({ page }) => {
   await page.locator("header a[lang=en]").first().click();
   await expect(page.getByLabel("Fuel consumption", { exact: true })).toHaveValue("6.5");
   await expect(page.getByLabel("Distance", { exact: true })).toHaveValue(/^1.?500$/);
+});
+
+test("a model is found by typing, with the keyboard alone", async ({ page }) => {
+  await page.goto("/az");
+  const model = page.getByLabel("Model", { exact: true });
+  const options = page.getByRole("listbox").getByRole("option");
+  await expect(model).toHaveValue("Camry");
+  await model.focus();
+  await page.keyboard.type("coro");
+  await expect(options.first()).toHaveText("Corolla");
+  await page.keyboard.press("Enter");
+  await expect(model).toHaveValue("Corolla");
+  // What leads nowhere is undone.
+  await page.keyboard.type("zzz");
+  await expect(options).toHaveText("Heç nə tapılmadı");
+  await page.keyboard.press("Tab");
+  await expect(model).toHaveValue("Corolla");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await model.click();
+  await expect(options.and(page.locator("[aria-selected=true]"))).toHaveText("Corolla");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+});
+
+test("two cars are compared on the same trip", async ({ page }) => {
+  await page.goto("/az");
+  // Camry 2020: 360 km × 6.9 L × 1.15 = 28.57.
+  await expect(page.getByText("28,57 ₼").first()).toBeVisible();
+  await page.getByRole("button", { name: "Başqa maşınla müqayisə et" }).click();
+  const second = page.getByRole("group", { name: "İkinci maşın" });
+  await pick(second.getByLabel("Marka"), "BYD");
+  await pick(second.getByLabel("Model"), "Chazor");
+  await expect(second).toContainText("BYD Chazor bu yolda 9,52 ₼ ucuz başa gəlir.");
+  await expect(second.getByLabel("Yanacaq qiyməti", { exact: true })).toHaveCount(0);
+  // An electric car needs a price of its own.
+  await pick(second.getByLabel("Marka"), "Tesla");
+  await pick(second.getByLabel("Model"), "Model S P100D");
+  await second.getByLabel("İl", { exact: true }).selectOption("2019");
+  await second.getByLabel("Elektrik qiyməti").fill("0,1");
+  await expect(second).toContainText("Tesla Model S P100D 2019 bu yolda");
+});
+
+test("a result is shared through WhatsApp where the browser has no share menu", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    window.open = (url) => {
+      document.title = String(url);
+      return null;
+    };
+  });
+  await page.goto("/az");
+  await page.getByRole("button", { name: "Paylaş" }).click();
+  const url = new URL(await page.title());
+  expect(url.host).toBe("wa.me");
+  expect(url.searchParams.get("text")).toContain("Toyota Camry 2020");
+  expect(url.searchParams.get("text")).toMatch(/28,57\s₼/);
+  expect(url.searchParams.get("text")).toContain("/az");
 });

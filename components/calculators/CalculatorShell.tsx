@@ -3,7 +3,12 @@
 import { useT } from "@/lib/i18n/client";
 import { type ReactNode, useRef } from "react";
 import { ResultBar } from "@/components/results/ResultBar";
-import { CopyResultButton, ExcelButton, PrintResultButton } from "@/components/results/results";
+import {
+  CopyResultButton,
+  ExcelButton,
+  PrintResultButton,
+  ShareButton,
+} from "@/components/results/results";
 import type { CalculatorId } from "@/lib/constants/calculators";
 import type { Sheet } from "@/lib/export/xlsx";
 
@@ -88,8 +93,9 @@ export function CalculatorShell({
           <div className="print-static flex min-h-0 flex-col gap-6 p-5 sm:p-8 lg:overflow-y-auto lg:overscroll-contain">
             {result}
           </div>
-          <div className="flex flex-wrap items-center gap-2 mx-5 border-t border-line py-5 sm:mx-8 print:hidden">
+          <div className="mx-5 grid grid-cols-2 gap-2 border-t border-line py-5 sm:mx-8 sm:max-lg:flex print:hidden">
             <CopyResultButton text={copyText} calculator={calculator} />
+            <ShareButton text={copyText} />
             <ExcelButton sheet={copyText ? sheet : null} calculator={calculator} />
             <PrintResultButton disabled={!copyText} />
           </div>

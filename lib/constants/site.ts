@@ -2,7 +2,14 @@ import type { MsgKey } from "@/lib/i18n/translate";
 
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return explicit.replace(/\/$/, "");
+  if (explicit) {
+    const url = explicit.replace(/\/$/, "");
+    // GitHub Pages reports its base URL as http:// even when HTTPS is enforced, so
+    // canonical links, hreflang and the sitemap would point at the http address.
+    return /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(url)
+      ? url
+      : url.replace(/^http:\/\//, "https://");
+  }
   // Provided automatically by Vercel at build time.
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (vercel) return `https://${vercel}`;
@@ -15,8 +22,8 @@ export const SITE = {
   description:
     "Pick your car and distance to see fuel use and cost. Free loan, maintenance, EV and Azerbaijan customs calculators, no sign-up." satisfies MsgKey,
   url: resolveSiteUrl(),
-  /** Change before launch: public contact address shown on /contact. */
-  contactEmail: "hello@carmetric.app",
+  /** Public contact address shown on /contact. */
+  contactEmail: "ismayil.hebibov00@gmail.com",
 } as const;
 
 /** Canonical form of a route: always ends with "/" (matches `trailingSlash: true`). */

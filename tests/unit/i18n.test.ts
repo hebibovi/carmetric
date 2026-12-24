@@ -64,8 +64,8 @@ describe("decimal comma", () => {
     expect(parseStrictNumber("1,5", true)).toEqual({ kind: "number", value: 1.5 });
     expect(parseStrictNumber("1.5", true)).toEqual({ kind: "number", value: 1.5 });
   });
-  it("still rejects thousands separators", () => {
-    for (const raw of ["1,234,5", "1.234,5", "1,234.5"]) {
+  it("still rejects mixed-up separators", () => {
+    for (const raw of ["1,234,5", "1.23,5", "1,234.5"]) {
       expect(parseStrictNumber(raw, true).kind, raw).toBe("invalid");
     }
   });

@@ -22,12 +22,23 @@ describe("parseStrictNumber", () => {
     expect(parseStrictNumber("")).toEqual({ kind: "empty" });
     expect(parseStrictNumber("   ")).toEqual({ kind: "empty" });
   });
-  it.each(["12km", "1,234", "1,5", "abc", "1.2.3", "Infinity", "NaN", "1e5", "--1", "."])(
-    "rejects %s",
-    (raw) => {
-      expect(parseStrictNumber(raw).kind).toBe("invalid");
-    },
-  );
+  it.each([
+    "12km",
+    "1,23",
+    "1,5",
+    "1,2345",
+    "0,234",
+    "12,34,567",
+    "abc",
+    "1.2.3",
+    "Infinity",
+    "NaN",
+    "1e5",
+    "--1",
+    ".",
+  ])("rejects %s", (raw) => {
+    expect(parseStrictNumber(raw).kind).toBe("invalid");
+  });
   it("reads spaces between thousands", () => {
     expect(parseStrictNumber("32 000")).toEqual({ kind: "number", value: 32000 });
     expect(parseStrictNumber("1\u00a0234\u00a0567.5")).toEqual({
@@ -37,8 +48,17 @@ describe("parseStrictNumber", () => {
     for (const raw of ["32 00", "3 2000", "1 234 5", "1234 567"])
       expect(parseStrictNumber(raw).kind, raw).toBe("invalid");
   });
+  it("reads thousands the way the page writes them", () => {
+    expect(parseStrictNumber("15,000")).toEqual({ kind: "number", value: 15000 });
+    expect(parseStrictNumber("1,234.5")).toEqual({ kind: "number", value: 1234.5 });
+    expect(parseStrictNumber("15.000", true)).toEqual({ kind: "number", value: 15000 });
+    expect(parseStrictNumber("1.234,5", true)).toEqual({ kind: "number", value: 1234.5 });
+    expect(parseStrictNumber("0.125", true)).toEqual({ kind: "number", value: 0.125 });
+    expect(parseStrictNumber("1.150", true, true)).toEqual({ kind: "number", value: 1.15 });
+    expect(parseStrictNumber("15.000")).toEqual({ kind: "number", value: 15 });
+  });
   it("explains comma usage", () => {
-    const res = parseStrictNumber("1,234");
+    const res = parseStrictNumber("1,5");
     expect(res.kind === "invalid" && res.message).toMatch(/dot/);
   });
 });

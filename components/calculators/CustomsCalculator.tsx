@@ -45,7 +45,7 @@ const LABELS: Record<CustomsField, MsgKey> = {
   engineCc: "Engine capacity",
 };
 const FUEL_OPTIONS: readonly { value: CustomsFuel; label: MsgKey }[] = [
-  { value: "petrol", label: "Petrol or hybrid" },
+  { value: "petrol", label: "Petrol / hybrid" },
   { value: "diesel", label: "Diesel" },
   { value: "electric", label: "Electric" },
 ];

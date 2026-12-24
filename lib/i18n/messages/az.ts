@@ -3,7 +3,7 @@ export const az = {
   "Something went wrong on this page": "Bu səhifədə xəta baş verdi",
   "The calculator hit an unexpected error. Your inputs were not sent anywhere. Try again, or reload the page to start fresh.":
     "Kalkulyatorda gözlənilməz xəta oldu. Yazdıqlarınız heç yerə göndərilməyib. Yenidən cəhd edin və ya səhifəni yeniləyin.",
-  "Petrol or hybrid": "Benzin və ya hibrid",
+  "Petrol / hybrid": "Benzin / hibrid",
   "$1 = {rate} manat": "1 $ = {rate} manat",
   "Car and electricity": "Avtomobil və elektrik",
   "Amount financed = price − down payment = {amount}":
@@ -307,7 +307,7 @@ export const az = {
   "Your result appears here": "Nəticə burada görünəcək",
   "Still needed:": "Hələ lazımdır:",
   Copied: "Kopyalandı",
-  "Copy result": "Nəticəni kopyala",
+  "Copy result": "Kopyala",
   "Result copied to clipboard.": "Nəticə kopyalandı.",
   "Copy failed. Select the result text and copy it manually.":
     "Kopyalamaq alınmadı. Nəticəni seçib əl ilə kopyalayın.",

@@ -64,7 +64,7 @@ describe("FuelCalculator", () => {
   it("rejects malformed and negative input with field-specific messages", async () => {
     const user = userEvent.setup();
     render(<FuelCalculator />);
-    await user.type(screen.getByLabelText("Distance"), "1,234");
+    await user.type(screen.getByLabelText("Distance"), "1,5");
     expect(screen.getByLabelText("Distance")).toHaveAccessibleDescription(/dot for decimals/);
     await user.type(screen.getByLabelText("Fuel price"), "-2");
     expect(screen.getByText("Fuel price cannot be negative.")).toBeInTheDocument();

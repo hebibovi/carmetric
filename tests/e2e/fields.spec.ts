@@ -237,3 +237,49 @@ test("the manat price is suggested in gallons too, and again after a reset", asy
   await page.getByRole("button", { name: "Load example" }).click();
   await expect(price).toHaveValue("4.35");
 });
+
+test("typing over a whole number replaces it, also when it was shown in groups", async ({
+  page,
+}) => {
+  await page.goto("/az/auto-loan-calculator/");
+  const price = page.getByLabel("Avtomobilin satış qiyməti");
+  await price.fill("32.000");
+  await page.getByLabel("İllik faiz dərəcəsi").fill("0");
+  await page.getByRole("button", { name: "12", exact: true }).click();
+  await expect(page.getByTestId("result-headline")).toHaveText("2.666,67 ₼");
+  await price.fill("32000");
+  await price.blur();
+  await expect(price).toHaveValue(/^32\s000$/);
+  await price.fill("24000");
+  await expect(price).toHaveValue("24000");
+  await price.blur();
+  await page.getByRole("button", { name: "Sıfırla" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(price).toBeFocused();
+  await page.keyboard.type("12000");
+  await expect(price).toHaveValue("12000");
+  // A plain click still places the caret, for changing one digit.
+  await price.blur();
+  await price.click();
+  expect(
+    await price.evaluate((el: HTMLInputElement) => el.selectionEnd! - el.selectionStart!),
+  ).toBe(0);
+});
+
+test("a diesel car brings the diesel price", async ({ page }) => {
+  await page.goto("/az/fuel-cost-calculator/");
+  await page.locator("details summary").first().click();
+  await page.getByLabel("Marka").selectOption("BMW");
+  await page.getByLabel("Model").selectOption("116d");
+  await expect(page.getByRole("button", { name: "Dizel", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByLabel("Marka").selectOption("Changan");
+  await page.getByLabel("Model").selectOption("UNI-Z");
+  await page.getByLabel("Mühərrik").selectOption({ index: 1 });
+  await expect(page.getByRole("button", { name: "Aİ-92", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});

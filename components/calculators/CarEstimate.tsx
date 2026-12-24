@@ -87,12 +87,9 @@ export function CarEstimate() {
   const vol = units.priceVolume;
 
   const fuelPrice = useManatFuelPrice(form, f.currency, vol);
-  // A suggested price follows the car: diesel for diesel cars, otherwise AI-92.
   const selectVehicle = (v: Vehicle | null) => {
     setVehicle(v);
-    if (!v || v.fuel === "electric" || !fuelPrice.suggested) return;
-    if ((v.fuel === "diesel") === (vehicle?.fuel === "diesel")) return;
-    fuelPrice.pick(v.fuel === "diesel" ? "diesel" : "ai92");
+    if (v && v.fuel !== "electric") fuelPrice.followCar(v.fuel === "diesel");
   };
 
   const distance = numbers.distance === undefined ? undefined : numbers.distance * (back ? 2 : 1);

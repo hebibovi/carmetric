@@ -84,9 +84,10 @@ describe("customs", () => {
     ]);
   });
 
-  it("rejects missing engine size and warns when litres are entered", () => {
+  it("rejects a missing engine size and litres, and warns about a tiny engine", () => {
     expect(calculateCustoms({ ...base, engineCc: undefined }).ok).toBe(false);
-    expect(calculateCustoms({ ...base, engineCc: 2 }).warnings).toHaveLength(1);
+    expect(calculateCustoms({ ...base, engineCc: 2 }).ok).toBe(false);
+    expect(calculateCustoms({ ...base, engineCc: 400 }).warnings).toHaveLength(1);
   });
 });
 

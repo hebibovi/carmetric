@@ -21,6 +21,8 @@ export interface CustomsInput {
 
 export type CustomsField = "carPrice" | "shipping" | "engineCc";
 
+const LITRES_ENTERED = "Enter the capacity in cm³, not litres: a 2.0 L engine is about 2000 cm³.";
+
 /** All amounts in AZN. */
 export interface CustomsResult {
   carPrice: number;
@@ -67,16 +69,14 @@ export function calculateCustoms(input: CustomsInput): CalcOutcome<CustomsResult
         minExclusive: true,
         max: 10_000,
       });
+  if (!electric && cc !== undefined && cc < 100) {
+    v.error("engineCc", "out_of_range", LITRES_ENTERED);
+  }
   if (price === undefined || cc === undefined || !v.valid) {
     return v.fail();
   }
   if (!electric) {
-    v.warnBelow(
-      "engineCc",
-      cc,
-      500,
-      "Enter the capacity in cm³, not litres: a 2.0 L engine is about 2000 cm³.",
-    );
+    v.warnBelow("engineCc", cc, 500, LITRES_ENTERED);
   }
 
   const { usdRate } = CUSTOMS_AZ;

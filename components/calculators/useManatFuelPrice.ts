@@ -19,24 +19,33 @@ interface PriceForm {
  */
 export function useManatFuelPrice(form: PriceForm, currency: string, volume: VolumeUnit) {
   const [source, setSource] = useState<"none" | "suggested" | "own">("none");
+  const [grade, setGrade] = useState<FuelGrade["id"]>("ai92");
   const inManat = currency === "AZN";
   const price = (id: FuelGrade["id"]) =>
     fromPricePerLitre(AZN_FUEL_PRICES.items.find((g) => g.id === id)!.pricePerLitre, volume);
 
   if (form.synced && inManat && source === "none") {
     setSource("suggested");
+    setGrade("ai92");
     form.prefill("fuelPrice", price("ai92"));
   } else if (!inManat && source === "suggested") {
     setSource("none");
     form.setValue("fuelPrice", "");
   }
 
+  const pick = (id: FuelGrade["id"]) => {
+    setSource("suggested");
+    setGrade(id);
+    form.fill("fuelPrice", price(id));
+  };
+
   return {
     inManat,
-    suggested: source === "suggested",
-    pick: (id: FuelGrade["id"]) => {
-      setSource("suggested");
-      form.fill("fuelPrice", price(id));
+    pick,
+    /** A suggested price follows the car: diesel for diesel cars, otherwise petrol. */
+    followCar: (diesel: boolean) => {
+      if (source !== "suggested" || diesel === (grade === "diesel")) return;
+      pick(diesel ? "diesel" : "ai92");
     },
     type: (raw: string) => {
       setSource("own");

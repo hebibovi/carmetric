@@ -5,7 +5,7 @@ export const ru: Dictionary = {
   "Something went wrong on this page": "На странице произошла ошибка",
   "The calculator hit an unexpected error. Your inputs were not sent anywhere. Try again, or reload the page to start fresh.":
     "В калькуляторе произошла непредвиденная ошибка. Введённые данные никуда не отправлены. Попробуйте ещё раз или обновите страницу.",
-  "Petrol or hybrid": "Бензин или гибрид",
+  "Petrol / hybrid": "Бензин / гибрид",
   "$1 = {rate} manat": "1 $ = {rate} маната",
   "Car and electricity": "Автомобиль и электричество",
   "Amount financed = price − down payment = {amount}": "Сумма кредита = цена − взнос = {amount}",
@@ -307,7 +307,7 @@ export const ru: Dictionary = {
   "Your result appears here": "Здесь появится результат",
   "Still needed:": "Ещё нужно:",
   Copied: "Скопировано",
-  "Copy result": "Скопировать результат",
+  "Copy result": "Копировать",
   "Result copied to clipboard.": "Результат скопирован.",
   "Copy failed. Select the result text and copy it manually.":
     "Не удалось скопировать. Выделите результат и скопируйте вручную.",

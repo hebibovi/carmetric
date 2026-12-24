@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { groupDigits } from "@/lib/formatting/format";
 import { InputError, InputWarning } from "./InputError";
 
@@ -49,6 +49,13 @@ export function NumberField({
   const id = useId();
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Focus takes the spaces out of "32 000", which undoes the browser's selection of the number
+  // and would make typing add to it. A click places the caret, as usual.
+  const clicked = useRef(false);
+  useLayoutEffect(() => {
+    if (editing && !clicked.current) inputRef.current?.select();
+    clicked.current = false;
+  }, [editing]);
   const t = useT();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -98,6 +105,9 @@ export function NumberField({
           aria-required={required || undefined}
           aria-describedby={describedBy}
           onChange={(e) => onChange(e.target.value)}
+          onPointerDown={() => {
+            clicked.current = !editing;
+          }}
           onFocus={() => setEditing(true)}
           onBlur={() => {
             setEditing(false);
@@ -267,7 +277,7 @@ export function SegmentedUnitControl<T extends string>({
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[4px] px-3.5 py-2 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus ${
+              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[4px] px-2.5 py-2 sm:px-3.5 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus ${
                 checked ? "bg-accent font-semibold text-on-accent" : "text-muted hover:text-ink"
               }`}
             >

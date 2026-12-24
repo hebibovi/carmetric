@@ -187,6 +187,7 @@ export function FuelCalculator() {
                 const { combined } = v.consumption;
                 if (combined) form.fill("consumption", fromLPer100Km(combined, units.consumption));
                 else form.setValue("consumption", "");
+                fuelPrice.followCar(v.fuel === "diesel");
               }}
             />
             <NumberField

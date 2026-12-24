@@ -38,6 +38,21 @@ function convertValue(dimension: UnitDimension, value: number, from: string, to:
   }
 }
 
+/** Fields without a unit binding whose values are always far below a thousand. */
+const SMALL_FIELDS: ReadonlySet<string> = new Set([
+  "apr",
+  "pricePerKWh",
+  "electricityPrice",
+  "electricConsumption",
+]);
+
+function isSmall(field: string, bindings: Record<string, UnitBinding<string>>): boolean {
+  return (
+    SMALL_FIELDS.has(field) ||
+    Object.values(bindings).some((b) => b.dimension !== "distance" && b.fields.includes(field))
+  );
+}
+
 /** Offered only to readers who chose US units. */
 const US_ONLY: ReadonlySet<AnyUnit> = new Set(["gal", "mpg", "mi/kWh", "kWh/100mi"]);
 
@@ -98,7 +113,11 @@ function convertAll<F extends string, U extends Record<string, AnyUnit>>(
     const binding = bindings[key];
     let convertedAny = false;
     for (const field of binding.fields) {
-      const parsed = parseStrictNumber(values[field], decimalComma);
+      const parsed = parseStrictNumber(
+        values[field],
+        decimalComma,
+        binding.dimension !== "distance",
+      );
       if (parsed.kind !== "number") continue;
       const reciprocal =
         binding.dimension === "consumption" || binding.dimension === "evEfficiency";
@@ -227,7 +246,7 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     const numbers = {} as Record<F, number | undefined>;
     const parseErrors: Partial<Record<F, string>> = {};
     for (const f of fields) {
-      const res = parseStrictNumber(values[f], decimalComma);
+      const res = parseStrictNumber(values[f], decimalComma, isSmall(f, bindings));
       if (res.kind === "number") numbers[f] = res.value;
       else {
         numbers[f] = undefined;
@@ -235,7 +254,7 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
       }
     }
     return { numbers, parseErrors };
-  }, [fields, values, decimalComma, t]);
+  }, [fields, values, bindings, decimalComma, t]);
 
   const unitOptions = <O extends { value: AnyUnit }>(options: readonly O[]): O[] =>
     options.filter((o) => unitSystem === "us" || !US_ONLY.has(o.value));

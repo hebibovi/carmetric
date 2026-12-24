@@ -32,7 +32,9 @@ export function Logo() {
           />
         </g>
       </svg>
-      <span className="text-[1.15rem] min-[360px]:text-[1.3rem] leading-none font-bold">CarMetric</span>
+      <span className="text-[1.15rem] min-[360px]:text-[1.3rem] leading-none font-bold">
+        CarMetric
+      </span>
     </LocaleLink>
   );
 }

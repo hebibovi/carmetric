@@ -56,12 +56,31 @@ function make(name) {
   return files.get(entry.slug);
 }
 
+/**
+ * The newer US names have a car once per wheel and tyre size: "R1S Dual Max (20in)", "(22in)".
+ * Without figures that only makes the list long, so the size is left out.
+ */
+const WHEELS = [
+  /\s*\([^)]*(\d\din|\dR\b|energy capacity|tire)[^)]*\)/gi,
+  /\s+(w\/|with)?\d\d ?(inch|in)\b\.?( wheels?| tires?| goodyear| all[- ]season)*/gi,
+  /\s+w\/\S+ wheels?( \([^)]*\))?/gi,
+  /\s+with$/gi,
+  /\s+(mud terrain|mt|perf|lt) tires?/gi,
+  /\s+(nexen|aero-design wheel( \([^)]*\))?|\(M\+S\))/gi,
+];
+function withoutWheels(make, model) {
+  const name = WHEELS.reduce((text, part) => text.replace(part, ""), model);
+  const plain = make === "Rivian" ? name.replace(/\b(All-Terrain|AT)\b/g, "") : name;
+  return plain.replace(/\s+/g, " ").trim();
+}
+
 for (const [name, models] of Object.entries(readJson("scripts/data/newer-us-models.json").makes)) {
   const catalog = make(name);
   for (const [model, years] of Object.entries(models)) {
     for (const year of years) {
       const kinds = engineKinds(name, model, year);
-      if (kinds) (catalog[model] ??= {})[year] ??= kinds.map(unknown);
+      const listed = withoutWheels(name, model);
+      if (kinds) (catalog[listed] ??= {})[year] ??= kinds.map(unknown);
     }
   }
 }

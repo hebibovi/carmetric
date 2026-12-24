@@ -202,3 +202,20 @@ describe("vehicle data files", () => {
     expect(yearsOf(read("suzuki"), "Swift").at(-1)).toBe(ALL_YEARS);
   });
 });
+
+describe("car list", () => {
+  const dir = "public/data/vehicles";
+  const lists = readdirSync(dir).map(
+    (file) => JSON.parse(readFileSync(`${dir}/${file}`, "utf8")) as MakeCatalog,
+  );
+
+  it("does not repeat a car without figures for each wheel size", () => {
+    const names = lists.flatMap((list) =>
+      Object.keys(list).filter((model) =>
+        Object.values(list[model]).every((variants) => variants.every((v) => !v[2])),
+      ),
+    );
+    expect(names.length).toBeGreaterThan(1000);
+    expect(names.filter((n) => /\d\d ?in(ch)?\b|\bwheels?\b|\btires?\b/i.test(n))).toEqual([]);
+  });
+});

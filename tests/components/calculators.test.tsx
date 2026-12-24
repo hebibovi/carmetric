@@ -137,7 +137,7 @@ describe("other calculators", () => {
     render(<LoanCalculator />);
     await user.type(screen.getByLabelText("Vehicle price"), "12000");
     await user.type(screen.getByLabelText("APR"), "0");
-    fireEvent.change(screen.getByRole("slider"), { target: { value: "48" } });
+    fireEvent.change(screen.getByLabelText("Loan term, slider"), { target: { value: "48" } });
     expect(headline()).toBe("$250.00");
     await user.type(screen.getByLabelText("Down payment"), "2400");
     expect(headline()).toBe("$200.00");

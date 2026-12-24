@@ -10,7 +10,6 @@ export interface LoanInput {
 
 export type LoanField = "vehiclePrice" | "downPayment" | "apr" | "termMonths";
 
-export const SUGGESTED_TERMS = [12, 24, 36, 48, 60, 72, 84] as const;
 /** Hard safety cap for amortisation loops (50 years). */
 export const MAX_TERM_MONTHS = 600;
 

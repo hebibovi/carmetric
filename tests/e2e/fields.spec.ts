@@ -66,12 +66,14 @@ test("numbers start at the same place in money and other fields", async ({ page 
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", ...CALCULATORS.map((c) => c.href)]) {
       await page.goto(localePath("az", path));
-      const insets = await page.locator("main form input[inputmode]:visible").evaluateAll((els) =>
-        els.map((el) => {
-          const box = el.parentElement!.getBoundingClientRect();
-          return Math.round(el.getBoundingClientRect().left - box.left);
-        }),
-      );
+      const insets = await page
+        .locator("main form .field input[inputmode]:visible")
+        .evaluateAll((els) =>
+          els.map((el) => {
+            const box = el.parentElement!.getBoundingClientRect();
+            return Math.round(el.getBoundingClientRect().left - box.left);
+          }),
+        );
       expect(new Set(insets).size, `${path} at ${width}`).toBe(1);
       const clipped = await page
         .locator("main form input[inputmode]")
@@ -245,8 +247,8 @@ test("typing over a whole number replaces it, also when it was shown in groups",
   await page.goto("/az/auto-loan-calculator/");
   const price = page.getByLabel("Avtomobilin satış qiyməti");
   await price.fill("32.000");
-  await page.getByLabel("İllik faiz dərəcəsi").fill("0");
-  await page.getByRole("slider").click({ position: { x: 12, y: 20 } });
+  await page.getByLabel("İllik faiz dərəcəsi", { exact: true }).fill("0");
+  await page.getByLabel("Kreditin müddəti, sürüşdürmə").fill("12");
   await expect(page.getByTestId("result-headline")).toHaveText("2.666,67 ₼");
   await price.fill("32000");
   await price.blur();
@@ -285,19 +287,28 @@ test("a diesel car brings the diesel price", async ({ page }) => {
   );
 });
 
-test("the loan term slider and its field show the same number", async ({ page }) => {
+test("the loan sliders and their numbers go together", async ({ page }) => {
   await page.goto("/az/auto-loan-calculator/");
-  const slider = page.getByRole("slider");
   const term = page.getByLabel("Kreditin müddəti", { exact: true });
-  await slider.fill("48");
-  await expect(term).toHaveValue("48");
-  await slider.press("ArrowRight");
-  await expect(term).toHaveValue("54");
-  // A typed term need not be one of the slider's, and stays as typed.
+  const termSlider = page.getByLabel("Kreditin müddəti, sürüşdürmə");
+  const rate = page.getByLabel("İllik faiz dərəcəsi", { exact: true });
+  const rateSlider = page.getByLabel("İllik faiz dərəcəsi, sürüşdürmə");
+  await termSlider.fill("40");
+  await expect(term).toHaveValue("40");
+  await termSlider.press("ArrowRight");
+  await expect(term).toHaveValue("41");
+  await rateSlider.fill("10.9");
+  await expect(rate).toHaveValue("10,9");
+  // The slider has steps and ends; a typed number is kept as it is.
+  await rate.fill("7,25");
   await term.fill("120");
-  await expect(slider).toHaveValue("84");
+  await expect(termSlider).toHaveValue("84");
+  await page.getByLabel("Avtomobilin satış qiyməti").fill("32000");
+  await expect(page.getByTestId("result-headline")).toBeVisible();
+  await expect(rate).toHaveValue("7,25");
   await expect(term).toHaveValue("120");
-  await page.getByText("36", { exact: true }).click();
-  await expect(term).toHaveValue("36");
-  await expect(slider).toHaveValue("36");
+  // A click on the number is for replacing it.
+  await term.click();
+  await page.keyboard.type("24");
+  await expect(termSlider).toHaveValue("24");
 });

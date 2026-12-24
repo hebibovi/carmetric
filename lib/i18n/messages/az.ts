@@ -180,7 +180,7 @@ export const az = {
   "Price and what you put down": "Qiymət və ilkin ödəniş",
   "Loan terms": "Kreditin şərtləri",
   months: "ay",
-  "Common loan terms": "Geniş yayılmış müddətlər",
+  "{label}, slider": "{label}, sürüşdürmə",
   "Estimated monthly payment": "Təxmini aylıq ödəniş",
   "for {term} at {apr}% APR": "{term} müddətinə, illik {apr}%",
   "Total cost of the vehicle": "Avtomobilin ümumi xərci",

@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { calculateLoan, type LoanField, SUGGESTED_TERMS } from "@/lib/calculations/loan";
-import { RangeSlider } from "@/components/forms/RangeSlider";
-import { CalculatorFormSection, NumberField, UnitText } from "@/components/forms/fields";
+import { calculateLoan, type LoanField } from "@/lib/calculations/loan";
+import { SliderField } from "@/components/forms/SliderField";
+import { CalculatorFormSection, NumberField } from "@/components/forms/fields";
 import {
   BreakdownList,
   EmptyResultState,
@@ -39,6 +39,12 @@ const LABELS: Record<LoanField, MsgKey> = {
 const NO_UNITS = {};
 const noUnits = () => NO_UNITS;
 
+/** What the sliders cover; other numbers can be typed. */
+const TERM_RANGE = { min: 3, max: 84, step: 1 };
+const APR_RANGE = { min: 0, max: 40, step: 0.1 };
+/** Where the sliders start. */
+const INITIAL = { apr: "12", termMonths: "60" };
+
 const EXAMPLE = {
   vehiclePrice: "32000",
   downPayment: "5000",
@@ -54,6 +60,7 @@ export function LoanCalculator() {
     initialUnits: NO_UNITS,
     bindings: NO_UNITS,
     unitsForSystem: noUnits,
+    initialValues: INITIAL,
   });
   const f = useFormatters();
   const t = useT();
@@ -159,30 +166,24 @@ export function LoanCalculator() {
             <NumberField label={t("Down payment")} {...money} {...field("downPayment")} />
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Loan terms")}>
-            <NumberField
-              label={t("APR")}
-              required
-              {...field("apr")}
-              suffix={<UnitText>%</UnitText>}
-            />
-            <NumberField
+            <SliderField
               label={t("Loan term")}
-              required
+              unit={t("months")}
               integer
               {...field("termMonths")}
-              suffix={<UnitText>{t("months")}</UnitText>}
-              shortcuts={
-                <RangeSlider
-                  label={t("Common loan terms")}
-                  value={numbers.termMonths}
-                  valueText={
-                    numbers.termMonths === undefined ? "—" : monthCount(numbers.termMonths, lang)
-                  }
-                  marks={SUGGESTED_TERMS}
-                  step={6}
-                  onChange={(months) => form.setValue("termMonths", String(months))}
-                />
-              }
+              number={numbers.termMonths}
+              onSlide={(months) => form.fill("termMonths", months, 0)}
+              {...TERM_RANGE}
+              format={(months) => monthCount(months, lang)}
+            />
+            <SliderField
+              label={t("APR")}
+              unit="%"
+              {...field("apr")}
+              number={numbers.apr}
+              onSlide={(rate) => form.fill("apr", rate, 1)}
+              {...APR_RANGE}
+              format={(rate) => f.pct(rate / 100, 2)}
             />
           </CalculatorFormSection>
         </>

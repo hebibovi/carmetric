@@ -180,7 +180,7 @@ export const ru: Dictionary = {
   "Price and what you put down": "Цена и взнос",
   "Loan terms": "Условия кредита",
   months: "мес.",
-  "Common loan terms": "Распространённые сроки",
+  "{label}, slider": "{label}, ползунок",
   "Estimated monthly payment": "Примерный ежемесячный платёж",
   "for {term} at {apr}% APR": "на {term} под {apr}% годовых",
   "Total cost of the vehicle": "Полная стоимость автомобиля",

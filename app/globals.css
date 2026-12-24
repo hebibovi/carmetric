@@ -21,8 +21,6 @@
   --warning: #8a5a00;
   --danger: #b3261e;
   --track: #dfe6eb;
-  --slider: #1b63ed;
-  --slider-track: #ececec;
   /* Behind the main figure of a result. */
   --tint: #e4edf3;
   --band: #2b506d;
@@ -257,8 +255,8 @@ body {
   border-radius: 6px;
   background: linear-gradient(
     to right,
-    var(--slider) calc(5.5px + (100% - 11px) * var(--filled)),
-    var(--slider-track) 0
+    var(--accent) calc(5.5px + (100% - 11px) * var(--filled)),
+    var(--track) 0
   );
 }
 .slider::-moz-range-track {
@@ -266,8 +264,8 @@ body {
   border-radius: 6px;
   background: linear-gradient(
     to right,
-    var(--slider) calc(5.5px + (100% - 11px) * var(--filled)),
-    var(--slider-track) 0
+    var(--accent) calc(5.5px + (100% - 11px) * var(--filled)),
+    var(--track) 0
   );
 }
 .slider::-webkit-slider-thumb {
@@ -277,7 +275,7 @@ body {
   height: 25px;
   border: 0;
   border-radius: 0 6px 6px 0;
-  background: linear-gradient(#fff, #fff) center / 5px 15px no-repeat var(--slider);
+  background: linear-gradient(#fff, #fff) center / 5px 15px no-repeat var(--accent);
 }
 .slider::-moz-range-thumb {
   box-sizing: border-box;
@@ -285,7 +283,7 @@ body {
   height: 25px;
   border: 0;
   border-radius: 0 6px 6px 0;
-  background: linear-gradient(#fff, #fff) center / 5px 15px no-repeat var(--slider);
+  background: linear-gradient(#fff, #fff) center / 5px 15px no-repeat var(--accent);
 }
 @media (forced-colors: active) {
   .slider {

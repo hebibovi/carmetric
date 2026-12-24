@@ -1,7 +1,8 @@
 import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
 import { type CalcOutcome, sumDefined, Validator } from "@/lib/validation/validator";
 
-export type CustomsFuel = "petrol" | "diesel" | "hybrid" | "hybridDiesel" | "electric";
+/** A hybrid is charged like any car with the same engine. */
+export type CustomsFuel = "petrol" | "diesel" | "electric";
 export type CarAge = keyof typeof CUSTOMS_AZ.utilisationFee;
 export type PriceCurrency = "USD" | "AZN";
 
@@ -10,20 +11,15 @@ export interface CustomsInput {
   /** Transport and insurance to the border, in the same currency as the price. */
   shipping: number | undefined;
   priceCurrency: PriceCurrency;
-  /** AZN per 1 USD. */
-  usdRate: number | undefined;
   /** Ignored for electric cars. */
   engineCc: number | undefined;
   fuel: CustomsFuel;
   age: CarAge;
   /** Made in and shipped from the same free-trade country: no import duty. */
   freeTradeOrigin: boolean;
-  vatExempt: boolean;
-  /** Broker, expertise, registration etc. in AZN. */
-  otherFees: number | undefined;
 }
 
-export type CustomsField = "carPrice" | "shipping" | "usdRate" | "engineCc" | "otherFees";
+export type CustomsField = "carPrice" | "shipping" | "engineCc";
 
 /** All amounts in AZN. */
 export interface CustomsResult {
@@ -41,7 +37,6 @@ export interface CustomsResult {
   /** Including VAT. */
   electronicServiceFee: number;
   utilisationFee: number;
-  otherFees: number;
   /** Everything payable on top of the car and its transport. */
   totalCharges: number;
   landedCost: number;
@@ -64,7 +59,6 @@ export function calculateCustoms(input: CustomsInput): CalcOutcome<CustomsResult
   const electric = input.fuel === "electric";
   const price = v.positive("carPrice", input.carPrice, "Car price");
   const shipping = v.optionalNonNegative("shipping", input.shipping, "Transport and insurance");
-  const usdRate = v.positive("usdRate", input.usdRate, "Exchange rate");
   const cc = electric
     ? 0
     : v.number("engineCc", input.engineCc, "Engine capacity", {
@@ -73,8 +67,7 @@ export function calculateCustoms(input: CustomsInput): CalcOutcome<CustomsResult
         minExclusive: true,
         max: 10_000,
       });
-  const otherFees = v.optionalNonNegative("otherFees", input.otherFees, "Other fees") ?? 0;
-  if (price === undefined || usdRate === undefined || cc === undefined || !v.valid) {
+  if (price === undefined || cc === undefined || !v.valid) {
     return v.fail();
   }
   if (!electric) {
@@ -86,6 +79,7 @@ export function calculateCustoms(input: CustomsInput): CalcOutcome<CustomsResult
     );
   }
 
+  const { usdRate } = CUSTOMS_AZ;
   const toAzn = input.priceCurrency === "USD" ? usdRate : 1;
   const carPrice = price * toAzn;
   const shippingAzn = (shipping ?? 0) * toAzn;
@@ -113,7 +107,7 @@ export function calculateCustoms(input: CustomsInput): CalcOutcome<CustomsResult
   const clearanceFee = clearanceFeeFor(customsValue);
   const certificateFee = CUSTOMS_AZ.vehicleCertificateFee;
   const vatBase = customsValue + duty + excise + clearanceFee + certificateFee;
-  const vat = input.vatExempt ? 0 : vatBase * CUSTOMS_AZ.vatRate;
+  const vat = vatBase * CUSTOMS_AZ.vatRate;
   const electronicServiceFee = CUSTOMS_AZ.electronicServiceFee * (1 + CUSTOMS_AZ.vatRate);
   const utilisationFee = CUSTOMS_AZ.utilisationFee[input.age];
   const totalCharges = sumDefined(
@@ -124,7 +118,6 @@ export function calculateCustoms(input: CustomsInput): CalcOutcome<CustomsResult
     certificateFee,
     electronicServiceFee,
     utilisationFee,
-    otherFees,
   );
 
   return v.succeed({
@@ -141,7 +134,6 @@ export function calculateCustoms(input: CustomsInput): CalcOutcome<CustomsResult
     certificateFee,
     electronicServiceFee,
     utilisationFee,
-    otherFees,
     totalCharges,
     landedCost: customsValue + totalCharges,
   });

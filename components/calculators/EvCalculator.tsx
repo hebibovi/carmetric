@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { calculateEv, type EvField, type EvPricingMode } from "@/lib/calculations/ev";
+import { calculateEv, CHARGING_LOSS_PERCENT, type EvField } from "@/lib/calculations/ev";
 import {
   toPricePerLitre,
-  fromKm,
   UNIT_LABELS,
   unitDefaultsFor,
   fromKWhPer100Km,
@@ -15,7 +14,6 @@ import {
   CheckboxField,
   InlineUnitSelect,
   NumberField,
-  SegmentedUnitControl,
   UnitText,
 } from "@/components/forms/fields";
 import {
@@ -52,11 +50,6 @@ const FIELDS = [
   "distance",
   "efficiency",
   "pricePerKWh",
-  "homePrice",
-  "publicPrice",
-  "homeSharePercent",
-  "chargingLossPercent",
-  "sessionEnergyKWh",
   "fuelConsumption",
   "fuelPrice",
 ] as const satisfies readonly EvField[];
@@ -65,11 +58,6 @@ const LABELS: Record<EvField, MsgKey> = {
   distance: "Distance",
   efficiency: "EV efficiency",
   pricePerKWh: "Electricity price",
-  homePrice: "Home price",
-  publicPrice: "Public price",
-  homeSharePercent: "Home charging share",
-  chargingLossPercent: "Charging loss",
-  sessionEnergyKWh: "Session energy",
   fuelConsumption: "Petrol car consumption",
   fuelPrice: "Fuel price",
 };
@@ -96,11 +84,6 @@ const EXAMPLES = {
     distance: "1500",
     efficiency: "17",
     pricePerKWh: "0.28",
-    homePrice: "0.25",
-    publicPrice: "0.55",
-    homeSharePercent: "80",
-    chargingLossPercent: "10",
-    sessionEnergyKWh: "",
     fuelConsumption: "6.5",
     fuelPrice: "1.75",
   },
@@ -108,11 +91,6 @@ const EXAMPLES = {
     distance: "1000",
     efficiency: "3.6",
     pricePerKWh: "0.17",
-    homePrice: "0.16",
-    publicPrice: "0.45",
-    homeSharePercent: "80",
-    chargingLossPercent: "10",
-    sessionEnergyKWh: "",
     fuelConsumption: "30",
     fuelPrice: "3.40",
   },
@@ -125,7 +103,8 @@ export function EvCalculator() {
     bindings: BINDINGS,
     unitsForSystem,
   });
-  const [pricingMode, setPricingMode] = useState<EvPricingMode>("single");
+  /** The figure in the form is from test data, which already include the charging losses. */
+  const [atWall, setAtWall] = useState(false);
   const [compare, setCompare] = useState(false);
   const f = useFormatters();
   const t = useT();
@@ -141,20 +120,15 @@ export function EvCalculator() {
         distanceUnit: dist,
         efficiency: numbers.efficiency,
         efficiencyUnit: units.efficiency,
-        pricingMode,
         pricePerKWh: numbers.pricePerKWh,
-        homePrice: numbers.homePrice,
-        publicPrice: numbers.publicPrice,
-        homeSharePercent: numbers.homeSharePercent,
-        chargingLossPercent: numbers.chargingLossPercent,
-        sessionEnergyKWh: numbers.sessionEnergyKWh,
+        chargingLossPercent: atWall ? 0 : CHARGING_LOSS_PERCENT,
         compare,
         fuelConsumption: numbers.fuelConsumption,
         fuelConsumptionUnit: units.fuelConsumption,
         fuelPrice: numbers.fuelPrice,
         fuelPriceVolumeUnit: units.fuelPriceVolume,
       }),
-    [numbers, units, dist, pricingMode, compare],
+    [numbers, units, dist, atWall, compare],
   );
   const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
@@ -173,11 +147,6 @@ export function EvCalculator() {
         return dist;
       case "efficiency":
         return t(UNIT_LABELS[units.efficiency]);
-      case "homeSharePercent":
-      case "chargingLossPercent":
-        return "%";
-      case "sessionEnergyKWh":
-        return t("kWh");
       case "fuelConsumption":
         return t(UNIT_LABELS[units.fuelConsumption]);
       case "fuelPrice":
@@ -187,6 +156,7 @@ export function EvCalculator() {
     }
   };
   const kwh = (n: number) => `${f.num(n, 1)} ${t("kWh")}`;
+  const lossLabel = `${t("Charging losses")}, ${f.num(CHARGING_LOSS_PERCENT)}%`;
   const per100 = r ? (dist === "km" ? r.costPer100Km : r.costPer100Mi) : 0;
 
   const copyText =
@@ -195,13 +165,9 @@ export function EvCalculator() {
           t("CarMetric — EV charging cost estimate"),
           `${t("Distance")}: ${f.num(numbers.distance ?? 0, 1)} ${du}`,
           `${t("EV efficiency")}: ${form.values.efficiency} ${t(UNIT_LABELS[units.efficiency])}`,
-          `${t("Energy into the battery")}: ${kwh(r.energyAtBattery)}`,
           `${t("Energy from the grid")}: ${kwh(r.energyFromGrid)}`,
-          `${t("Charging loss")}: ${f.num(r.chargingLossPercent, 1)}%`,
           `${t("Charging cost")}: ${f.money(r.chargingCost)}`,
           `${t("Cost per 100 {unit}", { unit: du })}: ${f.money(per100)}`,
-          r.homeCost !== undefined &&
-            `${t("Home")}: ${f.money(r.homeCost)}; ${t("Public")}: ${f.money(r.publicCost ?? 0)}`,
           r.comparison &&
             t("Petrol/diesel for the same distance: {cost} (difference {savings})", {
               cost: f.money(r.comparison.fuelCost),
@@ -211,12 +177,8 @@ export function EvCalculator() {
         )
       : null;
 
-  // Only what the calculation used: the other pricing mode keeps its values out of sight.
   const usedFields = FIELDS.filter((k) => {
     if (numbers[k] === undefined) return false;
-    if (k === "pricePerKWh") return pricingMode === "single";
-    if (k === "homePrice" || k === "publicPrice" || k === "homeSharePercent")
-      return pricingMode === "split";
     return compare || (k !== "fuelConsumption" && k !== "fuelPrice");
   });
   const sheet = () => ({
@@ -237,11 +199,9 @@ export function EvCalculator() {
               f.moneyRow(t("Charging cost"), r.chargingCost),
               f.moneyRow(t("Cost per 100 {unit}", { unit: du }), per100),
               { label: t("Energy from the grid"), value: r.energyFromGrid, unit: t("kWh") },
-              { label: t("Energy into the battery"), value: r.energyAtBattery, unit: t("kWh") },
-              { label: t("Charging losses"), value: r.chargingLossEnergy, unit: t("kWh") },
-              ...(r.homeCost === undefined
+              ...(atWall
                 ? []
-                : [f.moneyRow(t("Home"), r.homeCost), f.moneyRow(t("Public"), r.publicCost ?? 0)]),
+                : [{ label: lossLabel, value: r.chargingLossEnergy, unit: t("kWh") }]),
               ...(r.comparison ? [f.moneyRow(t("Petrol/diesel"), r.comparison.fuelCost)] : []),
             ]
           : [],
@@ -253,13 +213,13 @@ export function EvCalculator() {
   const reset = () => {
     form.reset();
     fuelPrice.restart();
-    setPricingMode("single");
+    setAtWall(false);
     setCompare(false);
   };
   const loadExample = () => {
     form.load(EXAMPLES);
     fuelPrice.restart();
-    setPricingMode("single");
+    setAtWall(false);
     setCompare(true);
   };
 
@@ -276,7 +236,7 @@ export function EvCalculator() {
       announcement={ready && r ? `${t("Charging cost")}: ${f.money(r.chargingCost)}` : ""}
       form={
         <>
-          <CalculatorFormSection title={t("Distance and efficiency")}>
+          <CalculatorFormSection title={t("Journey")}>
             <NumberField
               label={t("Distance")}
               required
@@ -290,24 +250,29 @@ export function EvCalculator() {
                 />
               }
             />
+          </CalculatorFormSection>
+          <CalculatorFormSection title={t("Car and electricity")}>
             <VehicleLookup
               kind="electric"
               onSelect={(v) => {
                 const { combined } = v.consumption;
                 if (!combined) {
                   form.setValue("efficiency", "");
-                  form.setValue("chargingLossPercent", "10");
+                  setAtWall(false);
                   return;
                 }
                 form.fill("efficiency", fromKWhPer100Km(combined, units.efficiency));
-                // Test figures are measured at the wall, so losses are already included.
-                form.setValue("chargingLossPercent", "0");
+                setAtWall(true);
               }}
             />
             <NumberField
               label={t("EV efficiency")}
               required
               {...field("efficiency")}
+              onChange={(value) => {
+                form.setValue("efficiency", value);
+                setAtWall(false);
+              }}
               suffix={
                 <InlineUnitSelect
                   label={t("Efficiency unit")}
@@ -318,61 +283,11 @@ export function EvCalculator() {
               }
             />
             <NumberField
-              label={t("Charging loss")}
-              {...field("chargingLossPercent")}
-              suffix={<UnitText>%</UnitText>}
-            />
-          </CalculatorFormSection>
-          <CalculatorFormSection title={t("Electricity price")}>
-            <div className="sm:col-span-2">
-              <SegmentedUnitControl
-                legend={t("Pricing")}
-                value={pricingMode}
-                onChange={setPricingMode}
-                options={[
-                  { value: "single", label: t("One price") },
-                  { value: "split", label: t("Home + public") },
-                ]}
-              />
-            </div>
-            {pricingMode === "single" ? (
-              <NumberField
-                label={t("Price per kWh")}
-                required
-                currency={f.symbol}
-                {...field("pricePerKWh")}
-                suffix={<UnitText>{t("per kWh")}</UnitText>}
-              />
-            ) : (
-              <>
-                <NumberField
-                  label={t("Home price per kWh")}
-                  required
-                  currency={f.symbol}
-                  {...field("homePrice")}
-                  suffix={<UnitText>{t("per kWh")}</UnitText>}
-                />
-                <NumberField
-                  label={t("Public price per kWh")}
-                  required
-                  currency={f.symbol}
-                  {...field("publicPrice")}
-                  suffix={<UnitText>{t("per kWh")}</UnitText>}
-                />
-                <NumberField
-                  label={t("Share charged at home")}
-                  required
-                  {...field("homeSharePercent")}
-                  suffix={<UnitText>%</UnitText>}
-                />
-              </>
-            )}
-          </CalculatorFormSection>
-          <CalculatorFormSection title={t("Extras")}>
-            <NumberField
-              label={t("Cost of one charging session")}
-              {...field("sessionEnergyKWh")}
-              suffix={<UnitText>{t("kWh added")}</UnitText>}
+              label={t("Price per kWh")}
+              required
+              currency={f.symbol}
+              {...field("pricePerKWh")}
+              suffix={<UnitText>{t("per kWh")}</UnitText>}
             />
             <div className="sm:col-span-2">
               <CheckboxField
@@ -446,39 +361,10 @@ export function EvCalculator() {
                   label: t("Energy from the grid"),
                   value: kwh(r.energyFromGrid),
                 },
-                {
-                  label: t("Energy into the battery"),
-                  value: kwh(r.energyAtBattery),
-                },
-                {
-                  label: t("Charging losses"),
-                  value: kwh(r.chargingLossEnergy),
-                },
-                {
-                  label: `${t("Effective price")} /${t("kWh")}`,
-                  value: f.unitPrice(r.effectivePricePerKWh),
-                },
+                ...(atWall ? [] : [{ label: lossLabel, value: kwh(r.chargingLossEnergy) }]),
               ]}
             />
             <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
-            {r.homeCost !== undefined && r.publicCost !== undefined && (
-              <BreakdownList
-                title={t("Home and public charging")}
-                items={[
-                  {
-                    label: `${t("Home")}, ${kwh(r.homeEnergy ?? 0)}`,
-                    value: f.money(r.homeCost),
-                    share: r.chargingCost > 0 ? r.homeCost / r.chargingCost : 0,
-                  },
-                  {
-                    label: `${t("Public")}, ${kwh(r.publicEnergy ?? 0)}`,
-                    value: f.money(r.publicCost),
-                    share: r.chargingCost > 0 ? r.publicCost / r.chargingCost : 0,
-                  },
-                ]}
-                total={{ label: t("Total"), value: f.money(r.chargingCost) }}
-              />
-            )}
             {r.comparison && (
               <div className="rounded-[var(--radius-control)] border border-line p-4">
                 <h3 className="font-semibold text-ink">
@@ -516,17 +402,6 @@ export function EvCalculator() {
                 </div>
               </div>
             )}
-            {r.session && (
-              <StatGrid
-                items={[
-                  { label: t("One session costs"), value: f.money(r.session.cost) },
-                  {
-                    label: t("Range added"),
-                    value: `${f.num(fromKm(r.session.rangeKm, dist), 0)} ${du}`,
-                  },
-                ]}
-              />
-            )}
             <FormulaDisclosure>
               <FormulaLine>
                 {t("Battery energy = {km} km × {rate} kWh/100 km ÷ 100 = {energy} kWh", {
@@ -535,28 +410,25 @@ export function EvCalculator() {
                   energy: f.num(r.energyAtBattery, 2),
                 })}
               </FormulaLine>
-              <FormulaLine>
-                {t("Grid energy = {battery} ÷ (1 − {loss}) = {grid} kWh", {
-                  battery: f.num(r.energyAtBattery, 2),
-                  loss: f.num(r.chargingLossPercent / 100, 3),
-                  grid: f.num(r.energyFromGrid, 2),
-                })}
-              </FormulaLine>
+              {!atWall && (
+                <FormulaLine>
+                  {t("Grid energy = {battery} ÷ (1 − {loss}) = {grid} kWh", {
+                    battery: f.num(r.energyAtBattery, 2),
+                    loss: f.num(CHARGING_LOSS_PERCENT / 100),
+                    grid: f.num(r.energyFromGrid, 2),
+                  })}
+                </FormulaLine>
+              )}
               <FormulaLine>
                 {t("Cost = {energy} kWh × {price} = {cost}", {
                   energy: f.num(r.energyFromGrid, 2),
-                  price: f.unitPrice(r.effectivePricePerKWh),
+                  price: f.unitPrice(r.pricePerKWh),
                   cost: f.money(r.chargingCost),
                 })}
               </FormulaLine>
-              {pricingMode === "split" && (
-                <FormulaLine>
-                  {t("Average price = home share × home price + public share × public price")}
-                </FormulaLine>
-              )}
             </FormulaDisclosure>
             <PrintInputs
-              items={FIELDS.filter((k) => form.values[k].trim() !== "").map((k) => ({
+              items={usedFields.map((k) => ({
                 label: t(LABELS[k]),
                 value: `${form.values[k]} ${printUnit(k)}`.trim(),
               }))}

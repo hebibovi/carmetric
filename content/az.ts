@@ -55,50 +55,38 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
   loan: {
     metaTitle: "Avtokredit kalkulyatoru – aylıq ödəniş və faiz",
     metaDescription:
-      "Qiymət, ilkin ödəniş, trade-in, komissiya, faiz və müddətə görə avtokreditin aylıq ödənişini və cəmi faizini hesablayın, əlavə ödənişin təsirini görün.",
+      "Qiymət, ilkin ödəniş, faiz və müddətə görə avtokreditin aylıq ödənişini, cəmi faizini və ödəniş cədvəlini hesablayın.",
     h1: "Avtokredit kalkulyatoru",
     formula: `
-1. **Kredit məbləği (P)** = avtomobilin qiyməti + komissiyalar (yalnız kreditə əlavə olunubsa) − ilkin ödəniş − trade-in.
+1. **Kredit məbləği (P)** = avtomobilin qiyməti − ilkin ödəniş.
 2. **Aylıq dərəcə (r)** = illik faiz ÷ 100 ÷ 12.
 3. **Aylıq ödəniş** = P × r × (1 + r)^n^ ÷ ((1 + r)^n^ − 1), burada n ayların sayıdır. Faiz 0% olduqda ödəniş sadəcə P ÷ n-dir.
-4. **Cəmi faiz** = ödəniş × n − P.
-5. **Əlavə ödənişlər** ay-ay hesablanır: qalığa aylıq faiz əlavə olunur, sonra ödəniş və əlavə məbləğ çıxılır, qalıq sıfıra çatana qədər.`,
+4. **Cəmi faiz** = ödəniş × n − P.`,
     assumptions: `
 - Sabit illik faiz və hər ayın sonunda edilən bərabər ödənişlər.
-- Əvvəlcədən ödənilən komissiyalar ayrıca göstərilir və kredit məbləğinə daxil deyil.
-- Vergi, qeydiyyat, sığorta və bankın xüsusi şərtləri daxil deyil. Ödəniş tarixi və yuvarlaqlaşdırmaya görə bankın rəqəmi bir az fərqli ola bilər.
+- Köhnə avtomobilinizi hesaba verirsinizsə, onun dəyərini ilkin ödənişə əlavə edin.
+- Bankın komissiyası, vergi, qeydiyyat, sığorta və bankın xüsusi şərtləri daxil deyil. Ödəniş tarixi və yuvarlaqlaşdırmaya görə bankın rəqəmi bir az fərqli ola bilər.
 - Bu, nümunəvi hesablamadır, kredit təklifi və ya məsləhət deyil.`,
-    scenario:
-      "Qiyməti 30 000 olan avtomobil: ilkin ödəniş 5 000, trade-in 2 000, kreditə əlavə olunan komissiya 500, illik 6%, 60 ay.",
+    scenario: "Qiyməti 30 000 olan avtomobil: ilkin ödəniş 5 000, illik 6%, 60 ay.",
     steps: [
-      ["Kredit məbləği: 30 000 + 500 − 5 000 − 2 000", amt(ex.loan.amountFinanced)],
+      ["Kredit məbləği: 30 000 − 5 000", amt(ex.loan.amountFinanced)],
       ["Aylıq dərəcə: 6 ÷ 100 ÷ 12", num(ex.loan.monthlyRate, 3)],
       ["Aylıq ödəniş", amt(ex.loan.monthlyPayment)],
       ["60 ay üçün cəmi faiz", amt(ex.loan.totalInterest)],
-      ["Ayda 100 əlavə ödənişlə bağlanır", `${ex.loan.extra?.payoffMonths ?? 0} ay`],
-      ["Faizə qənaət", amt(ex.loan.extra?.interestSaved ?? 0)],
     ],
-    conclusion: `Hər ay 100 artıq ödəmək krediti ${ex.loan.extra?.monthsSaved} ay tez bağlayır və faizdə ${amt(ex.loan.extra?.interestSaved ?? 0)} qənaət verir.`,
+    conclusion: `Ayda ${amt(ex.loan.monthlyPayment)} ödəyirsiniz, avtomobil isə faizlə birlikdə ${amt(ex.loan.totalCostOfVehicle)} başa gəlir.`,
     faqs: [
       [
         "İllik faiz dərəcəsi nədir?",
         "Bu, borcun bir illik qiymətidir. Bəzi banklar komissiyaları da daxil olan “faktiki illik faiz dərəcəsi” göstərir. CarMetric yazdığınız rəqəmi sabit illik faiz kimi götürür və hər ay üçün 12-yə bölür.",
       ],
       [
-        "Komissiyaları kreditə əlavə edim, yoxsa əvvəlcədən ödəyim?",
-        "Kreditə əlavə etsəniz, bu gün cibinizdə pul qalır, amma bütün müddət boyu həmin məbləğə də faiz ödəyirsiniz. “Komissiyaları kreditə əlavə et” xanası ilə iki halda cəmi faizi müqayisə edin.",
-      ],
-      [
         "Uzun müddət daha ucuzdur?",
         "Aylıq ödəniş azalır, amma faizi daha uzun ödədiyiniz üçün ümumi məbləğ artır. Uzun müddətdə borcun bir müddət avtomobilin dəyərindən çox olması ehtimalı da yüksəkdir.",
       ],
       [
-        "Əlavə ödəniş hesablaması nə qədər dəqiqdir?",
-        "Hər əlavə ödənişin birbaşa əsas borca getdiyi və bankın vaxtından əvvəl ödənişə görə haqq tutmadığı nəzərdə tutulur. Hər ikisini bankınızdan dəqiqləşdirin.",
-      ],
-      [
         "İlkin ödəniş niyə qiymətdən çox ola bilməz?",
-        "Kredit məbləği mənfi ola bilməz. İlkin ödəniş və trade-in bütün qiyməti örtürsə, götürüləcək kredit də yoxdur.",
+        "Kredit məbləği mənfi ola bilməz. İlkin ödəniş bütün qiyməti örtürsə, götürüləcək kredit də yoxdur.",
       ],
     ],
   },
@@ -108,23 +96,23 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
       "Öz servis qiymətləriniz və intervallarınızla real texniki xidmət büdcəsi qurun: yağ, şin, əyləc, akkumulyator və təmir, aylıq və illik.",
     h1: "Texniki xidmət xərci kalkulyatoru",
     formula: `
-Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
+Hər iş illik xərcə çevrilir:
 
-- **Vaxta görə**: illik xərc = bir dəfənin qiyməti × 12 ÷ servislər arasındakı ay sayı.
-- **Məsafəyə görə**: illik xərc = bir dəfənin qiyməti × illik məsafə ÷ servislər arasındakı məsafə.
-- **İllik** məbləğlər, məsələn, təmir ehtiyatı, yazıldığı kimi götürülür.
+- **Vaxta görə** (akkumulyator, texniki baxış): illik xərc = bir dəfənin qiyməti × 12 ÷ servislər arasındakı ay sayı.
+- **Məsafəyə görə** (yağ, şin, əyləc): illik xərc = bir dəfənin qiyməti × illik məsafə ÷ servislər arasındakı məsafə.
+- **Təmir və digər** xərclər illik məbləğdir, yazıldığı kimi götürülür.
 
-İllik büdcə bütün işlərin cəmidir, aylıq büdcə isə onun 12-yə bölünməsidir. Hər iş yalnız bir üsulla hesablanır, heç nə iki dəfə sayılmır.`,
+İllik büdcə bütün işlərin cəmidir, aylıq büdcə isə onun 12-yə bölünməsidir.`,
     assumptions: `
 - Qiymətlər və intervallar sizin öz planınızdır. CarMetric istehsalçının servis cədvəlini vermir və avtomobilə diaqnoz qoymur.
-- İşi məsafəyə görə yazıb illik məsafəni boş qoysanız, o, təxmin edilmir, “daxil edilməyib” kimi göstərilir.
+- İllik məsafəni boş qoysanız, yağ, şin və əyləc təxmin edilmir, “daxil edilməyib” kimi göstərilir.
 - Faktiki intervallar istehsalçının tövsiyəsindən, sürüş şəraitindən, avtomobilin yaşından və istifadəsindən asılıdır.`,
     scenario:
-      "Hər 6 aydan bir 80-ə yağ dəyişimi, hər 40 000 km-dən bir 800-ə şin dəsti (ildə 15 000 km sürülür) və ildə 500 təmir ehtiyatı.",
+      "Hər 10 000 km-dən bir 80-ə yağ dəyişimi, hər 40 000 km-dən bir 800-ə şin dəsti (ildə 15 000 km sürülür) və ildə 500 təmir xərci.",
     steps: [
-      ["Yağ: 80 × 12 ÷ 6", amt(line("oil"))],
+      ["Yağ: 80 × 15 000 ÷ 10 000", amt(line("oil"))],
       ["Şin: 800 × 15 000 ÷ 40 000", amt(line("tyres"))],
-      ["Təmir ehtiyatı", amt(line("repairs"))],
+      ["Təmir və digər", amt(line("repairs"))],
       ["İllik büdcə", amt(ex.maintenance.annualBudget)],
       ["Aylıq büdcə (÷ 12)", amt(ex.maintenance.monthlyBudget)],
     ],
@@ -132,11 +120,7 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
     faqs: [
       [
         "Düzgün servis intervalını haradan tapım?",
-        "İstifadə təlimatından, servis kitabçasından və ya dilerdən. Çox avtomobildə “hansı tez çatarsa” qaydası var, məsələn, 12 ay və ya 15 000 km. Sizin sürüşünüzdə hansı tez çatırsa, onu seçin.",
-      ],
-      [
-        "Hər iş üçün niyə vaxt və ya məsafədən birini seçməliyəm?",
-        "Eyni işi hər iki üsulla saymaq xərci ikiqat göstərərdi. Bir üsul büdcəni düzgün saxlayır və hər rəqəmin haradan gəldiyi aydın olur.",
+        "İstifadə təlimatından, servis kitabçasından və ya dilerdən. Yağ üçün çox vaxt “hansı tez çatarsa” qaydası var, məsələn, 10 000 km və ya 12 ay.",
       ],
       [
         "Gözlənilməz təmirə nə qədər ayırım?",
@@ -147,26 +131,25 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
   ev: {
     metaTitle: "Elektromobil doldurma xərci kalkulyatoru",
     metaDescription:
-      "Elektromobili doldurmağın neçəyə başa gəldiyini hesablayın: itkilər, ev və stansiya qiyməti, benzin və ya dizel avtomobili ilə müqayisə. Pulsuz.",
+      "Elektromobili doldurmağın neçəyə başa gəldiyini hesablayın: itkilər, 100 km-in qiyməti, benzin və ya dizel avtomobili ilə müqayisə. Pulsuz.",
     h1: "Elektromobil doldurma xərci kalkulyatoru",
     formula: `
 1. **Batareya enerjisi** = məsafə (km) × sərfiyyat (kVt·saat/100 km) ÷ 100. Digər vahidlər (km/kVt·saat, mil/kVt·saat, kVt·saat/100 mil) əvvəlcə çevrilir.
-2. **Şəbəkə enerjisi** = batareya enerjisi ÷ (1 − doldurma itkisi %). Sayğacın və ya stansiyanın sizdən pul aldığı enerji budur.
-3. **Doldurma xərci** = şəbəkə enerjisi × 1 kVt·saat qiyməti. Ev və stansiya ayrıdırsa: şəbəkə enerjisi × ev payı × ev qiyməti + şəbəkə enerjisi × (1 − ev payı) × stansiya qiyməti.
+2. **Şəbəkə enerjisi** = batareya enerjisi ÷ (1 − 10% doldurma itkisi). Sayğacın və ya stansiyanın sizdən pul aldığı enerji budur.
+3. **Doldurma xərci** = şəbəkə enerjisi × 1 kVt·saat qiyməti.
 4. **100 km üçün xərc** = doldurma xərci ÷ məsafə × 100.`,
     assumptions: `
 - Sərfiyyat avtomobilə, sürətə, temperatura, qızdırıcı və kondisionerə görə dəyişir. Avtomobilinizin oxşar sürüşdə göstərdiyi rəqəmi yazın.
-- Doldurma itkisi stansiyaya və şəraitə görə fərqlənir. CarMetric yazdığınız faizi götürür (boşdursa, 0%) və 30%-dən yuxarı olanda xəbərdarlıq edir.
+- Doldurma itkisi 10% götürülür, adətən 5–20% olur. Avtomobili siyahıdan seçəndə itki əlavə olunmur, çünki sınaq göstəricisinə artıq daxildir.
+- Həm evdə, həm stansiyada doldurursunuzsa, 1 kVt·saatın orta qiymətini yazın.
 - Stansiyaların qoşulma və abunə haqları daxil deyil, istəsəniz, onları 1 kVt·saat qiymətinə qatın.
 - Benzinlə müqayisə yazdığınız sərfiyyat və yanacaq qiyməti ilə aparılır və yalnız enerji xərcini əhatə edir.`,
     scenario:
-      "100 km-ə 18 kVt·saat işlədən elektromobillə 1 000 km, doldurma itkisi 10%. Doldurmanın 70%-i evdə, 1 kVt·saat 0,20-dən, 30%-i stansiyada, 0,50-dən. Müqayisə üçün 100 km-ə 7 L yandıran benzinli avtomobil, yanacağın litri 1,80.",
+      "100 km-ə 18 kVt·saat işlədən elektromobillə 1 000 km, doldurma itkisi 10%, 1 kVt·saat 0,30. Müqayisə üçün 100 km-ə 7 L yandıran benzinli avtomobil, yanacağın litri 1,80.",
     steps: [
       ["Batareya enerjisi: 1 000 × 18 ÷ 100", `${num(ex.ev.energyAtBattery, 1)} kVt·saat`],
       ["Şəbəkə enerjisi: 180 ÷ 0,9", `${num(ex.ev.energyFromGrid, 1)} kVt·saat`],
-      ["Evdə: 140 kVt·saat × 0,20", amt(ex.ev.homeCost ?? 0)],
-      ["Stansiyada: 60 kVt·saat × 0,50", amt(ex.ev.publicCost ?? 0)],
-      ["Doldurma xərci", amt(ex.ev.chargingCost)],
+      ["Doldurma xərci: 200 kVt·saat × 0,30", amt(ex.ev.chargingCost)],
       ["Eyni məsafə benzinlə: 70 L × 1,80", amt(ex.ev.comparison?.fuelCost ?? 0)],
     ],
     conclusion: `Bu ssenaridə doldurma ${amt(ex.ev.chargingCost)}, yəni 100 km üçün ${amt(ex.ev.costPer100Km)} başa gəlir. Bu, eyni məsafəni benzinlə getməkdən ${amt(ex.ev.comparison?.savings ?? 0)} ucuzdur.`,
@@ -178,14 +161,6 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
       [
         "mil/kVt·saat-ı kVt·saat/100 km-ə necə çevirim?",
         "kVt·saat/100 km = 100 ÷ (mil/kVt·saat × 1,609344). Məsələn, 4 mil/kVt·saat təxminən 15,5 kVt·saat/100 km-dir. Özünüz hesablamağa ehtiyac yoxdur, sərfiyyat xanasında vahidi seçin.",
-      ],
-      [
-        "Ev və stansiyanı niyə ayırım?",
-        "Sürətli stansiyada 1 kVt·saat çox vaxt evdəkindən baha olur, ona görə nisbət xərcə ciddi təsir edir. Ev payını dəyişib fərqə baxın.",
-      ],
-      [
-        "“Bir doldurma” xanası nə verir?",
-        "Bir dəfəyə batareyaya nə qədər enerji əlavə etdiyinizi yazın, məsələn, 60 kVt·saatlıq batareyada 10%-dən 80%-ə 42 kVt·saatdır. Həmin doldurmanın qiymətini və təxminən neçə kilometr yol verdiyini görəcəksiniz.",
       ],
       [
         "CarMetric mənim elektrik tarifimi bilir?",
@@ -200,13 +175,13 @@ Hər iş seçdiyiniz bir üsulla illik xərcə çevrilir:
     h1: "Avtomobil gömrük kalkulyatoru",
     formula: `
 1. **Gömrük dəyəri** = avtomobilin qiyməti + sərhədə qədər daşınma və sığorta, manatla.
-2. **İdxal rüsumu** = mühərrik həcmi × 1 sm³ üçün dollar dərəcəsi × məzənnə. 1 ilə qədər: ${duty.smallEngineMaxCc} sm³-ə qədər ${num(duty.new.small)} $, ondan yuxarı ${num(duty.new.large)} $. Daha köhnə: ${num(duty.used.small)} $ və ${num(duty.used.large)} $. Elektromobil 3 ilə qədər rüsum ödəmir, sonra gömrük dəyərinin 15%-ni ödəyir.
+2. **İdxal rüsumu** = mühərrik həcmi × 1 sm³ üçün dollar dərəcəsi × məzənnə (1 $ = ${num(CUSTOMS_AZ.usdRate)} ₼). 1 ilə qədər: ${duty.smallEngineMaxCc} sm³-ə qədər ${num(duty.new.small)} $, ondan yuxarı ${num(duty.new.large)} $. Daha köhnə: ${num(duty.used.small)} $ və ${num(duty.used.large)} $. Elektromobil 3 ilə qədər rüsum ödəmir, sonra gömrük dəyərinin 15%-ni ödəyir.
 3. **Aksiz** = 2000 sm³-ə qədər hər sm³ üçün ${amt(excise[0].perCc)} ₼. 2000-dən 3000 sm³-ə qədər ${excise[1].base} ₼ və 2000-dən yuxarı hər sm³ üçün ${excise[1].perCc} ₼, 3000-dən sonra kəskin artır. 7 ildən köhnə avtomobildə benzin üçün 1,5-ə, dizel üçün 2-yə vurulur. Elektromobil aksiz ödəmir.
 4. **ƏDV** = (gömrük dəyəri + rüsum + aksiz + gömrük yığımı + şəhadətnamə) × 18%.
 5. **Yığımlar** = gömrük dəyərinə görə gömrük yığımı (15–1000 ₼), nəqliyyat vasitəsinin şəhadətnaməsi 30 ₼, elektron xidmət 30 ₼ + ƏDV, utilizasiya haqqı isə 4 yaşdan ${utilisationFee.from4To7} ₼, 7 yaşdan ${utilisationFee.over7} ₼.`,
     assumptions: `
 - Dərəcələr ${CUSTOMS_AZ.asOf}-cı ildə gətirilən minik avtomobilləri üçündür. Rüsum, aksiz, ƏDV və gömrük yığımları Dövlət Gömrük Komitəsinin dərc etdiyi sənədlərə, utilizasiya haqqı isə mətbuat xülasələrinə əsaslanır. Yekun məbləği Komitə müəyyən edir.
-- Elektrik və hibrid avtomobillər ƏDV ödəyir: 2026-cı ildə Vergi Məcəlləsi onları azad etmir. Hibridlərin rüsumu və aksizi həmin həcmli digər avtomobillərlə eynidir.
+- Elektrik və hibrid avtomobillər ƏDV ödəyir: 2026-cı ildə Vergi Məcəlləsi onları azad etmir. Hibridin rüsumu və aksizi həmin mühərrikli adi avtomobillə eynidir. Dizel hibrid üçün “Dizel” seçin.
 - Mühərrik həcmini qeydiyyat sənədindəki dəqiq rəqəmlə yazın. 1498 və 1598 sm³ fərqli rüsum dərəcəsinə düşür.
 - Seçdiyiniz valyutadan asılı olmayaraq nəticə həmişə manatladır.`,
     scenario:

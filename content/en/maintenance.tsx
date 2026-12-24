@@ -7,7 +7,13 @@ export const ex = must(
     annualDistance: 15000,
     distanceUnit: "km",
     items: [
-      { id: "oil", cost: 80, basis: "months", frequencyMonths: 6, intervalDistance: undefined },
+      {
+        id: "oil",
+        cost: 80,
+        basis: "distance",
+        frequencyMonths: undefined,
+        intervalDistance: 10000,
+      },
       {
         id: "tyres",
         cost: 800,
@@ -35,22 +41,22 @@ export const maintenanceContent: CalculatorContent = {
   h1: "Car maintenance cost calculator",
   formula: (
     <>
-      <p>Each item is converted to an annual cost using the one basis you choose for it:</p>
+      <p>Each item is converted to an annual cost as follows:</p>
       <ul>
         <li>
-          <strong>By time</strong>: annual cost = cost per service × 12 ÷ months between services.
+          <strong>By time</strong> (battery, inspection): annual cost = cost per service × 12 ÷
+          months between services.
         </li>
         <li>
-          <strong>By distance</strong>: annual cost = cost per service × annual distance ÷ distance
-          between services.
+          <strong>By distance</strong> (oil, tyres, brakes): annual cost = cost per service × annual
+          distance ÷ distance between services.
         </li>
         <li>
-          <strong>Per year</strong> items, such as a repairs contingency, are used as entered.
+          <strong>Repairs and other</strong> costs are a yearly amount, used as entered.
         </li>
       </ul>
       <p>
         The annual budget is the sum of all included items; the monthly budget is that total ÷ 12.
-        Each item uses exactly one basis, so nothing is counted twice.
       </p>
     </>
   ),
@@ -61,8 +67,8 @@ export const maintenanceContent: CalculatorContent = {
         service schedules or diagnose your car.
       </li>
       <li>
-        If you budget an item by distance but leave annual distance empty, that item is listed as
-        “not included” instead of being guessed.
+        If you leave the annual distance empty, oil, tyres and brakes are listed as “not included”
+        instead of being guessed.
       </li>
       <li>
         Actual intervals depend on manufacturer guidance, driving conditions, vehicle age and use.
@@ -72,14 +78,14 @@ export const maintenanceContent: CalculatorContent = {
   example: {
     scenario: (
       <p>
-        An oil service costing 80 every 6 months, a set of tyres costing 800 every 40,000 km with
-        15,000 km driven a year, and a 500-a-year repairs contingency.
+        An oil service costing 80 every 10,000 km, a set of tyres costing 800 every 40,000 km with
+        15,000 km driven a year, and repairs of 500 a year.
       </p>
     ),
     steps: [
-      { label: "Oil: 80 × 12 ÷ 6", value: amt(line("oil")) },
+      { label: "Oil: 80 × 15,000 ÷ 10,000", value: amt(line("oil")) },
       { label: "Tyres: 800 × 15,000 ÷ 40,000", value: amt(line("tyres")) },
-      { label: "Repairs contingency", value: amt(line("repairs")) },
+      { label: "Repairs and other", value: amt(line("repairs")) },
       { label: "Annual budget", value: amt(ex.annualBudget) },
       { label: "Monthly budget (÷ 12)", value: amt(ex.monthlyBudget) },
     ],
@@ -92,18 +98,8 @@ export const maintenanceContent: CalculatorContent = {
       question: "Where do I find the right service intervals?",
       answer: (
         <p>
-          In your owner’s manual or service book, or from your dealer. Many cars use “whichever
-          comes first” rules — for example 12 months or 15,000 km. Pick the basis that you’ll reach
-          first with your driving.
-        </p>
-      ),
-    },
-    {
-      question: "Why do I have to choose time or distance for each item?",
-      answer: (
-        <p>
-          Counting an item both ways would double its cost. Choosing one basis keeps the budget
-          honest and makes it clear how each figure was reached.
+          In your owner’s manual or service book, or from your dealer. For oil it is often
+          “whichever comes first”, for example 10,000 km or 12 months.
         </p>
       ),
     },

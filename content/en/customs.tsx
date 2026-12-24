@@ -8,13 +8,10 @@ export const ex = must(
     carPrice: 12000,
     shipping: 1500,
     priceCurrency: "USD",
-    usdRate: 1.7,
     engineCc: 2000,
     fuel: "petrol",
     age: "from4To7",
     freeTradeOrigin: false,
-    vatExempt: false,
-    otherFees: undefined,
   }),
 );
 const { dutyUsdPerCc: duty, excise, utilisationFee } = CUSTOMS_AZ;
@@ -33,11 +30,11 @@ export const customsContent: CalculatorContent = {
         manat.
       </li>
       <li>
-        <strong>Import duty</strong> = engine capacity × a dollar rate per cm³ × the exchange rate.
-        Up to 1 year old: ${duty.new.small.toFixed(2)} up to {duty.smallEngineMaxCc} cm³, $
-        {duty.new.large.toFixed(2)} above. Older: ${duty.used.small.toFixed(2)} and $
-        {duty.used.large.toFixed(2)}. Electric cars pay no duty up to 3 years old and 15% of the
-        customs value after that.
+        <strong>Import duty</strong> = engine capacity × a dollar rate per cm³ × the exchange rate
+        ($1 = ₼{CUSTOMS_AZ.usdRate.toFixed(2)}). Up to 1 year old: ${duty.new.small.toFixed(2)} up
+        to {duty.smallEngineMaxCc} cm³, ${duty.new.large.toFixed(2)} above. Older: $
+        {duty.used.small.toFixed(2)} and ${duty.used.large.toFixed(2)}. Electric cars pay no duty up
+        to 3 years old and 15% of the customs value after that.
       </li>
       <li>
         <strong>Excise</strong> = ₼{excise[0].perCc.toFixed(2)} per cm³ up to 2000 cm³. From 2000 to
@@ -63,8 +60,9 @@ export const customsContent: CalculatorContent = {
         comes from press summaries. The Committee sets the final amount.
       </li>
       <li>
-        Electric and hybrid cars pay VAT: the Tax Code no longer exempts them in 2026. Hybrids pay
-        the same duty and excise as other cars with that engine.
+        Electric and hybrid cars pay VAT: the Tax Code no longer exempts them in 2026. A hybrid pays
+        the same duty and excise as an ordinary car with that engine; for a diesel hybrid, choose
+        “Diesel”.
       </li>
       <li>
         Engine capacity should be the exact figure from the registration document. 1498 and 1598 cm³

@@ -13,7 +13,6 @@ import {
   CalculatorFormSection,
   InlineUnitSelect,
   NumberField,
-  SegmentedUnitControl,
   UnitText,
 } from "@/components/forms/fields";
 import {
@@ -33,35 +32,14 @@ import { useT } from "@/lib/i18n/client";
 import type { Msg, MsgKey } from "@/lib/i18n/translate";
 import { DISTANCE_OPTIONS, hasNonRequiredErrors, lines, missingFields } from "./shared";
 
-interface ItemConfig {
-  id: MaintenanceItemId;
-  bases: readonly MaintenanceBasis[];
-  defaultBasis: MaintenanceBasis;
-  hint?: MsgKey;
-}
-
-const ITEMS: readonly ItemConfig[] = [
-  { id: "oil", bases: ["months", "distance"], defaultBasis: "months" },
-  {
-    id: "tyres",
-    bases: ["months", "distance"],
-    defaultBasis: "distance",
-    hint: "Cost of a full set.",
-  },
-  { id: "brakes", bases: ["months", "distance"], defaultBasis: "distance" },
-  { id: "battery", bases: ["months", "distance"], defaultBasis: "months" },
-  {
-    id: "fluids",
-    bases: ["months", "distance"],
-    defaultBasis: "months",
-  },
-  { id: "inspection", bases: ["months", "distance"], defaultBasis: "months" },
-  {
-    id: "repairs",
-    bases: ["annual"],
-    defaultBasis: "annual",
-  },
-  { id: "other", bases: ["annual"], defaultBasis: "annual" },
+/** Each item recurs in the one way it usually does, so there is nothing to choose. */
+const ITEMS: readonly { id: MaintenanceItemId; basis: MaintenanceBasis; hint?: MsgKey }[] = [
+  { id: "oil", basis: "distance" },
+  { id: "tyres", basis: "distance", hint: "Cost of a full set." },
+  { id: "brakes", basis: "distance" },
+  { id: "battery", basis: "months" },
+  { id: "inspection", basis: "months" },
+  { id: "repairs", basis: "annual" },
 ];
 
 const FIELDS = [
@@ -94,50 +72,40 @@ const BINDINGS = {
   },
 } as const;
 
-const DEFAULT_BASES = Object.fromEntries(ITEMS.map((i) => [i.id, i.defaultBasis])) as Record<
+const BASES = Object.fromEntries(ITEMS.map((i) => [i.id, i.basis])) as Record<
   MaintenanceItemId,
   MaintenanceBasis
 >;
 
 const COMMON: Partial<Record<MaintenanceField, string>> = {
   "oil.cost": "90",
-  "oil.frequencyMonths": "12",
   "tyres.cost": "700",
   "brakes.cost": "350",
   "battery.cost": "180",
   "battery.frequencyMonths": "60",
-  "fluids.cost": "120",
-  "fluids.frequencyMonths": "24",
   "inspection.cost": "60",
   "inspection.frequencyMonths": "12",
   "repairs.cost": "400",
-  "other.cost": "100",
 };
 const EXAMPLES = {
   metric: {
     ...COMMON,
     annualDistance: "15000",
+    "oil.intervalDistance": "10000",
     "tyres.intervalDistance": "50000",
     "brakes.intervalDistance": "40000",
   },
   us: {
     ...COMMON,
     annualDistance: "12000",
+    "oil.intervalDistance": "6000",
     "tyres.intervalDistance": "45000",
     "brakes.intervalDistance": "30000",
   },
 };
 
-const BASIS_LABEL: Record<MaintenanceBasis, MsgKey> = {
-  months: "By time",
-  distance: "By distance",
-  annual: "Per year",
-};
-
 /** One item starts open, to show what a row holds. */
 const FIRST_OPEN: ReadonlySet<MaintenanceItemId> = new Set(["oil"]);
-
-type Period = "monthly" | "annual";
 
 export function MaintenanceCalculator() {
   const form = useCalculatorForm({
@@ -146,9 +114,7 @@ export function MaintenanceCalculator() {
     bindings: BINDINGS,
     unitsForSystem,
   });
-  const [bases, setBases] = useState(DEFAULT_BASES);
   const [opened, setOpened] = useState<ReadonlySet<MaintenanceItemId>>(FIRST_OPEN);
-  const [period, setPeriod] = useState<Period>("monthly");
   const f = useFormatters();
   const t = useT();
   const { numbers, units } = form;
@@ -162,19 +128,17 @@ export function MaintenanceCalculator() {
         distanceUnit: dist,
         items: ITEMS.map((i) => ({
           id: i.id,
-          basis: bases[i.id],
+          basis: i.basis,
           cost: numbers[`${i.id}.cost`],
           frequencyMonths: numbers[`${i.id}.frequencyMonths`],
           intervalDistance: numbers[`${i.id}.intervalDistance`],
         })),
       }),
-    [numbers, dist, bases],
+    [numbers, dist],
   );
   const { errors, warnings } = fieldMessages(form, outcome, t);
   const r = outcome.ok ? outcome.result : null;
-  const headlineLabel = t(period === "monthly" ? "Set aside each month" : "Budget per year");
-  const headlineValue = (b: { monthlyBudget: number; annualBudget: number }) =>
-    f.money(period === "monthly" ? b.monthlyBudget : b.annualBudget);
+  const headlineLabel = t("Set aside each month");
   const hasAnyItem = r ? r.lines.length > 0 || r.notIncluded.length > 0 : false;
   const ready = outcome.ok && !form.hasParseErrors && hasAnyItem;
 
@@ -187,7 +151,7 @@ export function MaintenanceCalculator() {
   });
 
   const describe = (id: MaintenanceItemId) => {
-    const basis = bases[id];
+    const basis = BASES[id];
     if (basis === "months")
       return t("every {n} months", { n: f.num(numbers[`${id}.frequencyMonths`] ?? 0) });
     if (basis === "distance")
@@ -271,12 +235,10 @@ export function MaintenanceCalculator() {
   const reset = () => {
     form.reset();
     setOpened(FIRST_OPEN);
-    setBases(DEFAULT_BASES);
   };
   const loadExample = () => {
     form.load(EXAMPLES);
     setOpened(new Set());
-    setBases(DEFAULT_BASES);
   };
 
   return (
@@ -288,7 +250,7 @@ export function MaintenanceCalculator() {
       onLoadExample={loadExample}
       copyText={copyText}
       sheet={sheet}
-      headline={ready && r ? { label: headlineLabel, value: headlineValue(r) } : null}
+      headline={ready && r ? { label: headlineLabel, value: f.money(r.monthlyBudget) } : null}
       announcement={
         ready && r
           ? t("Maintenance budget {monthly} per month, {annual} per year", {
@@ -302,6 +264,7 @@ export function MaintenanceCalculator() {
           <CalculatorFormSection title={t("Your driving")}>
             <NumberField
               label={t("Distance per year")}
+              optionalLabel=""
               {...field("annualDistance")}
               suffix={
                 <InlineUnitSelect
@@ -316,7 +279,7 @@ export function MaintenanceCalculator() {
           <CalculatorFormSection title={t("Service items")}>
             <div className="rounded-[var(--radius-control)] border border-line sm:col-span-2">
               {ITEMS.map((item) => {
-                const basis = bases[item.id];
+                const { basis } = item;
                 const label = t(MAINTENANCE_ITEM_LABELS[item.id]);
                 return (
                   <details
@@ -340,20 +303,6 @@ export function MaintenanceCalculator() {
                     </summary>
                     <fieldset className="field-grid grid gap-4 px-4 pt-1 pb-5 sm:grid-cols-2">
                       <legend className="sr-only">{label}</legend>
-                      {item.bases.length > 1 && (
-                        <div className="sm:col-span-2">
-                          <SegmentedUnitControl
-                            legend={t("{item}: how it recurs", { item: label })}
-                            hideLegend
-                            value={basis}
-                            options={item.bases.map((b) => ({
-                              value: b,
-                              label: t(BASIS_LABEL[b]),
-                            }))}
-                            onChange={(b) => setBases((prev) => ({ ...prev, [item.id]: b }))}
-                          />
-                        </div>
-                      )}
                       <NumberField
                         label={basis === "annual" ? t("Amount per year") : t("Cost each time")}
                         currency={f.symbol}
@@ -388,25 +337,10 @@ export function MaintenanceCalculator() {
       result={
         ready && r ? (
           <>
-            <div className="print:hidden">
-              <SegmentedUnitControl
-                legend={t("Planning period")}
-                value={period}
-                onChange={setPeriod}
-                options={[
-                  { value: "monthly", label: t("Monthly") },
-                  { value: "annual", label: t("Annual") },
-                ]}
-              />
-            </div>
             <ResultSummaryCard
               label={headlineLabel}
-              value={headlineValue(r)}
-              sub={
-                period === "monthly"
-                  ? `${f.money(r.annualBudget)} ${t("per year")}`
-                  : `${f.money(r.monthlyBudget)} ${t("per month")}`
-              }
+              value={f.money(r.monthlyBudget)}
+              sub={`${f.money(r.annualBudget)} ${t("per year")}`}
             />
             {r.costPerDistanceUnit !== undefined && (
               <StatGrid
@@ -429,10 +363,10 @@ export function MaintenanceCalculator() {
             )}
             <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             <BreakdownList
-              title={period === "monthly" ? t("Per month, by item") : t("Per year, by item")}
+              title={t("Per month, by item")}
               items={r.lines.map((l) => ({
                 label: t(MAINTENANCE_ITEM_LABELS[l.id]),
-                value: f.money(period === "monthly" ? l.monthly : l.annual),
+                value: f.money(l.monthly),
                 share: r.annualBudget > 0 ? l.annual / r.annualBudget : 0,
               }))}
             />

@@ -3,13 +3,13 @@
 **Know what your car really costs.** Pick a car and a distance to see
 its fuel use, plus five free, no-login car cost calculators that run entirely in the browser:
 
-| Route                   | Calculator                                                                    |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `/fuel-cost-calculator` | Fuel used and fuel cost for a distance                                        |
-| `/auto-loan-calculator` | Monthly payment, total interest, amortization, payoff with extra payments     |
-| `/car-maintenance-cost` | Monthly/annual budget from time- or distance-based service items              |
-| `/ev-charging-cost`     | Charging cost with losses, home/public split, session cost, petrol comparison |
-| `/customs-calculator`   | Duty, excise, VAT and fees for importing a car into Azerbaijan                |
+| Route                   | Calculator                                                       |
+| ----------------------- | ---------------------------------------------------------------- |
+| `/fuel-cost-calculator` | Fuel used and fuel cost for a distance                           |
+| `/auto-loan-calculator` | Monthly payment, total interest and yearly schedule              |
+| `/car-maintenance-cost` | Monthly/annual budget from time- or distance-based service items |
+| `/ev-charging-cost`     | Charging cost with losses, petrol comparison                     |
+| `/customs-calculator`   | Duty, excise, VAT and fees for importing a car into Azerbaijan   |
 
 Every page exists in Azerbaijani, English and Russian under `/az/`, `/en/` and `/ru/`. The root `/`
 sends visitors to the language they picked before or to their browser’s language (English if it is
@@ -101,11 +101,14 @@ Key rules the code follows:
 
 Where the spec left room, these defaults were chosen:
 
-- **Loan:** down payment may not exceed price + financed fees; trade-in that pushes the amount
-  financed below zero is an error. Term is an integer from 1 to 600 months; > 96 warns.
-- **Maintenance:** each item uses exactly one basis (time, distance, or annual amount).
+- **Few fields:** a form asks only for what changes the result and people know. The rest is a
+  documented constant (10% charging loss, ₼1.70 per dollar) or left out (loan fees, extra payments,
+  home/public price split, VAT exemption).
+- **Loan:** down payment may not exceed the price. Term is an integer from 1 to 600 months; > 96 warns.
+- **Maintenance:** each item has one fixed basis (time, distance, or annual amount).
   Distance-based items without an annual distance are listed as “not included”.
-- **EV:** empty charging loss means 0% (labelled on the field); 30%+ warns; 100%+ is rejected.
+- **EV:** the 10% loss is added to a typed consumption, not to test data, which already include it.
+- **Customs:** hybrids pay the same as an ordinary car with that engine, so they share its option.
 - **Examples** are loaded by a “Load example” button (one set per unit system), clearly labelled
   illustrative. Forms never start with pre-filled prices; AZN fuel prices are offered as
   suggestions.

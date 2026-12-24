@@ -5,8 +5,7 @@ import { type CalcOutcome, Validator } from "@/lib/validation/validator";
 /** How an item's cost recurs. Each item uses exactly one basis to avoid double counting. */
 export type MaintenanceBasis = "months" | "distance" | "annual";
 
-export type MaintenanceItemId =
-  "oil" | "tyres" | "brakes" | "battery" | "fluids" | "inspection" | "repairs" | "other";
+export type MaintenanceItemId = "oil" | "tyres" | "brakes" | "battery" | "inspection" | "repairs";
 
 export interface MaintenanceItemInput {
   id: MaintenanceItemId;
@@ -66,10 +65,8 @@ export const MAINTENANCE_ITEM_LABELS = {
   tyres: "Tyres",
   brakes: "Brake service",
   battery: "12 V battery",
-  fluids: "Fluids & filters",
   inspection: "Inspection / registration service",
-  repairs: "Repairs contingency",
-  other: "Other maintenance",
+  repairs: "Repairs and other",
 } as const satisfies Record<MaintenanceItemId, MsgKey>;
 
 export function calculateMaintenance(

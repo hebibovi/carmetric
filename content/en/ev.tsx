@@ -8,13 +8,8 @@ export const ex = must(
     distanceUnit: "km",
     efficiency: 18,
     efficiencyUnit: "kWh/100km",
-    pricingMode: "split",
-    pricePerKWh: undefined,
-    homePrice: 0.2,
-    publicPrice: 0.5,
-    homeSharePercent: 70,
+    pricePerKWh: 0.3,
     chargingLossPercent: 10,
-    sessionEnergyKWh: undefined,
     compare: true,
     fuelConsumption: 7,
     fuelConsumptionUnit: "L/100km",
@@ -27,7 +22,7 @@ export const evContent: CalculatorContent = {
   id: "ev",
   metaTitle: "EV Charging Cost Calculator – Estimate Charging Expenses | CarMetric",
   metaDescription:
-    "Estimate what it costs to charge an electric car, including charging losses and a home/public price split, and compare it with a petrol or diesel car. Free, no sign-up.",
+    "Estimate what it costs to charge an electric car, including charging losses, and compare it with a petrol or diesel car. Free, no sign-up.",
   h1: "EV charging cost calculator",
   formula: (
     <>
@@ -37,12 +32,11 @@ export const evContent: CalculatorContent = {
           efficiency units (km/kWh, mi/kWh, kWh/100 mi) are converted first.
         </li>
         <li>
-          <strong>Grid energy</strong> = battery energy ÷ (1 − charging loss %). This is the energy
-          your meter or charger bills you for.
+          <strong>Grid energy</strong> = battery energy ÷ (1 − 10% charging loss). This is the
+          energy your meter or charger bills you for.
         </li>
         <li>
-          <strong>Charging cost</strong> = grid energy × price per kWh. With a home/public split:
-          grid energy × home share × home price + grid energy × (1 − home share) × public price.
+          <strong>Charging cost</strong> = grid energy × price per kWh.
         </li>
         <li>
           <strong>Cost per 100 km</strong> = charging cost ÷ distance × 100.
@@ -57,9 +51,10 @@ export const evContent: CalculatorContent = {
         the figure your car reports for similar driving.
       </li>
       <li>
-        Charging losses differ between chargers and conditions; CarMetric uses the percentage you
-        enter (0% if left empty) and flags values above 30%.
+        Charging losses are taken as 10%; typical values are 5–20%. For a car chosen from the list
+        nothing is added, because test figures already include them.
       </li>
+      <li>If you charge both at home and at public chargers, enter your average price per kWh.</li>
       <li>
         Session and subscription fees at public chargers are not included unless you fold them into
         the price per kWh.
@@ -73,17 +68,14 @@ export const evContent: CalculatorContent = {
   example: {
     scenario: (
       <p>
-        1,000 km in an EV using 18 kWh/100 km with 10% charging losses. 70% of charging is at home
-        for 0.20 per kWh and 30% at public chargers for 0.50 per kWh. For comparison, a petrol car
-        using 7 L/100 km with fuel at 1.80 per litre.
+        1,000 km in an EV using 18 kWh/100 km with 10% charging losses, at 0.30 per kWh. For
+        comparison, a petrol car using 7 L/100 km with fuel at 1.80 per litre.
       </p>
     ),
     steps: [
       { label: "Battery energy: 1,000 × 18 ÷ 100", value: `${num(ex.energyAtBattery, 1)} kWh` },
       { label: "Grid energy: 180 ÷ 0.9", value: `${num(ex.energyFromGrid, 1)} kWh` },
-      { label: "Home: 140 kWh × 0.20", value: amt(ex.homeCost ?? 0) },
-      { label: "Public: 60 kWh × 0.50", value: amt(ex.publicCost ?? 0) },
-      { label: "Charging cost", value: amt(ex.chargingCost) },
+      { label: "Charging cost: 200 kWh × 0.30", value: amt(ex.chargingCost) },
       {
         label: "Petrol for the same distance: 70 L × 1.80",
         value: amt(ex.comparison?.fuelCost ?? 0),
@@ -113,24 +105,6 @@ export const evContent: CalculatorContent = {
         <p>
           kWh/100 km = 100 ÷ (mi/kWh × 1.609344). For example 4 mi/kWh is about 15.5 kWh/100 km. You
           don’t need to do it yourself — choose your unit in the efficiency field.
-        </p>
-      ),
-    },
-    {
-      question: "Why split home and public charging?",
-      answer: (
-        <p>
-          Public rapid charging often costs several times more per kWh than charging at home, so the
-          mix has a big effect on your running costs. Try different home shares to see the impact.
-        </p>
-      ),
-    },
-    {
-      question: "What does the charging-session option do?",
-      answer: (
-        <p>
-          Enter how much energy one session adds to the battery — for example 10% to 80% of a 60 kWh
-          battery is 42 kWh — to see what that session costs and roughly how much range it adds.
         </p>
       ),
     },

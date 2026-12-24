@@ -38,25 +38,15 @@ import { inline } from "@/lib/i18n/markdown";
 import type { MsgKey } from "@/lib/i18n/translate";
 import { hasNonRequiredErrors, lines, missingFields } from "./shared";
 
-const FIELDS = [
-  "carPrice",
-  "shipping",
-  "usdRate",
-  "engineCc",
-  "otherFees",
-] as const satisfies readonly CustomsField[];
+const FIELDS = ["carPrice", "shipping", "engineCc"] as const satisfies readonly CustomsField[];
 const LABELS: Record<CustomsField, MsgKey> = {
   carPrice: "Car price",
   shipping: "Transport and insurance",
-  usdRate: "Exchange rate",
   engineCc: "Engine capacity",
-  otherFees: "Other fees",
 };
 const FUEL_OPTIONS: readonly { value: CustomsFuel; label: MsgKey }[] = [
-  { value: "petrol", label: "Petrol" },
+  { value: "petrol", label: "Petrol or hybrid" },
   { value: "diesel", label: "Diesel" },
-  { value: "hybrid", label: "Hybrid (petrol)" },
-  { value: "hybridDiesel", label: "Hybrid (diesel)" },
   { value: "electric", label: "Electric" },
 ];
 const AGE_OPTIONS: readonly { value: CarAge; label: MsgKey }[] = [
@@ -75,12 +65,9 @@ const CURRENCY_OPTIONS: readonly Option<PriceCurrency>[] = [
 const EXAMPLE = {
   carPrice: "12000",
   shipping: "1500",
-  usdRate: String(CUSTOMS_AZ.defaultUsdRate),
   engineCc: "2000",
-  otherFees: "",
 };
 const EXAMPLES = { metric: EXAMPLE, us: EXAMPLE };
-const INITIAL_VALUES = { usdRate: String(CUSTOMS_AZ.defaultUsdRate) };
 const NO_UNITS = {};
 const noUnits = () => NO_UNITS;
 
@@ -90,13 +77,11 @@ export function CustomsCalculator() {
     initialUnits: NO_UNITS,
     bindings: NO_UNITS,
     unitsForSystem: noUnits,
-    initialValues: INITIAL_VALUES,
   });
   const [priceCurrency, setPriceCurrency] = useState<PriceCurrency>("USD");
   const [fuel, setFuel] = useState<CustomsFuel>("petrol");
   const [age, setAge] = useState<CarAge>("from4To7");
   const [freeTradeOrigin, setFreeTradeOrigin] = useState(false);
-  const [vatExempt, setVatExempt] = useState(false);
   const priceSymbol = CURRENCY_OPTIONS.find((o) => o.value === priceCurrency)!.label;
   const f = useFormatters();
   const t = useT();
@@ -113,9 +98,8 @@ export function CustomsCalculator() {
         fuel,
         age,
         freeTradeOrigin,
-        vatExempt,
       }),
-    [numbers, priceCurrency, fuel, age, freeTradeOrigin, vatExempt],
+    [numbers, priceCurrency, fuel, age, freeTradeOrigin],
   );
   const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
@@ -133,7 +117,6 @@ export function CustomsCalculator() {
     setFuel("petrol");
     setAge("from4To7");
     setFreeTradeOrigin(false);
-    setVatExempt(false);
   }
   function loadExample() {
     form.load(EXAMPLES);
@@ -151,7 +134,6 @@ export function CustomsCalculator() {
         { label: "Customs clearance fee", amount: r.clearanceFee },
         { label: "Vehicle certificate", amount: r.certificateFee },
         { label: "Electronic service", amount: r.electronicServiceFee },
-        { label: "Other fees", amount: r.otherFees },
       ].filter((c) => c.amount > 0 || ["Import duty", "Excise", "VAT"].includes(c.label)) as {
         label: MsgKey;
         amount: number;
@@ -185,7 +167,7 @@ export function CustomsCalculator() {
             : [{ label: t("Engine capacity"), value: numbers.engineCc ?? 0, unit: t("cm³") }]),
           { ...manat(t("Car price"), numbers.carPrice ?? 0), unit: priceSymbol },
           { ...manat(t("Transport and insurance"), numbers.shipping ?? 0), unit: priceSymbol },
-          { label: t("Exchange rate"), value: numbers.usdRate ?? 0, unit: MANAT },
+          { label: t("Exchange rate"), value: CUSTOMS_AZ.usdRate, unit: MANAT },
         ],
       },
       {
@@ -257,6 +239,11 @@ export function CustomsCalculator() {
               label={t("Car price")}
               required
               {...field("carPrice")}
+              hint={
+                priceCurrency === "USD"
+                  ? t("$1 = {rate} manat", { rate: f.num(CUSTOMS_AZ.usdRate) })
+                  : undefined
+              }
               suffix={
                 <InlineUnitSelect
                   label={t("Price currency")}
@@ -271,32 +258,14 @@ export function CustomsCalculator() {
               {...field("shipping")}
               suffix={<UnitText>{priceSymbol}</UnitText>}
             />
-            <NumberField
-              label={t("Exchange rate")}
-              required
-              {...field("usdRate")}
-              hint={t("Manat for 1 US dollar")}
-              suffix={<UnitText>{MANAT}</UnitText>}
-            />
-          </CalculatorFormSection>
-          <CalculatorFormSection title={t("Exemptions and extras")}>
-            <CheckboxField
-              label={t("Free-trade origin")}
-              checked={freeTradeOrigin}
-              onChange={setFreeTradeOrigin}
-              hint={t("Made in and shipped from the same country, with a CT-1 certificate")}
-            />
-            <CheckboxField
-              label={t("Exempt from VAT")}
-              checked={vatExempt}
-              onChange={setVatExempt}
-              hint={t("Only if customs has confirmed it")}
-            />
-            <NumberField
-              label={t("Other fees")}
-              {...field("otherFees")}
-              suffix={<UnitText>{MANAT}</UnitText>}
-            />
+            <div className="sm:col-span-2">
+              <CheckboxField
+                label={t("Free-trade origin")}
+                checked={freeTradeOrigin}
+                onChange={setFreeTradeOrigin}
+                hint={t("Made in and shipped from the same country, with a CT-1 certificate")}
+              />
+            </div>
           </CalculatorFormSection>
         </>
       }
@@ -322,9 +291,9 @@ export function CustomsCalculator() {
             />
             <FormulaDisclosure>
               <FormulaLine>{`${t("Customs value")} = ${azn(r.carPrice)} + ${azn(r.shipping)} = ${azn(r.customsValue)}`}</FormulaLine>
-              <FormulaLine>{`${t("Import duty")} = ${freeTradeOrigin ? t("none (free-trade origin)") : r.dutyUsdPerCc === undefined ? `${t("customs value")} × ${f.pct(CUSTOMS_AZ.electricDuty[age === "upTo1" || age === "from1To3" ? "new" : "used"], 0)} = ${azn(r.duty)}` : `${f.num(numbers.engineCc ?? 0, 0)} ${t("cm³")} × $${f.num(r.dutyUsdPerCc)} × ${f.num(numbers.usdRate ?? 0, 4)} = ${azn(r.duty)}`}`}</FormulaLine>
+              <FormulaLine>{`${t("Import duty")} = ${freeTradeOrigin ? t("none (free-trade origin)") : r.dutyUsdPerCc === undefined ? `${t("customs value")} × ${f.pct(CUSTOMS_AZ.electricDuty[age === "upTo1" || age === "from1To3" ? "new" : "used"], 0)} = ${azn(r.duty)}` : `${f.num(numbers.engineCc ?? 0, 0)} ${t("cm³")} × $${f.num(r.dutyUsdPerCc)} × ${f.num(CUSTOMS_AZ.usdRate)} = ${azn(r.duty)}`}`}</FormulaLine>
               <FormulaLine>{`${t("Excise")} = ${electric ? t("none for electric cars") : t("{base} by engine size × {coefficient} for age = {total}", { base: azn(r.exciseBase), coefficient: f.num(r.exciseCoefficient), total: azn(r.excise) })}`}</FormulaLine>
-              <FormulaLine>{`${t("VAT")} = ${vatExempt ? t("exempt") : t("({value} + {duty} + {excise} + {fees} fees) × {rate} = {total}", { value: azn(r.customsValue), duty: azn(r.duty), excise: azn(r.excise), fees: azn(r.clearanceFee + r.certificateFee), rate: f.pct(CUSTOMS_AZ.vatRate, 0), total: azn(r.vat) })}`}</FormulaLine>
+              <FormulaLine>{`${t("VAT")} = ${t("({value} + {duty} + {excise} + {fees} fees) × {rate} = {total}", { value: azn(r.customsValue), duty: azn(r.duty), excise: azn(r.excise), fees: azn(r.clearanceFee + r.certificateFee), rate: f.pct(CUSTOMS_AZ.vatRate, 0), total: azn(r.vat) })}`}</FormulaLine>
             </FormulaDisclosure>
             <p className="text-sm text-muted">
               {inline(

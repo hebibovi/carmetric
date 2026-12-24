@@ -113,9 +113,7 @@ test("loan: shows a clear error when down payment exceeds the price", async ({ p
   await page.getByLabel("Down payment", { exact: true }).fill("15000");
   await page.getByLabel("APR", { exact: true }).fill("5");
   await page.getByRole("button", { name: "60", exact: true }).click();
-  await expect(
-    page.getByText("Down payment cannot exceed the vehicle price plus financed fees."),
-  ).toBeVisible();
+  await expect(page.getByText("Down payment cannot exceed the vehicle price.")).toBeVisible();
 });
 
 test("switching the global unit system converts values and keeps the result", async ({ page }) => {
@@ -199,12 +197,18 @@ test("the calculators list every car, also those without a figure", async ({ pag
   await page.goto("/az/ev-charging-cost");
   await page.locator("details summary").first().click();
   await page.getByLabel("Marka").selectOption("BYD");
-  const loss = page.getByLabel("Doldurma itkisi", { exact: true });
   await page.getByLabel("Model").selectOption("Dolphin");
-  await expect(loss).toHaveValue("0");
+  await page.getByLabel("Məsafə", { exact: true }).fill("100");
+  await page.getByLabel("1 kVt·saat qiyməti").fill("1");
+  // Test data already include the charging losses; a figure from the car itself does not.
+  await expect(page.getByTestId("result-headline")).toHaveText("15,90 ₼");
+  await expect(page.getByText("Doldurma itkiləri")).toHaveCount(0);
+  await page.getByLabel("Elektromobilin sərfiyyatı").fill("18");
+  await expect(page.getByTestId("result-headline")).toHaveText("20,00 ₼");
+  await expect(page.getByText("Doldurma itkiləri, 10%")).toBeVisible();
   await page.getByLabel("Model").selectOption("Seagull");
   await expect(page.getByText("Bu avtomobilin göstəricisi bizdə yoxdur")).toBeVisible();
-  await expect(loss).toHaveValue("10");
+  await expect(page.getByLabel("Elektromobilin sərfiyyatı")).toHaveValue("");
 });
 
 test("the source note goes away with the car", async ({ page }) => {

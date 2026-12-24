@@ -1,13 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { calculateLoan, type LoanField, SUGGESTED_TERMS } from "@/lib/calculations/loan";
-import {
-  CalculatorFormSection,
-  CheckboxField,
-  NumberField,
-  UnitText,
-} from "@/components/forms/fields";
+import { CalculatorFormSection, NumberField, UnitText } from "@/components/forms/fields";
 import {
   BreakdownList,
   EmptyResultState,
@@ -29,21 +24,15 @@ import { hasNonRequiredErrors, lines, missingFields } from "./shared";
 const FIELDS = [
   "vehiclePrice",
   "downPayment",
-  "tradeInValue",
-  "fees",
   "apr",
   "termMonths",
-  "extraMonthlyPayment",
 ] as const satisfies readonly LoanField[];
 
 const LABELS: Record<LoanField, MsgKey> = {
   vehiclePrice: "Vehicle price",
   downPayment: "Down payment",
-  tradeInValue: "Trade-in value",
-  fees: "Fees",
   apr: "APR",
   termMonths: "Loan term",
-  extraMonthlyPayment: "Extra monthly payment",
 };
 
 const NO_UNITS = {};
@@ -52,11 +41,8 @@ const noUnits = () => NO_UNITS;
 const EXAMPLE = {
   vehiclePrice: "32000",
   downPayment: "5000",
-  tradeInValue: "3000",
-  fees: "800",
   apr: "6.9",
   termMonths: "60",
-  extraMonthlyPayment: "",
 };
 const EXAMPLES = { metric: EXAMPLE, us: EXAMPLE };
 
@@ -67,7 +53,6 @@ export function LoanCalculator() {
     bindings: NO_UNITS,
     unitsForSystem: noUnits,
   });
-  const [financeFees, setFinanceFees] = useState(false);
   const f = useFormatters();
   const t = useT();
   const lang = useLang();
@@ -78,14 +63,10 @@ export function LoanCalculator() {
       calculateLoan({
         vehiclePrice: numbers.vehiclePrice,
         downPayment: numbers.downPayment,
-        tradeInValue: numbers.tradeInValue,
-        fees: numbers.fees,
-        financeFees,
         apr: numbers.apr,
         termMonths: numbers.termMonths,
-        extraMonthlyPayment: numbers.extraMonthlyPayment,
       }),
-    [numbers, financeFees],
+    [numbers],
   );
   const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
@@ -110,17 +91,6 @@ export function LoanCalculator() {
           `${t("Monthly payment")}: ${f.money(r.monthlyPayment)}`,
           `${t("Total interest")}: ${f.money(r.totalInterest)}`,
           `${t("Total of payments")}: ${f.money(r.totalScheduledPayments)}`,
-          r.upfrontFees > 0 && `${t("Fees paid upfront")}: ${f.money(r.upfrontFees)}`,
-          r.extra &&
-            t(
-              "With {extra} extra per month: paid off in {time}, interest {interest} (saves {saved})",
-              {
-                extra: f.money(r.extra.extraMonthlyPayment),
-                time: monthCount(r.extra.payoffMonths, lang),
-                interest: f.money(r.extra.totalInterest),
-                saved: f.money(r.extra.interestSaved),
-              },
-            ),
           t("Illustrative only; lender terms, taxes and fees may differ."),
         )
       : null;
@@ -145,21 +115,7 @@ export function LoanCalculator() {
               f.moneyRow(t("Amount financed"), r.amountFinanced),
               f.moneyRow(t("Total interest"), r.totalInterest),
               f.moneyRow(t("Total of payments"), r.totalScheduledPayments),
-              f.moneyRow(t("Paid upfront"), r.upfrontCash),
               f.moneyRow(t("Total cost of the vehicle"), r.totalCostOfVehicle),
-            ]
-          : [],
-      },
-      {
-        title: r?.extra
-          ? t("With {extra} extra each month", { extra: f.money(r.extra.extraMonthlyPayment) })
-          : "",
-        rows: r?.extra
-          ? [
-              { label: t("Paid off in"), value: r.extra.payoffMonths, unit: t("months") },
-              { label: t("Time saved"), value: r.extra.monthsSaved, unit: t("months") },
-              f.moneyRow(t("Interest"), r.extra.totalInterest),
-              f.moneyRow(t("Interest saved"), r.extra.interestSaved),
             ]
           : [],
       },
@@ -174,22 +130,13 @@ export function LoanCalculator() {
     note: t("Illustrative only; lender terms, taxes and fees may differ."),
   });
 
-  const reset = () => {
-    form.reset();
-    setFinanceFees(false);
-  };
-  const loadExample = () => {
-    form.load(EXAMPLES);
-    setFinanceFees(false);
-  };
-
   return (
     <CalculatorShell
       calculator="loan"
       title={t("Auto loan")}
       note={form.note}
-      onReset={reset}
-      onLoadExample={loadExample}
+      onReset={form.reset}
+      onLoadExample={() => form.load(EXAMPLES)}
       copyText={copyText}
       sheet={sheet}
       headline={
@@ -208,15 +155,6 @@ export function LoanCalculator() {
               {...field("vehiclePrice")}
             />
             <NumberField label={t("Down payment")} {...money} {...field("downPayment")} />
-            <NumberField label={t("Trade-in value")} {...money} {...field("tradeInValue")} />
-            <NumberField label={t("Fees")} {...money} {...field("fees")} />
-            <div className="sm:col-span-2">
-              <CheckboxField
-                label={t("Add fees to the loan")}
-                checked={financeFees}
-                onChange={setFinanceFees}
-              />
-            </div>
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Loan terms")}>
             <NumberField
@@ -251,11 +189,6 @@ export function LoanCalculator() {
                 </div>
               }
             />
-            <NumberField
-              label={t("Extra monthly payment")}
-              {...money}
-              {...field("extraMonthlyPayment")}
-            />
           </CalculatorFormSection>
         </>
       }
@@ -275,10 +208,6 @@ export function LoanCalculator() {
                 { label: t("Amount financed"), value: f.money(r.amountFinanced) },
                 { label: t("Total interest"), value: f.money(r.totalInterest) },
                 { label: t("Total of payments"), value: f.money(r.totalScheduledPayments) },
-                {
-                  label: t("Paid upfront"),
-                  value: f.money(r.upfrontCash),
-                },
               ]}
             />
             <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
@@ -296,41 +225,13 @@ export function LoanCalculator() {
                   share: r.totalInterest / r.totalCostOfVehicle,
                 },
                 {
-                  label: t("Down payment and trade-in"),
-                  value: f.money(r.downPaymentAndTradeIn),
-                  share: r.downPaymentAndTradeIn / r.totalCostOfVehicle,
+                  label: t("Down payment"),
+                  value: f.money(r.downPayment),
+                  share: r.downPayment / r.totalCostOfVehicle,
                 },
-                ...(r.upfrontFees > 0
-                  ? [
-                      {
-                        label: t("Fees paid upfront"),
-                        value: f.money(r.upfrontFees),
-                        share: r.upfrontFees / r.totalCostOfVehicle,
-                      },
-                    ]
-                  : []),
               ]}
               total={{ label: t("Total"), value: f.money(r.totalCostOfVehicle) }}
             />
-            {r.extra && (
-              <div className="rounded-[var(--radius-control)] border border-line p-4">
-                <h3 className="font-semibold text-ink">
-                  {t("With {extra} extra each month", {
-                    extra: f.money(r.extra.extraMonthlyPayment),
-                  })}
-                </h3>
-                <div className="mt-3">
-                  <StatGrid
-                    items={[
-                      { label: t("Paid off in"), value: duration(r.extra.payoffMonths, lang) },
-                      { label: t("Time saved"), value: duration(r.extra.monthsSaved, lang) },
-                      { label: t("Interest"), value: f.money(r.extra.totalInterest) },
-                      { label: t("Interest saved"), value: f.money(r.extra.interestSaved) },
-                    ]}
-                  />
-                </div>
-              </div>
-            )}
             {r.schedule.length > 0 && (
               <details className="group rounded-[var(--radius-control)] border border-line">
                 <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -378,12 +279,9 @@ export function LoanCalculator() {
             )}
             <FormulaDisclosure>
               <FormulaLine>
-                {t(
-                  financeFees
-                    ? "Amount financed = price + fees − down payment − trade-in = {amount}"
-                    : "Amount financed = price − down payment − trade-in = {amount}",
-                  { amount: f.money(r.amountFinanced) },
-                )}
+                {t("Amount financed = price − down payment = {amount}", {
+                  amount: f.money(r.amountFinanced),
+                })}
               </FormulaLine>
               <FormulaLine>
                 {t("Monthly rate r = {apr}% ÷ 100 ÷ 12 = {rate}", {

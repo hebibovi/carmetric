@@ -130,17 +130,15 @@ describe("FuelCalculator", () => {
 });
 
 describe("other calculators", () => {
-  it("loan: zero APR and financed fees", async () => {
+  it("loan: zero APR", async () => {
     const user = userEvent.setup();
     render(<LoanCalculator />);
     await user.type(screen.getByLabelText("Vehicle price"), "12000");
     await user.type(screen.getByLabelText("APR"), "0");
     await user.click(screen.getByRole("button", { name: "48" }));
     expect(headline()).toBe("$250.00");
-    await user.type(screen.getByLabelText("Fees"), "480");
-    expect(headline()).toBe("$250.00");
-    await user.click(screen.getByLabelText("Add fees to the loan"));
-    expect(headline()).toBe("$260.00");
+    await user.type(screen.getByLabelText("Down payment"), "2400");
+    expect(headline()).toBe("$200.00");
   });
 
   it("loan: rejects a down payment above the price", async () => {
@@ -150,30 +148,26 @@ describe("other calculators", () => {
     await user.type(screen.getByLabelText("Down payment"), "12000");
     await user.type(screen.getByLabelText("APR"), "5");
     await user.type(screen.getByLabelText("Loan term"), "36");
-    expect(
-      screen.getByText("Down payment cannot exceed the vehicle price plus financed fees."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Down payment cannot exceed the vehicle price.")).toBeInTheDocument();
   });
 
   it("maintenance: lists distance items as not included without annual distance", async () => {
     const user = userEvent.setup();
     render(<MaintenanceCalculator />);
     await user.click(screen.getByRole("button", { name: "Load example" }));
-    // 90 + 210 + 131.25 + 36 + 60 + 60 + 400 + 100 = 1087.25 ÷ 12
-    expect(headline()).toBe("$90.60");
+    // 135 + 210 + 131.25 + 36 + 60 + 400 = 972.25 ÷ 12
+    expect(headline()).toBe("$81.02");
     await user.clear(screen.getByLabelText("Distance per year"));
     expect(screen.getByText(/Not included — add your annual distance/)).toBeInTheDocument();
   });
 
-  it("ev: switches between single and split pricing", async () => {
+  it("ev: adds the charging loss to a typed consumption", async () => {
     const user = userEvent.setup();
     render(<EvCalculator />);
     await user.click(screen.getByRole("button", { name: "Load example" }));
     // 1500 × 17 / 100 = 255 kWh ÷ 0.9 = 283.33 × 0.28 = 79.33
     expect(headline()).toBe("$79.33");
-    await user.click(screen.getByLabelText("Home + public"));
-    // 283.33 × (0.8 × 0.25 + 0.2 × 0.55) = 283.33 × 0.31 = 87.83
-    expect(headline()).toBe("$87.83");
+    expect(screen.getByText("Charging losses, 10%")).toBeInTheDocument();
   });
 });
 

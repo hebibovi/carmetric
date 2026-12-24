@@ -28,12 +28,12 @@ export const en: Record<InfoId, InfoContent> = {
 - [Fuel](/fuel-cost-calculator) = distance × consumption ÷ 100 × price.
 - [Loan](/auto-loan-calculator): payment = P × r × (1 + r)^n^ ÷ ((1 + r)^n^ − 1), where P is the amount financed, r the monthly rate and n the months.
 - [Maintenance](/car-maintenance-cost) per year = cost × 12 ÷ months between services, or cost × annual distance ÷ distance between services.
-- [EV charging](/ev-charging-cost) = distance × efficiency ÷ 100 ÷ (1 − loss) × price.
+- [EV charging](/ev-charging-cost) = distance × efficiency ÷ 100 ÷ (1 − 10% loss) × price.
 - [Azerbaijan customs](/customs-calculator) = duty + excise + 18% VAT + fees, at ${CUSTOMS_AZ.asOf} rates.
 
 ## Good to know
 
-- Consumption by model is US EPA test data for cars sold in the USA, ${CATALOG_YEARS.from}–${CATALOG_YEARS.to}. For electric cars it already includes charging losses, so set the loss to 0%.
+- Consumption by model is US EPA test data for cars sold in the USA, ${CATALOG_YEARS.from}–${CATALOG_YEARS.to}. For electric cars it already includes charging losses.
 - Chinese makes and models not sold in the USA use the declared figure. Where none was found, you enter the consumption.
 - Names and years of newer US models: FuelEconomy.gov via [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db) (CC BY 4.0).
 - Units are kilometres and litres. US units can be chosen in the header; MPG then means US MPG: ${MPG_US_FACTOR} ÷ L/100 km. 1 mile = ${KM_PER_MILE} km, 1 US gallon = ${LITRES_PER_US_GALLON} L.

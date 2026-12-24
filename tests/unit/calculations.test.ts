@@ -101,25 +101,20 @@ describe("calculateLoan", () => {
   const base: LoanInput = {
     vehiclePrice: 30000,
     downPayment: 5000,
-    tradeInValue: 2000,
-    fees: 500,
-    financeFees: true,
     apr: 6,
     termMonths: 60,
-    extraMonthlyPayment: undefined,
   };
 
   it("computes the standard annuity payment", () => {
     const r = ok(calculateLoan(base));
-    expect(r.amountFinanced).toBe(23500);
-    expect(r.monthlyPayment).toBeCloseTo(454.3208359, 6);
-    expect(r.totalScheduledPayments).toBeCloseTo(454.3208359 * 60, 4);
-    expect(r.totalInterest).toBeCloseTo(3759.2501565, 4);
-    expect(r.upfrontFees).toBe(0);
+    expect(r.amountFinanced).toBe(25000);
+    expect(r.monthlyPayment).toBeCloseTo(483.3200382, 6);
+    expect(r.totalInterest).toBeCloseTo(483.3200382 * 60 - 25000, 4);
+    expect(r.totalCostOfVehicle).toBeCloseTo(483.3200382 * 60 + 5000, 4);
     expect(r.schedule).toHaveLength(5);
     expect(r.schedule.at(-1)?.endingBalance).toBe(0);
     const principalSum = r.schedule.reduce((a, y) => a + y.principal, 0);
-    expect(principalSum).toBeCloseTo(23500, 4);
+    expect(principalSum).toBeCloseTo(25000, 4);
   });
 
   it("matches a published reference: 20,000 at 4.9% for 72 months ≈ 321.17", () => {
@@ -128,8 +123,6 @@ describe("calculateLoan", () => {
         ...base,
         vehiclePrice: 20000,
         downPayment: 0,
-        tradeInValue: 0,
-        fees: 0,
         apr: 4.9,
         termMonths: 72,
       }),
@@ -143,8 +136,6 @@ describe("calculateLoan", () => {
         ...base,
         vehiclePrice: 12000,
         downPayment: 0,
-        tradeInValue: 0,
-        fees: 0,
         apr: 0,
         termMonths: 48,
       }),
@@ -153,33 +144,9 @@ describe("calculateLoan", () => {
     expect(r.totalInterest).toBeCloseTo(0, 10);
   });
 
-  it("separates upfront fees from the amount financed", () => {
-    const r = ok(calculateLoan({ ...base, financeFees: false }));
-    expect(r.amountFinanced).toBe(23000);
-    expect(r.upfrontFees).toBe(500);
-    expect(r.upfrontCash).toBe(5500);
-  });
-
-  it("estimates payoff with extra payments separately from the schedule", () => {
-    const r = ok(calculateLoan({ ...base, extraMonthlyPayment: 100 }));
-    expect(r.monthlyPayment).toBeCloseTo(454.3208359, 6);
-    expect(r.extra?.payoffMonths).toBe(48);
-    expect(r.extra?.totalInterest).toBeCloseTo(2976.3398326, 4);
-    expect(r.extra?.monthsSaved).toBe(12);
-    expect(r.extra?.interestSaved).toBeCloseTo(3759.2501565 - 2976.3398326, 4);
-  });
-
-  it("rejects a negative amount financed and excessive down payment", () => {
+  it("rejects a down payment above the price, but allows one equal to it", () => {
     expect(errorFields(calculateLoan({ ...base, downPayment: 31000 }))).toEqual(["downPayment"]);
-    expect(
-      errorFields(calculateLoan({ ...base, downPayment: 20000, tradeInValue: 15000 })),
-    ).toEqual(["tradeInValue"]);
-  });
-
-  it("allows a down payment equal to price plus financed fees", () => {
-    const out = calculateLoan({ ...base, downPayment: 30500, tradeInValue: 0 });
-    expect(out.ok).toBe(true);
-    if (out.ok) expect(out.result.monthlyPayment).toBe(0);
+    expect(ok(calculateLoan({ ...base, downPayment: 30000 })).monthlyPayment).toBe(0);
   });
 
   it("rejects decimal, zero or missing terms and negative APR", () => {
@@ -277,13 +244,8 @@ describe("calculateEv", () => {
     distanceUnit: "km",
     efficiency: 18,
     efficiencyUnit: "kWh/100km",
-    pricingMode: "single",
     pricePerKWh: 0.25,
-    homePrice: undefined,
-    publicPrice: undefined,
-    homeSharePercent: undefined,
     chargingLossPercent: 10,
-    sessionEnergyKWh: undefined,
     compare: false,
     fuelConsumption: undefined,
     fuelConsumptionUnit: "L/100km",
@@ -300,33 +262,9 @@ describe("calculateEv", () => {
     expect(r.costPer100Km).toBeCloseTo(5, 10);
   });
 
-  it("treats empty charging loss as 0%", () => {
-    const r = ok(calculateEv({ ...base, chargingLossPercent: undefined }));
+  it("adds nothing to a figure measured at the wall", () => {
+    const r = ok(calculateEv({ ...base, chargingLossPercent: 0 }));
     expect(r.energyFromGrid).toBeCloseTo(180, 10);
-  });
-
-  it("splits home and public charging", () => {
-    const r = ok(
-      calculateEv({
-        ...base,
-        pricingMode: "split",
-        homePrice: 0.2,
-        publicPrice: 0.5,
-        homeSharePercent: 70,
-      }),
-    );
-    expect(r.homeEnergy).toBeCloseTo(140, 10);
-    expect(r.publicEnergy).toBeCloseTo(60, 10);
-    expect(r.homeCost).toBeCloseTo(28, 10);
-    expect(r.publicCost).toBeCloseTo(30, 10);
-    expect(r.chargingCost).toBeCloseTo(58, 10);
-    expect(r.effectivePricePerKWh).toBeCloseTo(0.29, 10);
-  });
-
-  it("handles 0% and 100% home share", () => {
-    const split = { ...base, pricingMode: "split" as const, homePrice: 0.2, publicPrice: 0.5 };
-    expect(ok(calculateEv({ ...split, homeSharePercent: 100 })).chargingCost).toBeCloseTo(40, 10);
-    expect(ok(calculateEv({ ...split, homeSharePercent: 0 })).chargingCost).toBeCloseTo(100, 10);
   });
 
   it("converts mi/kWh efficiency", () => {
@@ -358,36 +296,6 @@ describe("calculateEv", () => {
     expect(r.comparison?.fuelLitres).toBeCloseTo(70, 10);
     expect(r.comparison?.fuelCost).toBeCloseTo(126, 10);
     expect(r.comparison?.savings).toBeCloseTo(76, 10);
-  });
-
-  it("computes a single charging session", () => {
-    const r = ok(calculateEv({ ...base, sessionEnergyKWh: 45 }));
-    expect(r.session?.energyFromGrid).toBeCloseTo(50, 10);
-    expect(r.session?.cost).toBeCloseTo(12.5, 10);
-    expect(r.session?.rangeKm).toBeCloseTo(250, 10);
-  });
-
-  it("validates charging loss and share ranges", () => {
-    expect(errorFields(calculateEv({ ...base, chargingLossPercent: 100 }))).toEqual([
-      "chargingLossPercent",
-    ]);
-    expect(errorFields(calculateEv({ ...base, chargingLossPercent: -1 }))).toEqual([
-      "chargingLossPercent",
-    ]);
-    expect(
-      errorFields(
-        calculateEv({
-          ...base,
-          pricingMode: "split",
-          homePrice: 0.2,
-          publicPrice: 0.5,
-          homeSharePercent: 120,
-        }),
-      ),
-    ).toEqual(["homeSharePercent"]);
-    const warn = calculateEv({ ...base, chargingLossPercent: 40 });
-    expect(warn.ok).toBe(true);
-    expect(warn.warnings.map((w) => w.field)).toContain("chargingLossPercent");
   });
 
   it("requires comparison inputs only when comparing", () => {

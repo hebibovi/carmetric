@@ -13,13 +13,10 @@ const base: CustomsInput = {
   carPrice: 12000,
   shipping: 1500,
   priceCurrency: "USD",
-  usdRate: 1.7,
   engineCc: 2000,
   fuel: "petrol",
   age: "from4To7",
   freeTradeOrigin: false,
-  vatExempt: false,
-  otherFees: undefined,
 };
 function customs(change: Partial<CustomsInput> = {}) {
   const out = calculateCustoms({ ...base, ...change });
@@ -64,7 +61,6 @@ describe("customs", () => {
   it("applies the over-7 coefficients and utilisation fee", () => {
     expect(customs({ age: "over7" }).excise).toBeCloseTo(900);
     expect(customs({ age: "over7", fuel: "diesel" }).excise).toBeCloseTo(1200);
-    expect(customs({ age: "over7", fuel: "hybridDiesel" }).excise).toBeCloseTo(1200);
     expect(customs({ fuel: "diesel" }).excise).toBeCloseTo(600);
     expect(customs({ age: "over7" }).utilisationFee).toBe(700);
     expect(customs({ age: "from3To4" }).utilisationFee).toBe(0);
@@ -77,9 +73,8 @@ describe("customs", () => {
     expect(customs({ fuel: "electric", engineCc: undefined }).duty).toBeCloseTo(3442.5);
   });
 
-  it("honours exemptions and manat prices", () => {
+  it("honours the free-trade exemption and manat prices", () => {
     expect(customs({ freeTradeOrigin: true }).duty).toBe(0);
-    expect(customs({ vatExempt: true }).vat).toBe(0);
     expect(customs({ priceCurrency: "AZN" }).customsValue).toBe(13500);
   });
 

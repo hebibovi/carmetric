@@ -27,12 +27,12 @@ export const az: Record<InfoId, InfoContent> = {
 - [Yanacaq](/fuel-cost-calculator) = məsafə × sərfiyyat ÷ 100 × qiymət.
 - [Avtokredit](/auto-loan-calculator): ödəniş = P × r × (1 + r)^n^ ÷ ((1 + r)^n^ − 1). P kredit məbləği, r aylıq faiz, n ayların sayıdır.
 - [Texniki xidmət](/car-maintenance-cost), illik = qiymət × 12 ÷ servislər arasındakı ay, yaxud qiymət × illik məsafə ÷ servislər arasındakı məsafə.
-- [Elektromobil](/ev-charging-cost) = məsafə × sərfiyyat ÷ 100 ÷ (1 − itki) × qiymət.
+- [Elektromobil](/ev-charging-cost) = məsafə × sərfiyyat ÷ 100 ÷ (1 − 10% itki) × qiymət.
 - [Gömrük](/customs-calculator) = rüsum + aksiz + 18% ƏDV + yığımlar, ${CUSTOMS_AZ.asOf}-cı ilin dərəcələri ilə.
 
 ## Bilmək faydalıdır
 
-- Modelə görə sərfiyyat ${CATALOG_YEARS.from}–${CATALOG_YEARS.to}-ci illərdə ABŞ-da satılan avtomobillərin EPA sınaq göstəricisidir. Elektromobillərdə doldurma itkisi artıq daxildir, ona görə itkini 0% yazın.
+- Modelə görə sərfiyyat ${CATALOG_YEARS.from}–${CATALOG_YEARS.to}-ci illərdə ABŞ-da satılan avtomobillərin EPA sınaq göstəricisidir. Elektromobillərdə doldurma itkisi artıq daxildir.
 - Çin markaları və ABŞ-da satılmayan modellərdə elan edilmiş göstərici verilir. Göstərici tapılmayan modeldə sərfiyyatı özünüz yazırsınız.
 - Yeni ABŞ modellərinin adları və illəri: FuelEconomy.gov, [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db) vasitəsilə (CC BY 4.0).
 - Valyutanı dəyişəndə yalnız işarə dəyişir, məbləğ çevrilmir.

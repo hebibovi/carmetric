@@ -10,26 +10,17 @@ import {
 import { type CalcOutcome, Validator } from "@/lib/validation/validator";
 import { validateFuelVehicle } from "./fuel";
 
-export type EvPricingMode = "single" | "split";
+/** Share of the energy lost while charging, assumed for a figure read from the car itself. */
+export const CHARGING_LOSS_PERCENT = 10;
 
 export interface EvInput {
   distance: number | undefined;
   distanceUnit: DistanceUnit;
   efficiency: number | undefined;
   efficiencyUnit: EvEfficiencyUnit;
-  pricingMode: EvPricingMode;
-  /** Price per kWh (single mode). */
   pricePerKWh: number | undefined;
-  /** Home price per kWh (split mode). */
-  homePrice: number | undefined;
-  /** Public price per kWh (split mode). */
-  publicPrice: number | undefined;
-  /** Share of energy charged at home, 0–100 (split mode). */
-  homeSharePercent: number | undefined;
-  /** Energy lost while charging, 0 ≤ x < 100. Empty = 0. */
-  chargingLossPercent: number | undefined;
-  /** Optional: energy added to the battery in one session, kWh. */
-  sessionEnergyKWh: number | undefined;
+  /** 0 for a figure measured at the wall, which already includes the losses. */
+  chargingLossPercent: number;
   /** Optional comparison with a petrol/diesel vehicle. */
   compare: boolean;
   fuelConsumption: number | undefined;
@@ -38,17 +29,7 @@ export interface EvInput {
   fuelPriceVolumeUnit: VolumeUnit;
 }
 
-export type EvField =
-  | "distance"
-  | "efficiency"
-  | "pricePerKWh"
-  | "homePrice"
-  | "publicPrice"
-  | "homeSharePercent"
-  | "chargingLossPercent"
-  | "sessionEnergyKWh"
-  | "fuelConsumption"
-  | "fuelPrice";
+export type EvField = "distance" | "efficiency" | "pricePerKWh" | "fuelConsumption" | "fuelPrice";
 
 export interface EvComparison {
   fuelLitres: number;
@@ -59,31 +40,16 @@ export interface EvComparison {
   fuelCostPer100Mi: number;
 }
 
-export interface EvSession {
-  energyAtBattery: number;
-  energyFromGrid: number;
-  cost: number;
-  /** Estimated distance added, in km. */
-  rangeKm: number;
-}
-
 export interface EvResult {
   distanceKm: number;
   efficiencyKWhPer100Km: number;
   energyAtBattery: number;
   energyFromGrid: number;
   chargingLossEnergy: number;
-  chargingLossPercent: number;
-  /** Effective (blended) price per kWh drawn from the grid. */
-  effectivePricePerKWh: number;
+  pricePerKWh: number;
   chargingCost: number;
-  homeEnergy: number | undefined;
-  publicEnergy: number | undefined;
-  homeCost: number | undefined;
-  publicCost: number | undefined;
   costPer100Km: number;
   costPer100Mi: number;
-  session: EvSession | undefined;
   comparison: EvComparison | undefined;
 }
 
@@ -110,42 +76,7 @@ export function calculateEv(input: EvInput): CalcOutcome<EvResult, EvField> {
   const v = new Validator<EvField>();
   const distance = v.positive("distance", input.distance, "Distance");
   const efficiency = v.positive("efficiency", input.efficiency, "EV efficiency");
-  const loss =
-    v.number("chargingLossPercent", input.chargingLossPercent, "Charging loss", {
-      min: 0,
-      max: 100,
-      maxExclusive: true,
-    }) ?? 0;
-  v.warnAbove(
-    "chargingLossPercent",
-    loss,
-    30,
-    "Charging losses above 30% are unusual. Typical values are roughly 5–20%.",
-  );
-
-  let homePrice: number | undefined;
-  let publicPrice: number | undefined;
-  let homeShare: number | undefined;
-  let singlePrice: number | undefined;
-  if (input.pricingMode === "split") {
-    homePrice = v.nonNegative("homePrice", input.homePrice, "Home electricity price");
-    publicPrice = v.nonNegative("publicPrice", input.publicPrice, "Public charging price");
-    const sharePct = v.number("homeSharePercent", input.homeSharePercent, "Home charging share", {
-      required: true,
-      min: 0,
-      max: 100,
-    });
-    homeShare = sharePct !== undefined ? sharePct / 100 : undefined;
-  } else {
-    singlePrice = v.nonNegative("pricePerKWh", input.pricePerKWh, "Electricity price");
-  }
-
-  const sessionEnergy = v.optionalPositive(
-    "sessionEnergyKWh",
-    input.sessionEnergyKWh,
-    "Session energy",
-  );
-
+  const pricePerKWh = v.nonNegative("pricePerKWh", input.pricePerKWh, "Electricity price");
   const fuel = input.compare
     ? validateFuelVehicle(
         v,
@@ -157,47 +88,18 @@ export function calculateEv(input: EvInput): CalcOutcome<EvResult, EvField> {
       )
     : undefined;
 
-  if (distance === undefined || efficiency === undefined || !v.valid) return v.fail();
+  if (distance === undefined || efficiency === undefined || pricePerKWh === undefined || !v.valid)
+    return v.fail();
 
   const distanceKm = toKm(distance, input.distanceUnit);
   const efficiencyKWhPer100Km = toKWhPer100Km(efficiency, input.efficiencyUnit);
   warnUnusualEfficiency(v, "efficiency", efficiencyKWhPer100Km);
 
-  const lossFraction = loss / 100;
   const energyAtBattery = (distanceKm * efficiencyKWhPer100Km) / 100;
-  const energyFromGrid = energyAtBattery / (1 - lossFraction);
+  const energyFromGrid = energyAtBattery / (1 - input.chargingLossPercent / 100);
 
-  let effectivePricePerKWh: number;
-  let homeEnergy: number | undefined;
-  let publicEnergy: number | undefined;
-  let homeCost: number | undefined;
-  let publicCost: number | undefined;
-  if (input.pricingMode === "split") {
-    const share = homeShare as number;
-    homeEnergy = energyFromGrid * share;
-    publicEnergy = energyFromGrid * (1 - share);
-    homeCost = homeEnergy * (homePrice as number);
-    publicCost = publicEnergy * (publicPrice as number);
-    effectivePricePerKWh = share * (homePrice as number) + (1 - share) * (publicPrice as number);
-  } else {
-    effectivePricePerKWh = singlePrice as number;
-  }
-  const chargingCost =
-    homeCost !== undefined && publicCost !== undefined
-      ? homeCost + publicCost
-      : energyFromGrid * effectivePricePerKWh;
+  const chargingCost = energyFromGrid * pricePerKWh;
   const costPer100Km = (chargingCost / distanceKm) * 100;
-
-  let session: EvSession | undefined;
-  if (sessionEnergy !== undefined) {
-    const fromGrid = sessionEnergy / (1 - lossFraction);
-    session = {
-      energyAtBattery: sessionEnergy,
-      energyFromGrid: fromGrid,
-      cost: fromGrid * effectivePricePerKWh,
-      rangeKm: (sessionEnergy / efficiencyKWhPer100Km) * 100,
-    };
-  }
 
   let comparison: EvComparison | undefined;
   if (fuel) {
@@ -218,16 +120,10 @@ export function calculateEv(input: EvInput): CalcOutcome<EvResult, EvField> {
     energyAtBattery,
     energyFromGrid,
     chargingLossEnergy: energyFromGrid - energyAtBattery,
-    chargingLossPercent: loss,
-    effectivePricePerKWh,
+    pricePerKWh,
     chargingCost,
-    homeEnergy,
-    publicEnergy,
-    homeCost,
-    publicCost,
     costPer100Km,
     costPer100Mi: costPer100Km * KM_PER_MILE,
-    session,
     comparison,
   });
 }

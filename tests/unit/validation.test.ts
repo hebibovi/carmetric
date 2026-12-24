@@ -47,9 +47,9 @@ describe("Validator", () => {
   it("records required, positive, non-negative and integer errors", () => {
     const v = new Validator<"a" | "b" | "c" | "d">();
     expect(v.positive("a", undefined, "Distance")).toBeUndefined();
-    expect(v.positive("b", 0, "Fees")).toBeUndefined();
+    expect(v.positive("b", 0, "Vehicle price")).toBeUndefined();
     expect(v.nonNegative("c", -1, "Down payment")).toBeUndefined();
-    expect(v.number("d", 1.5, "Fees", { integer: true })).toBeUndefined();
+    expect(v.number("d", 1.5, "Vehicle price", { integer: true })).toBeUndefined();
     expect(v.errors.map((e) => e.code)).toEqual([
       "required",
       "must_be_positive",

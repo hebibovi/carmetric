@@ -15,8 +15,8 @@
 export const CUSTOMS_AZ = {
   asOf: "2026",
   officialCalculatorUrl: "https://customs.gov.az/az/ferdler-ucun/avtomobillerin-getirilmesi",
-  /** Official AZN per USD rate, editable in the form. */
-  defaultUsdRate: 1.7,
+  /** Official AZN per USD rate, unchanged since 2017. */
+  usdRate: 1.7,
   /** Import duty, USD per cm³ of engine capacity. `new` is up to 1 year from production. */
   dutyUsdPerCc: {
     smallEngineMaxCc: 1500,
@@ -34,7 +34,7 @@ export const CUSTOMS_AZ = {
     { over: 5000, base: 53600, perCc: 70, perCcUsed: 80, baseUsed: 60600 },
   ],
   /** Excise multiplier for cars more than 7 years old. */
-  exciseOldCoefficient: { petrol: 1.5, hybrid: 1.5, diesel: 2, hybridDiesel: 2 },
+  exciseOldCoefficient: { petrol: 1.5, diesel: 2 },
   vatRate: 0.18,
   /** Customs clearance fee in AZN by customs value. */
   clearanceFee: [

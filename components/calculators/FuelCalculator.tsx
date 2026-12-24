@@ -186,6 +186,7 @@ export function FuelCalculator() {
               onSelect={(v) => {
                 const { combined } = v.consumption;
                 if (combined) form.fill("consumption", fromLPer100Km(combined, units.consumption));
+                else form.setValue("consumption", "");
               }}
             />
             <NumberField

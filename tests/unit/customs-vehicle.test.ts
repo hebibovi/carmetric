@@ -192,7 +192,7 @@ describe("vehicle data files", () => {
       plugIn: true,
       source: "declared",
     });
-    expect(variantsOf(read("changan"), "UNI-K", ALL_YEARS)[0]).toMatchObject({
+    expect(variantsOf(read("changan"), "UNI-S", ALL_YEARS)[0]).toMatchObject({
       consumption: {},
       source: undefined,
     });

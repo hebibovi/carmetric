@@ -294,7 +294,10 @@ export function EvCalculator() {
               kind="electric"
               onSelect={(v) => {
                 const { combined } = v.consumption;
-                if (!combined) return;
+                if (!combined) {
+                  form.setValue("efficiency", "");
+                  return;
+                }
                 form.fill("efficiency", fromKWhPer100Km(combined, units.efficiency));
                 // Test figures are measured at the wall, so losses are already included.
                 form.setValue("chargingLossPercent", "0");

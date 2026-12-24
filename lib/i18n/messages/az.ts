@@ -304,8 +304,11 @@ export const az = {
     "Avtomobil siyahısı yüklənmədi. İnterneti yoxlayın və markanı yenidən seçin.",
   "All years": "Bütün illər",
   "Other years": "Digər illər",
-  "We have no figures for this make. Enter the consumption yourself.":
-    "Bu marka üçün sərfiyyat göstəricisi yoxdur. Sərfiyyatı özünüz yazın.",
+  "No electric models listed for this make.": "Bu markanın siyahıda elektromobili yoxdur.",
+  "No petrol or diesel models listed for this make.":
+    "Bu markanın siyahıda benzin və ya dizel modeli yoxdur.",
+  "We have no figure for this car. Enter the consumption below.":
+    "Bu avtomobilin göstəricisi bizdə yoxdur. Sərfiyyatı aşağıda yazın.",
   "Declared figure. Real consumption is usually higher.":
     "Elan edilmiş göstərici. Real sərfiyyat adətən daha yüksək olur.",
   "See the car’s documents or its screen.": "Sənədlərdə və ya avtomobilin ekranında yazılır.",

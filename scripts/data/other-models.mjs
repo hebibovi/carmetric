@@ -8,11 +8,13 @@
  * number only from the manufacturer (see DECLARED), never a guess.
  */
 export const OTHER_MODELS = {
-  BYD: `Destroyer 05:x|Qin Plus DM-i:x|Qin Plus EV:e|Qin L DM-i:x|Qin L EV:e|Qin Pro:p x e|Song Plus DM-i:x|Song Plus EV:e|Song Pro DM-i:x|Song L EV:e|Song L DM-i:x|Song Max:p x e|Han DM-i:x|Han DM-p:x|Han EV:e|Han L EV:e|Han L DM:x|Tang DM-i:x|Tang DM-p:x|Tang EV:e|Tang L EV:e|Tang L DM:x|Yuan Plus:e|Yuan Up:e|Yuan Pro:e|Atto 2:e x|Atto 3:e|Dolphin:e|Dolphin Mini:e|Seagull:e|Seal:e|Seal DM-i:x|Seal 05 DM-i:x|Seal 06 DM-i:x|Seal 06 EV:e|Seal 07 DM-i:x|Seal U:e|Seal U DM-i:x|Sealion 05 DM-i:x|Sealion 05 EV:e|Sealion 06 DM-i:x|Sealion 06 EV:e|Sealion 07 EV:e|Sealion 07 DM-i:x|Sealion 7:e|Frigate 07:x|Chaser 05:x|King DM-i:x|Xia:x|Shark:x|e2:e|e3:e|F0:p|F3:p|S6:p`,
+  // Some cars are listed under both of their names: people here know the Destroyer 05 as the
+  // Chazor too, and the Changan Nevo cars as Changan Qiyuan.
+  BYD: `Destroyer 05:x|Chazor:x|Leopard 3:e|Leopard 5:x|Leopard 7:x|Leopard 8:x|Dolphin Surf:e|Dolphin G DM-i:x|Datang:x e|Seal 08:x e|Sealion 08:x e|Qin:p x e|Song:p x e|Tang:p x e|Yuan:p e|M6:p e|e1:e|F6:p|G3:p|G6:p|S7:p|Qin Plus DM-i:x|Qin Plus EV:e|Qin L DM-i:x|Qin L EV:e|Qin Pro:p x e|Song Plus DM-i:x|Song Plus EV:e|Song Pro DM-i:x|Song L EV:e|Song L DM-i:x|Song Max:p x e|Han DM-i:x|Han DM-p:x|Han EV:e|Han L EV:e|Han L DM:x|Tang DM-i:x|Tang DM-p:x|Tang EV:e|Tang L EV:e|Tang L DM:x|Yuan Plus:e|Yuan Up:e|Yuan Pro:e|Atto 2:e x|Atto 3:e|Dolphin:e|Dolphin Mini:e|Seagull:e|Seal:e|Seal DM-i:x|Seal 05 DM-i:x|Seal 06 DM-i:x|Seal 06 EV:e|Seal 07 DM-i:x|Seal U:e|Seal U DM-i:x|Sealion 05 DM-i:x|Sealion 05 EV:e|Sealion 06 DM-i:x|Sealion 06 EV:e|Sealion 07 EV:e|Sealion 07 DM-i:x|Sealion 7:e|Frigate 07:x|Chaser 05:x|King DM-i:x|Xia:x|Shark:x|e2:e|e3:e|F0:p|F3:p|S6:p`,
   Denza: `D9 DM-i:x|D9 EV:e|N7:e|N8:x|N9:x|Z9 GT:x e`,
   Yangwang: `U7:x e|U8:x|U9:e`,
   Fangchengbao: `Bao 5:x|Bao 8:x|Tai 3:e|Tai 7:x`,
-  Changan: `Alsvin:p|Benni E-Star:e|CS15:p|CS35:p|CS35 Plus:p|CS55:p|CS55 Plus:p x|CS75:p|CS75 Plus:p x|CS75 Pro:p|CS85 Coupe:p|CS95:p|Eado:p|Eado EV:e|Eado Plus:p x|Lamore:p|Raeton CC:p|Raeton Plus:p|UNI-K:p x|UNI-S:p x|UNI-T:p|UNI-V:p x|UNI-Z:p x|X5 Plus:p|X7 Plus:p|Hunter:p d x|Lumin:e`,
+  Changan: `Qiyuan A05:x|Qiyuan A06:x e|Qiyuan A07:x e|Qiyuan Q05:x e|Qiyuan Q06:x|Qiyuan Q07:x e|Qiyuan E07:x e|Alsvin:p|Alsvin Plus:p|CS35 Max:p|UNI-E:e|Benni E-Star:e|CS15:p|CS35:p|CS35 Plus:p|CS55:p|CS55 Plus:p x|CS75:p|CS75 Plus:p x|CS75 Pro:p|CS85 Coupe:p|CS95:p|Eado:p|Eado EV:e|Eado Plus:p x|Lamore:p|Raeton CC:p|Raeton Plus:p|UNI-K:p x|UNI-S:p x|UNI-T:p|UNI-V:p x|UNI-Z:p x|X5 Plus:p|X7 Plus:p|Hunter:p d x|Lumin:e`,
   "Changan Nevo": `A05:x|A06:x e|A07:x e|Q05:x e|Q06:x|Q07:x e|E07:x e`,
   Deepal: `G318:x|L07:x e|S05:x e|S07:x e|S09:x|SL03:x e`,
   Avatr: `06:x e|07:x e|11:x e|12:x e`,
@@ -125,6 +127,14 @@ export const OTHER_MODELS = {
   Genesis: `G70 Diesel:d|GV70 Diesel:d|GV80 Diesel:d`,
 };
 
+const DESTROYER_05 = [
+  ["1.5 L, 4 cyl, plug-in hybrid", "x", 4.6, 0, 0, "WLTC, carnewschina.com data"],
+];
+const QIYUAN = {
+  A05: [["1.5 L, 4 cyl, plug-in hybrid", "x", 4.3, 0, 0, "WLTC, ithome.com"]],
+  Q05: [["1.5 L, 4 cyl, plug-in hybrid", "x", 5.2, 0, 0, "WLTC, ithome.com"]],
+  Q07: [["1.5 L, 4 cyl, turbo, plug-in hybrid", "x", 3.9, 0, 0, "NEDC, autohome.com.cn"]],
+};
 const DEALER_GEELY = "geely-motors.com model blogs";
 /**
  * Declared figures: [label, kind, combined, city, highway, source]. L/100 km, or kWh/100 km for
@@ -132,9 +142,17 @@ const DEALER_GEELY = "geely-motors.com model blogs";
  */
 export const DECLARED = {
   BYD: {
-    "Destroyer 05": [
-      ["1.5 L, 4 cyl, plug-in hybrid", "x", 4.6, 0, 0, "WLTC, carnewschina.com data"],
-    ],
+    "Destroyer 05": DESTROYER_05,
+    Chazor: DESTROYER_05,
+    "Qin Plus DM-i": [["1.5 L, 4 cyl, plug-in hybrid", "x", 4.6, 0, 0, "WLTC, evcar-supplier.com"]],
+    Dolphin: [["electric", "e", 15.9, 0, 0, "WLTP, 60 kWh"]],
+    "Dolphin Surf": [["electric", "e", 16.0, 0, 0, "WLTP, 15.5–16.0 by version"]],
+    "Atto 3": [["electric", "e", 15.6, 0, 0, "WLTP, FIA ecoRally table 2024"]],
+    // The Chinese name of the Atto 3.
+    "Yuan Plus": [["electric", "e", 15.6, 0, 0, "WLTP, FIA ecoRally table 2024"]],
+    "Han EV": [["electric", "e", 18.5, 0, 0, "WLTP, FIA ecoRally table 2024"]],
+    "Tang EV": [["electric", "e", 23.8, 0, 0, "WLTP, FIA ecoRally table 2024"]],
+    "Sealion 7": [["electric", "e", 19.9, 0, 0, "WLTP, greenncap.com, Comfort RWD"]],
     "Song Plus DM-i": [["1.5 L, 4 cyl, plug-in hybrid", "x", 5.3, 0, 0, "WLTC, pcauto.com"]],
     "Qin L DM-i": [["1.5 L, 4 cyl, plug-in hybrid", "x", 3.8, 0, 0, "WLTC, carnewschina.com"]],
     Seal: [
@@ -142,7 +160,28 @@ export const DECLARED = {
       ["electric, AWD", "e", 18.2, 0, 0, "WLTP, aeva.asn.au Performance"],
     ],
   },
+  "Changan Nevo": QIYUAN,
   Changan: {
+    "Qiyuan A05": QIYUAN.A05,
+    "Qiyuan Q05": QIYUAN.Q05,
+    "Qiyuan Q07": QIYUAN.Q07,
+    "UNI-Z": [
+      ["1.5 L, 4 cyl, turbo", "p", 7.1, 0, 0, "WLTC, auto-data.net"],
+      ["1.5 L, 4 cyl, plug-in hybrid", "x", 5.1, 0, 0, "autocango.com"],
+    ],
+    "UNI-K": [
+      ["2.0 L, 4 cyl, turbo", "p", 8.4, 0, 0, "auto-data.net"],
+      ["2.0 L, 4 cyl, turbo, AWD", "p", 8.9, 0, 0, "auto-data.net"],
+    ],
+    "UNI-T": [
+      ["1.5 L, 4 cyl, turbo", "p", 6.5, 0, 0, "17qiche.com"],
+      ["2.0 L, 4 cyl, turbo", "p", 6.7, 0, 0, "auto-data.net"],
+    ],
+    "UNI-V": [
+      ["1.5 L, 4 cyl, turbo", "p", 7.1, 0, 0, "WLTC, autohome.com.cn"],
+      ["2.0 L, 4 cyl, turbo", "p", 6.9, 0, 0, "WLTC, auto-data.net"],
+    ],
+    "CS55 Plus": [["1.5 L, 4 cyl, turbo", "p", 6.9, 0, 0, "WLTC, autohome.com.cn"]],
     "CS35 Plus": [["1.4 L, 4 cyl, turbo", "p", 6.7, 0, 0, "WLTC, bitauto.com"]],
     "CS75 Plus": [
       ["1.5 L, 4 cyl, turbo", "p", 7.0, 0, 0, "bitauto.com, 2023"],

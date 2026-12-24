@@ -305,8 +305,11 @@ export const ru: Dictionary = {
     "Не удалось загрузить список машин. Проверьте соединение и выберите марку ещё раз.",
   "All years": "Все годы",
   "Other years": "Другие годы",
-  "We have no figures for this make. Enter the consumption yourself.":
-    "Для этой марки нет данных о расходе. Введите расход сами.",
+  "No electric models listed for this make.": "У этой марки в списке нет электромобилей.",
+  "No petrol or diesel models listed for this make.":
+    "У этой марки в списке нет бензиновых и дизельных моделей.",
+  "We have no figure for this car. Enter the consumption below.":
+    "У нас нет данных по этой машине. Введите расход ниже.",
   "Declared figure. Real consumption is usually higher.":
     "Заявленный расход. Реальный обычно выше.",
   "See the car’s documents or its screen.": "Указан в документах или на экране автомобиля.",

@@ -47,18 +47,13 @@ export function variantLabel(label: string, t: Translate): string {
     .join(", ");
 }
 
-/**
- * Keeps only models/years that have a variant of the requested kind. Such a picker fills in a
- * consumption, so cars without a figure are left out as well.
- */
+/** Keeps only models/years that have a variant of the requested kind. */
 function filterCatalog(catalog: MakeCatalog, kind: "any" | "fuel" | "electric"): MakeCatalog {
   if (kind === "any") return catalog;
   const out: MakeCatalog = {};
   for (const [model, years] of Object.entries(catalog)) {
     for (const [year, variants] of Object.entries(years)) {
-      const kept = variants.filter(
-        (v) => v[2] > 0 && (v[1] === "electric") === (kind === "electric"),
-      );
+      const kept = variants.filter((v) => (v[1] === "electric") === (kind === "electric"));
       if (kept.length) (out[model] ??= {})[year] = kept;
     }
   }
@@ -232,7 +227,11 @@ export function VehiclePicker({
         )}
         {status === "idle" && catalog && models.length === 0 && (
           <span className="text-muted">
-            {t("We have no figures for this make. Enter the consumption yourself.")}
+            {t(
+              kind === "electric"
+                ? "No electric models listed for this make."
+                : "No petrol or diesel models listed for this make.",
+            )}
           </span>
         )}
       </div>
@@ -267,6 +266,7 @@ export function VehicleLookup({
   onSelect: (vehicle: Vehicle) => void;
 }) {
   const t = useT();
+  const [unknown, setUnknown] = useState(false);
   return (
     <details className="group rounded-[var(--radius-control)] border border-control sm:col-span-2">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -289,7 +289,16 @@ export function VehicleLookup({
         </svg>
       </summary>
       <div className="border-t border-line p-4">
-        <VehiclePicker kind={kind} onSelect={(v) => v && onSelect(v)} />
+        <VehiclePicker
+          kind={kind}
+          onSelect={(v) => {
+            setUnknown(v !== null && v.consumption.combined === undefined);
+            if (v) onSelect(v);
+          }}
+        />
+        <p role="status" className="mt-3 text-sm text-ink empty:hidden">
+          {unknown && t("We have no figure for this car. Enter the consumption below.")}
+        </p>
       </div>
     </details>
   );

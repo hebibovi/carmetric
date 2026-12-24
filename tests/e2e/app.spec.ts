@@ -172,7 +172,7 @@ test("a Chinese car: declared figure, or the reader’s own", async ({ page }) =
   await expect(car).toContainText("5,29");
 
   await car.getByLabel("Marka").selectOption("Changan");
-  await car.getByLabel("Model").selectOption("UNI-K");
+  await car.getByLabel("Model").selectOption("UNI-S");
   await car.getByLabel("Mühərrik").selectOption("benzin");
   await expect(page.getByTestId("estimate-used")).toHaveCount(0);
   await car.getByLabel("Sərfiyyat", { exact: true }).fill("500");
@@ -180,6 +180,27 @@ test("a Chinese car: declared figure, or the reader’s own", async ({ page }) =
   await car.getByLabel("Sərfiyyat", { exact: true }).fill("10");
   await expect(page.getByTestId("estimate-used")).toHaveText("10 L");
   await expect(car).toContainText("11,50");
+});
+
+test("the calculators list every car, also those without a figure", async ({ page }) => {
+  await page.goto("/az/fuel-cost-calculator");
+  await page.locator("details summary").first().click();
+  await page.getByLabel("Marka").selectOption("Changan");
+  await page.getByLabel("Model").selectOption("UNI-Z");
+  await page.getByLabel("Mühərrik").selectOption("1.5 L, 4 silindr, turbo");
+  const own = page.getByLabel("Yanacaq sərfiyyatı", { exact: true });
+  await expect(own).toHaveValue("7,1");
+  await page.getByLabel("Model").selectOption("UNI-S");
+  await page.getByLabel("Mühərrik").selectOption("benzin");
+  await expect(page.getByText("Bu avtomobilin göstəricisi bizdə yoxdur")).toBeVisible();
+  // The figure of the car chosen before does not stay behind.
+  await expect(own).toHaveValue("");
+
+  await page.goto("/az/ev-charging-cost");
+  await page.locator("details summary").first().click();
+  await page.getByLabel("Marka").selectOption("BYD");
+  await page.getByLabel("Model").selectOption("Seagull");
+  await expect(page.getByText("Bu avtomobilin göstəricisi bizdə yoxdur")).toBeVisible();
 });
 
 test("the source note goes away with the car", async ({ page }) => {

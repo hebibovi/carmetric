@@ -44,16 +44,16 @@ export function SliderField({
   const shown = Math.min(max, Math.max(min, number ?? min));
   const message = error ?? warning;
   return (
-    <div className="min-w-0 sm:col-span-2">
+    <div className="mt-1 min-w-0 sm:col-span-2">
       <div className="flex items-center justify-between gap-4">
-        <label htmlFor={id} className="text-[0.95rem] font-medium text-ink">
+        <label htmlFor={id} className="text-[1.0625rem] text-muted">
           {label}
         </label>
         <span
-          className={`flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] border px-2.5 text-[1.2rem] font-bold text-ink has-[input:focus]:ring-1 ${
+          className={`flex h-9 items-center gap-1.5 border-b-2 text-[1.375rem] font-semibold text-ink ${
             error
-              ? "border-danger has-[input:focus]:ring-danger"
-              : "border-line hover:border-control has-[input:focus]:border-focus has-[input:focus]:ring-focus"
+              ? "border-danger"
+              : "border-transparent hover:border-line-strong has-[input:focus]:border-focus"
           }`}
         >
           <input
@@ -70,7 +70,7 @@ export function SliderField({
             onFocus={(e) => e.target.select()}
             onClick={(e) => e.currentTarget.select()}
             onBlur={onBlur}
-            style={{ width: `${Math.min(8, Math.max(2, value.length)) + 0.5}ch` }}
+            style={{ width: `${Math.min(8, Math.max(1, value.length)) + 0.1}ch` }}
             className="tabular h-full bg-transparent text-right outline-none"
           />
           <span className="whitespace-nowrap">{unit}</span>
@@ -78,7 +78,7 @@ export function SliderField({
       </div>
       <input
         type="range"
-        className="slider mt-1"
+        className="slider"
         aria-label={t("{label}, slider", { label })}
         aria-valuetext={number === undefined ? "—" : format(number)}
         min={min}
@@ -88,7 +88,7 @@ export function SliderField({
         style={{ "--filled": (shown - min) / (max - min) } as CSSProperties}
         onChange={(e) => onSlide(Number(e.target.value))}
       />
-      <div aria-hidden="true" className="tabular flex justify-between text-sm text-muted">
+      <div aria-hidden="true" className="tabular flex justify-between text-muted">
         <span>{format(min)}</span>
         <span>{format(max)}</span>
       </div>

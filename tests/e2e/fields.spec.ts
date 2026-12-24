@@ -297,12 +297,12 @@ test("the loan sliders and their numbers go together", async ({ page }) => {
   await expect(term).toHaveValue("40");
   await termSlider.press("ArrowRight");
   await expect(term).toHaveValue("41");
-  await rateSlider.fill("10.9");
-  await expect(rate).toHaveValue("10,9");
+  await rateSlider.fill("15.5");
+  await expect(rate).toHaveValue("15,5");
   // The slider has steps and ends; a typed number is kept as it is.
   await rate.fill("7,25");
   await term.fill("120");
-  await expect(termSlider).toHaveValue("84");
+  await expect(termSlider).toHaveValue("59");
   await page.getByLabel("Avtomobilin satış qiyməti").fill("32000");
   await expect(page.getByTestId("result-headline")).toBeVisible();
   await expect(rate).toHaveValue("7,25");

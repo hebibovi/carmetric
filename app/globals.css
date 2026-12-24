@@ -21,6 +21,8 @@
   --warning: #8a5a00;
   --danger: #b3261e;
   --track: #dfe6eb;
+  --slider: #1b63ed;
+  --slider-track: #ececec;
   /* Behind the main figure of a result. */
   --tint: #e4edf3;
   --band: #2b506d;
@@ -251,39 +253,39 @@ body {
 }
 /* Browsers drop a rule with a selector they do not know, so each one has its own. */
 .slider::-webkit-slider-runnable-track {
-  height: 1.5rem;
+  height: 25px;
   border-radius: 6px;
   background: linear-gradient(
     to right,
-    var(--accent) calc(8px + (100% - 16px) * var(--filled)),
-    var(--track) 0
+    var(--slider) calc(5.5px + (100% - 11px) * var(--filled)),
+    var(--slider-track) 0
   );
 }
 .slider::-moz-range-track {
-  height: 1.5rem;
+  height: 25px;
   border-radius: 6px;
   background: linear-gradient(
     to right,
-    var(--accent) calc(8px + (100% - 16px) * var(--filled)),
-    var(--track) 0
+    var(--slider) calc(5.5px + (100% - 11px) * var(--filled)),
+    var(--slider-track) 0
   );
 }
 .slider::-webkit-slider-thumb {
   appearance: none;
   box-sizing: border-box;
-  width: 16px;
-  height: 1.5rem;
+  width: 11px;
+  height: 25px;
   border: 0;
-  border-radius: 6px;
-  background: linear-gradient(#fff, #fff) center / 5px 14px no-repeat var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(#fff, #fff) center / 5px 15px no-repeat var(--slider);
 }
 .slider::-moz-range-thumb {
   box-sizing: border-box;
-  width: 16px;
-  height: 1.5rem;
+  width: 11px;
+  height: 25px;
   border: 0;
-  border-radius: 6px;
-  background: linear-gradient(#fff, #fff) center / 5px 14px no-repeat var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(#fff, #fff) center / 5px 15px no-repeat var(--slider);
 }
 @media (forced-colors: active) {
   .slider {

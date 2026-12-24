@@ -40,16 +40,15 @@ const NO_UNITS = {};
 const noUnits = () => NO_UNITS;
 
 /** What the sliders cover; other numbers can be typed. */
-const TERM_RANGE = { min: 3, max: 84, step: 1 };
-const APR_RANGE = { min: 0, max: 40, step: 0.1 };
+const TERM_RANGE = { min: 3, max: 59, step: 1 };
+const APR_RANGE = { min: 10.9, max: 42.2, step: 0.1 };
 /** Where the sliders start. */
-const INITIAL = { apr: "12", termMonths: "60" };
+const INITIAL = { apr: "12", termMonths: "40" };
 
 const EXAMPLE = {
   vehiclePrice: "32000",
   downPayment: "5000",
-  apr: "6.9",
-  termMonths: "60",
+  ...INITIAL,
 };
 const EXAMPLES = { metric: EXAMPLE, us: EXAMPLE };
 
@@ -183,7 +182,7 @@ export function LoanCalculator() {
               number={numbers.apr}
               onSlide={(rate) => form.fill("apr", rate, 1)}
               {...APR_RANGE}
-              format={(rate) => f.pct(rate / 100, 2)}
+              format={(rate) => `${f.num(rate)} %`}
             />
           </CalculatorFormSection>
         </>

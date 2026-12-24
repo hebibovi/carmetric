@@ -1,8 +1,9 @@
 "use client";
 
 import { LocaleLink, useT } from "@/lib/i18n/client";
+import { useKeptState } from "@/lib/storage/kept";
 import type { MsgKey } from "@/lib/i18n/translate";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { calculateVehicleTrip, type VehicleTripField } from "@/lib/calculations/vehicle";
 import {
   convertDistance,
@@ -64,15 +65,16 @@ const EXAMPLE_CAR = {
 /** Home page estimate: distance + car model → fuel or electricity used, and its cost. */
 export function CarEstimate() {
   const form = useCalculatorForm({
+    id: "home",
     fields: FIELDS,
     initialUnits: unitsForSystem("metric"),
     bindings: BINDINGS,
     unitsForSystem,
     initialValues: INITIAL,
   });
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-  const [mix, setMix] = useState<DrivingMix>("combined");
-  const [back, setBack] = useState(false);
+  const [vehicle, setVehicle] = useKeptState<Vehicle | null>("home.vehicle", null);
+  const [mix, setMix] = useKeptState<DrivingMix>("home.mix", "combined");
+  const [back, setBack] = useKeptState("home.back", false);
   const resultRef = useRef<HTMLDivElement>(null);
   const f = useFormatters();
   const t = useT();
@@ -86,7 +88,7 @@ export function CarEstimate() {
   const ownConsumption = numbers[consumptionField];
   const vol = units.priceVolume;
 
-  const fuelPrice = useManatFuelPrice(form, f.currency, vol);
+  const fuelPrice = useManatFuelPrice("home", form, f.currency, vol);
   const selectVehicle = (v: Vehicle | null) => {
     setVehicle(v);
     if (v && v.fuel !== "electric") fuelPrice.followCar(v.fuel === "diesel");
@@ -236,7 +238,7 @@ export function CarEstimate() {
           onSubmit={(e) => e.preventDefault()}
           noValidate
         >
-          <VehiclePicker wide example={EXAMPLE_CAR} onSelect={selectVehicle} />
+          <VehiclePicker id="home.car" wide example={EXAMPLE_CAR} onSelect={selectVehicle} />
           <div className="field-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <NumberField
               label={t("Distance")}

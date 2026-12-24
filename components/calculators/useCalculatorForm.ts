@@ -2,7 +2,7 @@
 
 import { useLang, useT } from "@/lib/i18n/client";
 import type { Msg, Translate } from "@/lib/i18n/translate";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   convertConsumption,
   convertDistance,
@@ -18,6 +18,7 @@ import {
 import { toInputString } from "@/lib/formatting/format";
 import { parseStrictNumber } from "@/lib/validation/parse";
 import type { CalcOutcome, FieldIssue } from "@/lib/validation/validator";
+import { recall, remember } from "@/lib/storage/kept";
 import { useUnitSystem } from "@/lib/storage/useUnitSystem";
 
 /** What a unit selector measures, which decides how bound field values are converted. */
@@ -67,6 +68,8 @@ export interface UnitBinding<F extends string> {
 }
 
 export interface CalculatorFormConfig<F extends string, U extends Record<string, AnyUnit>> {
+  /** Name under which the entered values are kept while visiting other pages. */
+  id: string;
   fields: readonly F[];
   /** Units used before preferences are known (server render). */
   initialUnits: U;
@@ -137,10 +140,31 @@ function convertAll<F extends string, U extends Record<string, AnyUnit>>(
   return { values: next, changed };
 }
 
+interface KeptForm<F extends string, U> {
+  values: Record<F, string>;
+  units: U;
+  system: UnitSystem;
+  decimalComma: boolean;
+}
+
+/** Rewrites numbers for a page in another language: 6,5 becomes 6.5 and back. */
+function changeSeparator<F extends string>(
+  values: Record<F, string>,
+  toComma: boolean,
+  bindings: Record<string, UnitBinding<string>>,
+): Record<F, string> {
+  const next = { ...values };
+  for (const field of Object.keys(values) as F[]) {
+    const parsed = parseStrictNumber(values[field], !toComma, isSmall(field, bindings));
+    if (parsed.kind === "number") next[field] = withSeparator(toInputString(parsed.value), toComma);
+  }
+  return next;
+}
+
 export function useCalculatorForm<F extends string, U extends Record<string, AnyUnit>>(
   config: CalculatorFormConfig<F, U>,
 ) {
-  const { fields, initialUnits, bindings, unitsForSystem, initialValues } = config;
+  const { id, fields, initialUnits, bindings, unitsForSystem, initialValues } = config;
   const unitSystem = useUnitSystem();
   const t = useT();
   // Azerbaijani and Russian readers write 1,5; English readers write 1.5.
@@ -155,11 +179,21 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     [t],
   );
 
-  const [values, setValues] = useState(fresh);
-  const [units, setUnits] = useState<U>(initialUnits);
+  const [before] = useState(() => recall<KeptForm<F, U>>(id));
+  const [values, setValues] = useState(() => {
+    if (!before) return fresh();
+    return before.decimalComma === decimalComma
+      ? before.values
+      : changeSeparator(before.values, decimalComma, bindings);
+  });
+  const [units, setUnits] = useState<U>(before?.units ?? initialUnits);
   const [touched, setTouched] = useState<Partial<Record<F, boolean>>>({});
   const [note, setNote] = useState("");
-  const [syncedSystem, setSyncedSystem] = useState<UnitSystem>("metric");
+  const [syncedSystem, setSyncedSystem] = useState<UnitSystem>(before?.system ?? "metric");
+  useEffect(() => {
+    const now: KeptForm<F, U> = { values, units, system: syncedSystem, decimalComma };
+    remember(id, now);
+  }, [id, values, units, syncedSystem, decimalComma]);
 
   // Follow the global unit-system preference (also applied once after hydration).
   // Adjusting state during render is React's recommended pattern for derived resets.

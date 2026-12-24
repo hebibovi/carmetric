@@ -48,6 +48,7 @@ const EXAMPLES = { metric: EXAMPLE, us: EXAMPLE };
 
 export function LoanCalculator() {
   const form = useCalculatorForm({
+    id: "loan",
     fields: FIELDS,
     initialUnits: NO_UNITS,
     bindings: NO_UNITS,

@@ -11,6 +11,7 @@ export const ru: Dictionary = {
   "Amount financed = price − down payment = {amount}": "Сумма кредита = цена − взнос = {amount}",
   "Down payment cannot exceed the vehicle price.": "Взнос не может быть больше цены автомобиля.",
   "Repairs and other": "Ремонт и прочее",
+  "high-octane petrol": "высокооктановый бензин",
   "Try again": "Попробовать ещё раз",
   "Home page": "Главная",
   "CarMetric – Know What Your Car Really Costs":

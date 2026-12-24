@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useKeptState } from "@/lib/storage/kept";
 import { AZN_FUEL_PRICES } from "@/lib/constants/fuel-prices";
 import { fromPricePerLitre, type VolumeUnit } from "@/lib/conversions/units";
 import type { FuelGrade } from "./FuelPriceButtons";
@@ -17,9 +17,17 @@ interface PriceForm {
  * In manat, the fuel price starts with the state-set AI-92 price. A suggested price is
  * removed when the currency changes; a typed one stays.
  */
-export function useManatFuelPrice(form: PriceForm, currency: string, volume: VolumeUnit) {
-  const [source, setSource] = useState<"none" | "suggested" | "own">("none");
-  const [grade, setGrade] = useState<FuelGrade["id"]>("ai92");
+export function useManatFuelPrice(
+  id: string,
+  form: PriceForm,
+  currency: string,
+  volume: VolumeUnit,
+) {
+  const [source, setSource] = useKeptState<"none" | "suggested" | "own">(
+    `${id}.priceSource`,
+    "none",
+  );
+  const [grade, setGrade] = useKeptState<FuelGrade["id"]>(`${id}.grade`, "ai92");
   const inManat = currency === "AZN";
   const price = (id: FuelGrade["id"]) =>
     fromPricePerLitre(AZN_FUEL_PRICES.items.find((g) => g.id === id)!.pricePerLitre, volume);

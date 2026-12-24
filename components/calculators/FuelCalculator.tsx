@@ -20,7 +20,7 @@ import {
   WarningList,
 } from "@/components/results/results";
 import { CalculatorShell } from "./CalculatorShell";
-import { VehicleLookup } from "./VehiclePicker";
+import { useLookupReset, VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
@@ -64,11 +64,13 @@ const EXAMPLES = {
 
 export function FuelCalculator() {
   const form = useCalculatorForm({
+    id: "fuel",
     fields: FIELDS,
     initialUnits: unitsForSystem("metric"),
     bindings: BINDINGS,
     unitsForSystem,
   });
+  const lookup = useLookupReset("fuel.car");
   const f = useFormatters();
   const t = useT();
   const { numbers, units } = form;
@@ -91,7 +93,7 @@ export function FuelCalculator() {
   const vol = units.priceVolume;
   const dist = units.distance;
   const du = t(dist);
-  const fuelPrice = useManatFuelPrice(form, f.currency, vol);
+  const fuelPrice = useManatFuelPrice("fuel", form, f.currency, vol);
 
   const fuelInVolume = r ? fromLitres(r.fuelLitres, vol) : 0;
   const copyText =
@@ -149,10 +151,12 @@ export function FuelCalculator() {
       note={form.note}
       onReset={() => {
         form.reset();
+        lookup.clear();
         fuelPrice.restart();
       }}
       onLoadExample={() => {
         form.load(EXAMPLES);
+        lookup.clear();
         fuelPrice.restart();
       }}
       copyText={copyText}
@@ -182,6 +186,8 @@ export function FuelCalculator() {
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Vehicle and fuel")}>
             <VehicleLookup
+              key={lookup.key}
+              id="fuel.car"
               kind="fuel"
               onSelect={(v) => {
                 const { combined } = v.consumption;

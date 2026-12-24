@@ -109,6 +109,7 @@ const FIRST_OPEN: ReadonlySet<MaintenanceItemId> = new Set(["oil"]);
 
 export function MaintenanceCalculator() {
   const form = useCalculatorForm({
+    id: "maintenance",
     fields: FIELDS,
     initialUnits: unitsForSystem("metric"),
     bindings: BINDINGS,
@@ -390,10 +391,20 @@ export function MaintenanceCalculator() {
               </FormulaLine>
             </FormulaDisclosure>
             <PrintInputs
-              items={r.lines.map((l) => ({
-                label: t(MAINTENANCE_ITEM_LABELS[l.id]),
-                value: `${f.money(l.eventCost)} ${describe(l.id)}`,
-              }))}
+              items={[
+                ...(numbers.annualDistance === undefined
+                  ? []
+                  : [
+                      {
+                        label: t("Distance per year"),
+                        value: `${f.num(numbers.annualDistance, 0)} ${du}`,
+                      },
+                    ]),
+                ...r.lines.map((l) => ({
+                  label: t(MAINTENANCE_ITEM_LABELS[l.id]),
+                  value: `${f.money(l.eventCost)} ${describe(l.id)}`,
+                })),
+              ]}
             />
           </>
         ) : (

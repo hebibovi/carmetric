@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   calculateCustoms,
   type CarAge,
@@ -35,6 +35,7 @@ import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
 import { useT } from "@/lib/i18n/client";
 import { inline } from "@/lib/i18n/markdown";
+import { useKeptState } from "@/lib/storage/kept";
 import type { MsgKey } from "@/lib/i18n/translate";
 import { hasNonRequiredErrors, lines, missingFields } from "./shared";
 
@@ -73,15 +74,16 @@ const noUnits = () => NO_UNITS;
 
 export function CustomsCalculator() {
   const form = useCalculatorForm({
+    id: "customs",
     fields: FIELDS,
     initialUnits: NO_UNITS,
     bindings: NO_UNITS,
     unitsForSystem: noUnits,
   });
-  const [priceCurrency, setPriceCurrency] = useState<PriceCurrency>("USD");
-  const [fuel, setFuel] = useState<CustomsFuel>("petrol");
-  const [age, setAge] = useState<CarAge>("from4To7");
-  const [freeTradeOrigin, setFreeTradeOrigin] = useState(false);
+  const [priceCurrency, setPriceCurrency] = useKeptState<PriceCurrency>("customs.currency", "USD");
+  const [fuel, setFuel] = useKeptState<CustomsFuel>("customs.fuel", "petrol");
+  const [age, setAge] = useKeptState<CarAge>("customs.age", "from4To7");
+  const [freeTradeOrigin, setFreeTradeOrigin] = useKeptState("customs.freeTrade", false);
   const priceSymbol = CURRENCY_OPTIONS.find((o) => o.value === priceCurrency)!.label;
   const f = useFormatters();
   const t = useT();
@@ -313,6 +315,15 @@ export function CustomsCalculator() {
                       { label: t("Engine capacity"), value: `${form.values.engineCc} ${t("cm³")}` },
                     ]),
                 { label: t("Car price"), value: `${form.values.carPrice} ${priceSymbol}` },
+                ...(numbers.shipping
+                  ? [
+                      {
+                        label: t("Transport and insurance"),
+                        value: `${form.values.shipping} ${priceSymbol}`,
+                      },
+                    ]
+                  : []),
+                ...(freeTradeOrigin ? [{ label: t("Free-trade origin"), value: "✓" }] : []),
               ]}
             />
           </>

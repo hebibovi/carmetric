@@ -8,6 +8,7 @@ import { MaintenanceCalculator } from "@/components/calculators/MaintenanceCalcu
 import { EvCalculator } from "@/components/calculators/EvCalculator";
 import { NumberField } from "@/components/forms/fields";
 import { MobileNavigation } from "@/components/layout/MobileNavigation";
+import { __forgetAll } from "@/lib/storage/kept";
 import { __resetPreferencesCache, PREFS_KEY } from "@/lib/storage/preferences";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -18,6 +19,7 @@ function setPrefs(prefs: Record<string, string>) {
 }
 
 beforeEach(() => {
+  __forgetAll();
   localStorage.clear();
   __resetPreferencesCache();
   setPrefs({ unitSystem: "metric", currency: "USD" });

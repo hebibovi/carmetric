@@ -11,6 +11,7 @@ export const az = {
   "Down payment cannot exceed the vehicle price.":
     "İlkin ödəniş avtomobilin qiymətindən çox ola bilməz.",
   "Repairs and other": "Təmir və digər",
+  "high-octane petrol": "yüksək oktanlı benzin",
   "Try again": "Yenidən cəhd edin",
   "Home page": "Ana səhifə",
   "CarMetric – Know What Your Car Really Costs": "CarMetric – Avtomobilinizin əsl xərcini bilin",

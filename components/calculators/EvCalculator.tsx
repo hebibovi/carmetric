@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { calculateEv, CHARGING_LOSS_PERCENT, type EvField } from "@/lib/calculations/ev";
 import {
   toPricePerLitre,
@@ -27,13 +27,14 @@ import {
   WarningList,
 } from "@/components/results/results";
 import { CalculatorShell } from "./CalculatorShell";
-import { VehicleLookup } from "./VehiclePicker";
+import { useLookupReset, VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
 import { useT } from "@/lib/i18n/client";
 import { inline } from "@/lib/i18n/markdown";
+import { useKeptState } from "@/lib/storage/kept";
 import type { MsgKey } from "@/lib/i18n/translate";
 import {
   CONSUMPTION_OPTIONS,
@@ -98,20 +99,22 @@ const EXAMPLES = {
 
 export function EvCalculator() {
   const form = useCalculatorForm({
+    id: "ev",
     fields: FIELDS,
     initialUnits: unitsForSystem("metric"),
     bindings: BINDINGS,
     unitsForSystem,
   });
   /** The figure in the form is from test data, which already include the charging losses. */
-  const [atWall, setAtWall] = useState(false);
-  const [compare, setCompare] = useState(false);
+  const [atWall, setAtWall] = useKeptState("ev.atWall", false);
+  const [compare, setCompare] = useKeptState("ev.compare", false);
+  const lookup = useLookupReset("ev.car");
   const f = useFormatters();
   const t = useT();
   const { numbers, units } = form;
   const dist = units.distance;
   const du = t(dist);
-  const fuelPrice = useManatFuelPrice(form, f.currency, units.fuelPriceVolume);
+  const fuelPrice = useManatFuelPrice("ev", form, f.currency, units.fuelPriceVolume);
 
   const outcome = useMemo(
     () =>
@@ -212,12 +215,14 @@ export function EvCalculator() {
 
   const reset = () => {
     form.reset();
+    lookup.clear();
     fuelPrice.restart();
     setAtWall(false);
     setCompare(false);
   };
   const loadExample = () => {
     form.load(EXAMPLES);
+    lookup.clear();
     fuelPrice.restart();
     setAtWall(false);
     setCompare(true);
@@ -253,6 +258,8 @@ export function EvCalculator() {
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Car and electricity")}>
             <VehicleLookup
+              key={lookup.key}
+              id="ev.car"
               kind="electric"
               onSelect={(v) => {
                 const { combined } = v.consumption;

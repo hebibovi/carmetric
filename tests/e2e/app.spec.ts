@@ -352,3 +352,78 @@ test("unknown routes show the not-found page", async ({ page }) => {
     await expect(page.getByRole("link", { name: "Azərbaycanca" })).toBeVisible();
   }
 });
+
+test("entries are still there after visiting another calculator, until a reload", async ({
+  page,
+}) => {
+  await page.goto("/az/fuel-cost-calculator");
+  const tab = (name: string) => page.getByRole("main").getByRole("link", { name, exact: true });
+  const distance = page.getByLabel("Məsafə", { exact: true });
+  const consumption = page.getByLabel("Yanacaq sərfiyyatı", { exact: true });
+  await distance.fill("700");
+  await page.getByRole("button", { name: "Aİ-95", exact: true }).click();
+  await page.locator("details summary").first().click();
+  await page.getByLabel("Marka").selectOption("Changan");
+  await page.getByLabel("Model").selectOption("UNI-Z");
+  await page.getByLabel("Mühərrik").selectOption({ index: 1 });
+  await consumption.fill("8,5");
+  await tab("Gömrük").click();
+  await page.getByText("Dizel", { exact: true }).click();
+  await tab("Yanacaq").click();
+  await expect(distance).toHaveValue("700");
+  await expect(consumption).toHaveValue("8,5");
+  await expect(page.getByRole("button", { name: "Aİ-95", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator("details summary").first().click();
+  await expect(page.getByLabel("Model")).toHaveValue("UNI-Z");
+  await expect(page.getByLabel("Mühərrik")).toHaveValue("0");
+  await tab("Gömrük").click();
+  await expect(page.getByRole("radio", { name: "Dizel" })).toBeChecked();
+  await tab("Yanacaq").click();
+  // A reset empties the chosen car too.
+  await page.getByRole("button", { name: "Sıfırla" }).click();
+  await expect(distance).toHaveValue("");
+  await page.locator("details summary").first().click();
+  await expect(page.getByLabel("Marka")).toHaveValue("");
+  await distance.fill("700");
+  await page.reload();
+  await expect(distance).toHaveValue("");
+});
+
+test("the home page keeps the chosen car", async ({ page }) => {
+  await page.goto("/az");
+  const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
+  await car.getByLabel("Marka").selectOption("BYD");
+  await car.getByLabel("Model").selectOption("Chazor");
+  await expect(car).toContainText("19,04");
+  await page.getByRole("main").getByRole("link", { name: "Avtokredit", exact: true }).click();
+  await expect(page).toHaveURL(/auto-loan/);
+  await page.goBack();
+  await expect(car).toContainText("19,04");
+  await expect(car.getByLabel("Model")).toHaveValue("Chazor");
+});
+
+test("a printout has every input and no closed boxes", async ({ page }) => {
+  await page.goto("/az/customs-calculator");
+  await page.locator("form button").first().click();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByText("1500 $")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await page.goto("/az/auto-loan-calculator");
+  await page.locator("form button").first().click();
+  const schedule = page.getByText("İllər üzrə ödəniş cədvəli");
+  await expect(schedule).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(schedule).toBeHidden();
+});
+
+test("entries follow the reader to another language", async ({ page }) => {
+  await page.goto("/az/fuel-cost-calculator");
+  await page.getByLabel("Yanacaq sərfiyyatı", { exact: true }).fill("6,5");
+  await page.getByLabel("Məsafə", { exact: true }).fill("1.500");
+  await page.locator("header a[lang=en]").first().click();
+  await expect(page.getByLabel("Fuel consumption", { exact: true })).toHaveValue("6.5");
+  await expect(page.getByLabel("Distance", { exact: true })).toHaveValue(/^1.?500$/);
+});

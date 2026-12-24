@@ -309,6 +309,10 @@ body {
   .print-hide {
     display: none !important;
   }
+  /* Closed details would leave an empty box with a plus sign. */
+  details:not([open]) {
+    display: none;
+  }
   .print-static {
     position: static !important;
     max-height: none !important;

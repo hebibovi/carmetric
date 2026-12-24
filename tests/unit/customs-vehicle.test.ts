@@ -157,6 +157,33 @@ describe("vehicle data files", () => {
     expect(bad).toEqual([]);
   });
 
+  it("lists each model once, whatever the spelling", () => {
+    for (const { slug } of MAKES) {
+      const names = Object.keys(
+        JSON.parse(readFileSync(`public/data/vehicles/${slug}.json`, "utf8")) as MakeCatalog,
+      ).map((name) =>
+        name
+          .toLowerCase()
+          .replace(/\+/g, "plus")
+          .replace(/[^a-z0-9]/g, ""),
+      );
+      expect(new Set(names).size, slug).toBe(names.length);
+    }
+  });
+
+  it("warns about a consumption no car has", () => {
+    const input = {
+      mix: "combined" as const,
+      distance: 100,
+      distanceUnit: "km" as const,
+      energyPrice: 1,
+    };
+    const car = { fuel: "petrol" as const, consumption: { combined: 500 } };
+    expect(calculateVehicleTrip({ ...input, vehicle: car }).warnings).toHaveLength(1);
+    const ev = { fuel: "electric" as const, consumption: { combined: 2 } };
+    expect(calculateVehicleTrip({ ...input, vehicle: ev }).warnings).toHaveLength(1);
+  });
+
   it("lists Chinese makes, with the source of each figure", () => {
     const read = (slug: string) =>
       JSON.parse(readFileSync(`public/data/vehicles/${slug}.json`, "utf8")) as MakeCatalog;
@@ -169,6 +196,13 @@ describe("vehicle data files", () => {
       consumption: {},
       source: undefined,
     });
+    // No engines a car was never sold with.
+    const engines = (slug: string, model: string, year: string) =>
+      variantsOf(read(slug), model, year).map((v) => v.label);
+    expect(engines("tesla", "Model Y RWD", "2024")).toEqual(["electric"]);
+    expect(engines("toyota", "Camry", "2024")).toEqual(["petrol"]);
+    expect(engines("toyota", "Sienna AWD", "2024")).toEqual(["hybrid"]);
+    expect(engines("volvo", "XC90 T8 AWD Recharge", "2024")).toEqual(["plug-in hybrid"]);
     expect(yearsOf(read("suzuki"), "Swift").at(-1)).toBe(ALL_YEARS);
   });
 });

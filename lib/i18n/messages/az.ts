@@ -56,8 +56,7 @@ export const az = {
     "İstehsalçı bu mühərrik üçün yüksək oktanlı benzin tələb edir.",
   "Plug-in hybrid: this is for driving on petrol, once the battery is empty.":
     "Plug-in hibrid: hesablama batareya bitəndən sonra benzinlə sürüş üçündür.",
-  "Enter the distance and choose your car. We look up its consumption for you.":
-    "Məsafəni yazın və avtomobilinizi seçin. Sərfiyyatını biz tapacağıq.",
+  "Enter the distance and choose your car.": "Məsafəni yazın və avtomobilinizi seçin.",
   "Car not listed?": "Avtomobiliniz siyahıda yoxdur?",
   "Enter the consumption yourself": "Sərfiyyatı özünüz yazın",
   "Car price": "Avtomobilin qiyməti",
@@ -374,7 +373,7 @@ export const az = {
   "That efficiency is unusually low for a passenger EV (under 8 kWh/100 km). Check the unit.":
     "Minik elektromobili üçün sərfiyyat çox aşağıdır (8 kVt·saat/100 km-dən az). Vahidi yoxlayın.",
   "This consumption is unusually high (over 30 L/100 km / under 7.8 MPG). Check the unit.":
-    "Sərfiyyat çox yüksəkdir (30 L/100 km-dən çox / 7,8 MPG-dən az). Vahidi yoxlayın.",
+    "Sərfiyyat çox yüksəkdir (30 L/100 km-dən çox). Vahidi yoxlayın.",
   "This consumption is unusually low for a combustion vehicle. Check the unit.":
     "Yanacaqla işləyən avtomobil üçün sərfiyyat çox aşağıdır. Vahidi yoxlayın.",
   "That is a very long distance. Make sure it is the distance you intend to cost.":

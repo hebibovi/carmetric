@@ -17,7 +17,7 @@ export function SiteHeader() {
       >
         {t("Skip to content")}
       </a>
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Logo />
         <nav aria-label={t("Main")} className="ml-4 hidden items-center gap-1 lg:flex">
           <LocaleLink
@@ -33,7 +33,7 @@ export function SiteHeader() {
           <UnitSystemSelect compact />
           <CurrencySelector compact />
         </div>
-        <div className="ml-auto flex items-center gap-2 lg:hidden">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:hidden">
           <LanguageSwitcher />
           <MobileNavigation />
         </div>

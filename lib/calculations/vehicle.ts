@@ -1,5 +1,7 @@
 import { type DistanceUnit, toKm } from "@/lib/conversions/units";
 import { type CalcOutcome, Validator } from "@/lib/validation/validator";
+import { warnUnusualEfficiency } from "./ev";
+import { warnUnusualConsumption } from "./fuel";
 import type { DrivingMix, VehicleVariant } from "@/lib/vehicles/catalog";
 
 /** Tailpipe CO₂ in kg per litre burned (US EPA: 8,887 g and 10,180 g per US gallon). */
@@ -48,6 +50,8 @@ export function calculateVehicleTrip(
 
   const distanceKm = toKm(distance, input.distanceUnit);
   const electric = vehicle.fuel === "electric";
+  const warn = electric ? warnUnusualEfficiency : warnUnusualConsumption;
+  warn(v, "consumption", consumption);
   const energyUsed = (distanceKm * consumption) / 100;
   const co2Factor = electric
     ? 0

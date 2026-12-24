@@ -23,7 +23,7 @@ import {
   UnitText,
 } from "@/components/forms/fields";
 import { ResultBar } from "@/components/results/ResultBar";
-import { ExcelButton } from "@/components/results/results";
+import { ExcelButton, WarningList } from "@/components/results/results";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
@@ -148,6 +148,9 @@ export function CarEstimate() {
     !(askConsumption && form.parseErrors[consumptionField])
       ? outcome.result
       : null;
+
+  // Only for a figure the visitor typed; the listed ones are what they are.
+  const warnings = askConsumption ? outcome.warnings.map((w) => t(w.text)) : [];
 
   const used = r
     ? r.electric
@@ -359,6 +362,11 @@ export function CarEstimate() {
                   <ExcelButton sheet={sheet} calculator="car" />
                 </div>
               </div>
+              {warnings.length > 0 && (
+                <div className="mt-4">
+                  <WarningList warnings={warnings} />
+                </div>
+              )}
               {vehicle.fuel === "premium" && (
                 <p className="mt-3 text-sm text-muted">
                   {t("The manufacturer specifies higher-octane petrol for this engine.")}
@@ -375,7 +383,7 @@ export function CarEstimate() {
               {t(
                 askConsumption
                   ? "We have no figure for this car. Enter its consumption to see the cost."
-                  : "Enter the distance and choose your car. We look up its consumption for you.",
+                  : "Enter the distance and choose your car.",
               )}
             </p>
           )}

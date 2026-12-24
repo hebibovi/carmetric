@@ -7,6 +7,7 @@
  * An added car has a consumption of 0 when none is known; the site asks the visitor for it.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { engineKinds } from "./data/engines.mjs";
 import { DECLARED, OTHER_MODELS } from "./data/other-models.mjs";
 
 const OUT = "public/data/vehicles";
@@ -58,9 +59,10 @@ function make(name) {
 for (const [name, models] of Object.entries(readJson("scripts/data/newer-us-models.json").makes)) {
   const catalog = make(name);
   for (const [model, years] of Object.entries(models)) {
-    const known = (catalog[model] ??= {});
-    // The names say nothing reliable about the engine, so the visitor picks it.
-    for (const year of years) known[year] ??= ["p", "h", "d", "e"].map(unknown);
+    for (const year of years) {
+      const kinds = engineKinds(name, model, year);
+      if (kinds) (catalog[model] ??= {})[year] ??= kinds.map(unknown);
+    }
   }
 }
 
@@ -91,9 +93,44 @@ for (const [name, models] of Object.entries(DECLARED)) {
   }
 }
 
+/**
+ * The US data spells some models in several ways ("RS 3" and "RS3", "M5 TOURING" and
+ * "M5 Touring"). Puts their years under one name.
+ */
+function mergeSpellings(catalog) {
+  const groups = Map.groupBy(Object.keys(catalog), (name) =>
+    name
+      .toLowerCase()
+      .replace(/\+/g, "plus")
+      .replace(/chgr/g, "charger")
+      .replace(/[^a-z0-9]/g, ""),
+  );
+  const merged = {};
+  for (const names of groups.values()) {
+    const years = (name) => Object.keys(catalog[name]).length;
+    // Not the one in capitals, then the one used in the most years.
+    const [best] = names.toSorted(
+      (a, b) => /[a-z]{2}/.test(b) - /[a-z]{2}/.test(a) || years(b) - years(a) || (a < b ? -1 : 1),
+    );
+    const out = (merged[best] = {});
+    for (const name of names) {
+      for (const [year, variants] of Object.entries(catalog[name])) {
+        const all = [...(out[year] ?? []), ...variants];
+        // A car with figures makes the same year without them pointless.
+        const kept = year !== ALL_YEARS && all.some((v) => v[2]) ? all.filter((v) => v[2]) : all;
+        out[year] = [...new Map(kept.map((v) => [JSON.stringify(v), v])).values()];
+      }
+    }
+  }
+  return merged;
+}
+
 const byName = (a, b) => a.localeCompare(b, "en", { numeric: true });
+for (const { name } of index.makes) make(name);
 for (const [slug, catalog] of files) {
-  const sorted = Object.fromEntries(Object.entries(catalog).sort(([a], [b]) => byName(a, b)));
+  const sorted = Object.fromEntries(
+    Object.entries(mergeSpellings(catalog)).sort(([a], [b]) => byName(a, b)),
+  );
   writeFileSync(`${OUT}/${slug}.json`, JSON.stringify(sorted));
 }
 index.makes.sort((a, b) => byName(a.name, b.name));

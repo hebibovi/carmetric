@@ -175,9 +175,23 @@ test("a Chinese car: declared figure, or the reader’s own", async ({ page }) =
   await car.getByLabel("Model").selectOption("UNI-K");
   await car.getByLabel("Mühərrik").selectOption("benzin");
   await expect(page.getByTestId("estimate-used")).toHaveCount(0);
+  await car.getByLabel("Sərfiyyat", { exact: true }).fill("500");
+  await expect(car).toContainText("Sərfiyyat çox yüksəkdir");
   await car.getByLabel("Sərfiyyat", { exact: true }).fill("10");
   await expect(page.getByTestId("estimate-used")).toHaveText("10 L");
   await expect(car).toContainText("11,50");
+});
+
+test("the source note goes away with the car", async ({ page }) => {
+  await page.goto("/az/fuel-cost-calculator");
+  await page.locator("details summary").first().click();
+  await page.getByLabel("Marka").selectOption("Toyota");
+  await page.getByLabel("Model").selectOption("Camry");
+  await page.getByLabel("İl", { exact: true }).selectOption("2020");
+  await page.getByLabel("Mühərrik").selectOption({ index: 1 });
+  await expect(page.getByText("ABŞ sınaq")).toBeVisible();
+  await page.getByLabel("Marka").selectOption("Audi");
+  await expect(page.getByText("ABŞ sınaq")).toHaveCount(0);
 });
 
 test("the result downloads as an Excel file", async ({ page }) => {
@@ -227,7 +241,7 @@ test("on a phone the current calculator’s tab is in view", async ({ page }) =>
 
 for (const locale of LOCALES) {
   test(`mobile layout has no horizontal overflow (${locale})`, async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 780 });
+    await page.setViewportSize({ width: 320, height: 780 });
     for (const route of PATHS.map((path) => localePath(locale, path))) {
       await page.goto(route);
       if (isCalculator(route)) await page.locator("form button").first().click();

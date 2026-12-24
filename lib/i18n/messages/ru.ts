@@ -59,8 +59,7 @@ export const ru: Dictionary = {
     "Для этого двигателя производитель требует высокооктановый бензин.",
   "Plug-in hybrid: this is for driving on petrol, once the battery is empty.":
     "Подключаемый гибрид: расчёт для езды на бензине, когда батарея разряжена.",
-  "Enter the distance and choose your car. We look up its consumption for you.":
-    "Укажите расстояние и выберите машину. Расход мы найдём сами.",
+  "Enter the distance and choose your car.": "Укажите расстояние и выберите машину.",
   "Car not listed?": "Нет вашей машины?",
   "Enter the consumption yourself": "Введите расход сами",
   "Car price": "Цена автомобиля",
@@ -376,7 +375,7 @@ export const ru: Dictionary = {
   "That efficiency is unusually low for a passenger EV (under 8 kWh/100 km). Check the unit.":
     "Слишком низкий расход для легкового электромобиля (меньше 8 кВт·ч/100 км). Проверьте единицу.",
   "This consumption is unusually high (over 30 L/100 km / under 7.8 MPG). Check the unit.":
-    "Необычно высокий расход (больше 30 л/100 км / меньше 7,8 MPG). Проверьте единицу.",
+    "Необычно высокий расход (больше 30 л/100 км). Проверьте единицу.",
   "This consumption is unusually low for a combustion vehicle. Check the unit.":
     "Необычно низкий расход для машины с ДВС. Проверьте единицу.",
   "That is a very long distance. Make sure it is the distance you intend to cost.":

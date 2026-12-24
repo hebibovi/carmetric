@@ -119,7 +119,7 @@ Where the spec left room, these defaults were chosen:
 ## Data that needs updating
 
 - **Car consumption** (`public/data/vehicles`, `lib/vehicles/makes.json`): US EPA fuel economy data, currently 2000–2020. Download the newest `vehicles.csv` from <https://www.fueleconomy.gov/feg/download.shtml> and run `node scripts/build-vehicles.mjs vehicles.csv`, then `node scripts/add-vehicles.mjs`.
-- **Other models** (`scripts/data/`): `other-models.mjs` is a hand-written list of Chinese, European and other makes, with the few declared figures that were found and their sources. `newer-us-models.json` has US model names and years from 2021 on (FuelEconomy.gov, via [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db), CC BY 4.0). Cars without a figure ask the visitor for the consumption. Run `node scripts/add-vehicles.mjs` after an edit.
+- **Other models** (`scripts/data/`): `other-models.mjs` is a hand-written list of Chinese, European and other makes, with the few declared figures that were found and their sources. `newer-us-models.json` has US model names and years from 2021 on (FuelEconomy.gov, via [@meterapp/vehicle-db](https://www.npmjs.com/package/@meterapp/vehicle-db), CC BY 4.0); `engines.mjs` says which engines those cars have. Cars without a figure ask the visitor for the consumption. Run `node scripts/add-vehicles.mjs` after an edit.
 - **Azerbaijan customs rates**: `lib/constants/customs-az.ts` (sources are listed in the file).
 - **Azerbaijan fuel prices**: `lib/constants/fuel-prices.ts`.
 

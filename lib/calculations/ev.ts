@@ -87,6 +87,25 @@ export interface EvResult {
   comparison: EvComparison | undefined;
 }
 
+export function warnUnusualEfficiency<F extends string>(
+  v: Validator<F>,
+  field: F,
+  kWhPer100Km: number,
+): void {
+  v.warnAbove(
+    field,
+    kWhPer100Km,
+    40,
+    "That efficiency is unusually high for a passenger EV (over 40 kWh/100 km). Check the unit.",
+  );
+  v.warnBelow(
+    field,
+    kWhPer100Km,
+    8,
+    "That efficiency is unusually low for a passenger EV (under 8 kWh/100 km). Check the unit.",
+  );
+}
+
 export function calculateEv(input: EvInput): CalcOutcome<EvResult, EvField> {
   const v = new Validator<EvField>();
   const distance = v.positive("distance", input.distance, "Distance");
@@ -142,18 +161,7 @@ export function calculateEv(input: EvInput): CalcOutcome<EvResult, EvField> {
 
   const distanceKm = toKm(distance, input.distanceUnit);
   const efficiencyKWhPer100Km = toKWhPer100Km(efficiency, input.efficiencyUnit);
-  v.warnAbove(
-    "efficiency",
-    efficiencyKWhPer100Km,
-    40,
-    "That efficiency is unusually high for a passenger EV (over 40 kWh/100 km). Check the unit.",
-  );
-  v.warnBelow(
-    "efficiency",
-    efficiencyKWhPer100Km,
-    8,
-    "That efficiency is unusually low for a passenger EV (under 8 kWh/100 km). Check the unit.",
-  );
+  warnUnusualEfficiency(v, "efficiency", efficiencyKWhPer100Km);
 
   const lossFraction = loss / 100;
   const energyAtBattery = (distanceKm * efficiencyKWhPer100Km) / 100;

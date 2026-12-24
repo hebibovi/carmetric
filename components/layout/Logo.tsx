@@ -8,7 +8,7 @@ export function Logo() {
   return (
     <LocaleLink
       href="/"
-      className="flex items-center gap-2.5 rounded-md text-ink"
+      className="flex items-center gap-1.5 min-[360px]:gap-2.5 rounded-md text-ink"
       aria-label={t("CarMetric home")}
     >
       <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -32,7 +32,7 @@ export function Logo() {
           />
         </g>
       </svg>
-      <span className="text-[1.3rem] leading-none font-bold">CarMetric</span>
+      <span className="text-[1.15rem] min-[360px]:text-[1.3rem] leading-none font-bold">CarMetric</span>
     </LocaleLink>
   );
 }

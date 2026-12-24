@@ -135,6 +135,7 @@ export function VehiclePicker({
     setYear("");
     setVariant("");
     setCatalog(null);
+    setSource(undefined);
     setStatus("loading");
     onSelect(null);
     try {
@@ -161,7 +162,10 @@ export function VehiclePicker({
     const only = catalog && variantsOf(catalog, m, y).length === 1;
     setVariant(only ? "0" : "");
     if (only) emit(m, y, 0);
-    else onSelect(null);
+    else {
+      setSource(undefined);
+      onSelect(null);
+    }
   }
 
   function pickModel(m: string) {
@@ -171,6 +175,7 @@ export function VehiclePicker({
     else {
       setYear("");
       setVariant("");
+      setSource(undefined);
       onSelect(null);
     }
   }

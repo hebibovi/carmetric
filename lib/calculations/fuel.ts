@@ -61,19 +61,27 @@ export function validateFuelVehicle<F extends string>(
   const p = v.nonNegative(fields.fuelPrice, fuelPrice, "Fuel price");
   if (c === undefined || p === undefined) return undefined;
   const lPer100Km = toLPer100Km(c, consumptionUnit);
+  warnUnusualConsumption(v, fields.consumption, lPer100Km);
+  return { lPer100Km, pricePerLitre: toPricePerLitre(p, priceVolumeUnit) };
+}
+
+export function warnUnusualConsumption<F extends string>(
+  v: Validator<F>,
+  field: F,
+  lPer100Km: number,
+): void {
   v.warnAbove(
-    fields.consumption,
+    field,
     lPer100Km,
     FUEL_WARNINGS.highConsumptionLPer100Km,
     "This consumption is unusually high (over 30 L/100 km / under 7.8 MPG). Check the unit.",
   );
   v.warnBelow(
-    fields.consumption,
+    field,
     lPer100Km,
     FUEL_WARNINGS.lowConsumptionLPer100Km,
     "This consumption is unusually low for a combustion vehicle. Check the unit.",
   );
-  return { lPer100Km, pricePerLitre: toPricePerLitre(p, priceVolumeUnit) };
 }
 
 export function calculateFuel(input: FuelInput): CalcOutcome<FuelResult, FuelField> {

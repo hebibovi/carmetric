@@ -199,8 +199,12 @@ test("the calculators list every car, also those without a figure", async ({ pag
   await page.goto("/az/ev-charging-cost");
   await page.locator("details summary").first().click();
   await page.getByLabel("Marka").selectOption("BYD");
+  const loss = page.getByLabel("Doldurma itkisi", { exact: true });
+  await page.getByLabel("Model").selectOption("Dolphin");
+  await expect(loss).toHaveValue("0");
   await page.getByLabel("Model").selectOption("Seagull");
   await expect(page.getByText("Bu avtomobilin göstəricisi bizdə yoxdur")).toBeVisible();
+  await expect(loss).toHaveValue("10");
 });
 
 test("the source note goes away with the car", async ({ page }) => {

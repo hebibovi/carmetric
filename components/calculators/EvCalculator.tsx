@@ -296,6 +296,7 @@ export function EvCalculator() {
                 const { combined } = v.consumption;
                 if (!combined) {
                   form.setValue("efficiency", "");
+                  form.setValue("chargingLossPercent", "10");
                   return;
                 }
                 form.fill("efficiency", fromKWhPer100Km(combined, units.efficiency));

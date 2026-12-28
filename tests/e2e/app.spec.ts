@@ -81,7 +81,7 @@ test.describe("every calculator completes with valid inputs, without console err
       await expect(page.getByTestId("empty-result")).toBeVisible();
       await page.getByRole("button", { name: "Load example" }).click();
       await expect(page.getByTestId("result-headline")).toHaveText(
-        c.id === "customs" ? /^₼[\d,]+\.\d{2}$/ : /^\$[\d,]+\.\d{2}$/,
+        c.id === "customs" || c.id === "import" ? /^₼[\d,]+\.\d{2}$/ : /^\$[\d,]+\.\d{2}$/,
       );
       await expect(page.getByRole("button", { name: "Copy result" })).toBeEnabled();
       expect(errors).toEqual([]);
@@ -454,7 +454,7 @@ test("a model is found by typing, with the keyboard alone", async ({ page }) => 
 test("two cars are compared on the same trip", async ({ page }) => {
   await page.goto("/az");
   // Camry 2020: 360 km × 6.9 L × 1.15 = 28.57.
-  await expect(page.getByText("28,57 ₼").first()).toBeVisible();
+  await expect(page.getByText("28,57 ₼").filter({ visible: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Başqa maşınla müqayisə et" }).click();
   const second = page.getByRole("group", { name: "İkinci maşın" });
   await pick(second.getByLabel("Marka"), "BYD");
@@ -545,13 +545,13 @@ test("loan: the down payment slider follows the price until an amount is typed",
 
 test("the home page shows the cost of a month and a year", async ({ page }) => {
   await page.goto("/az");
-  await expect(page.getByText("28,57 ₼").first()).toBeVisible();
+  await expect(page.getByText("28,57 ₼").filter({ visible: true }).first()).toBeVisible();
   await page.getByText("Hər ay", { exact: true }).click();
   const distance = page.getByLabel("Aylıq məsafə", { exact: true });
   await expect(distance).toHaveValue("1.000");
   // 1000 km × 6.9 L × 1.15 = 79.35 a month.
   await expect(page.getByText("Aylıq yanacaq xərci, Toyota Camry 2020")).toBeVisible();
-  await expect(page.getByText("79,35 ₼").first()).toBeVisible();
+  await expect(page.getByText("79,35 ₼").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByTestId("estimate-year")).toHaveText("952,20 ₼");
   await expect(page.getByLabel("Qayıdışı da hesabla")).toHaveCount(0);
   await distance.fill("2000");
@@ -560,4 +560,33 @@ test("the home page shows the cost of a month and a year", async ({ page }) => {
   await page.getByRole("button", { name: /^Quba/ }).click();
   await expect(page.getByLabel("Məsafə", { exact: true })).toHaveValue("170");
   await expect(page.getByTestId("estimate-year")).toHaveCount(0);
+});
+
+test("a car from abroad: customs entries carry over and the loan can be left out", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto("/az/customs-calculator");
+  await page.getByLabel("Mühərrikin həcmi", { exact: true }).fill("2000");
+  await page.getByLabel("Avtomobilin qiyməti", { exact: true }).fill("12000");
+  await page.getByLabel("Daşınma və sığorta", { exact: true }).fill("1500");
+  await expect(page.getByTestId("result-headline")).toHaveText("10.265,80 ₼");
+  await page.getByRole("main").getByRole("link", { name: "Xaricdən", exact: true }).click();
+  await expect(page.getByLabel("Avtomobilin qiyməti", { exact: true })).toHaveValue("12.000");
+  await page.getByLabel("Digər xərclər", { exact: true }).fill("500");
+  const headline = page.getByTestId("result-headline");
+  const withLoan = await headline.textContent();
+  await expect(page.getByText("6.743,16 ₼").first()).toBeVisible();
+  await page.getByLabel("İlkin ödəniş, sürüşdürmə").fill("50");
+  await expect(headline).not.toHaveText(withLoan!);
+  // Wrong terms do not matter once there is no loan.
+  await page.getByLabel("Kreditin müddəti", { exact: true }).fill("abc");
+  await expect(headline).toHaveCount(0);
+  await page.getByLabel("Kreditlə alıram").uncheck();
+  await expect(headline).toHaveText("33.715,80 ₼");
+  await expect(page.getByLabel("Kreditin müddəti", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Sıfırla" }).click();
+  await expect(page.getByLabel("Avtomobilin qiyməti", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Kreditlə alıram")).toBeChecked();
+  expect(errors).toEqual([]);
 });

@@ -13,7 +13,7 @@ export const en: Record<InfoId, InfoContent> = {
     title: "About CarMetric",
     lead: "Free calculators for what a car really costs.",
     body: `
-- Fuel, loan, maintenance, EV charging and Azerbaijan customs.
+- Fuel, loan, maintenance, EV charging, Azerbaijan customs and cars from abroad.
 - No sign-up. The numbers you type stay in your browser.
 - Every result shows its formula. See [how we calculate](/how-we-calculate).
 - Results are estimates, not quotes or advice. See the [disclaimer](/disclaimer).`,
@@ -30,6 +30,7 @@ export const en: Record<InfoId, InfoContent> = {
 - [Maintenance](/car-maintenance-cost) per year = cost × 12 ÷ months between services, or cost × annual distance ÷ distance between services.
 - [EV charging](/ev-charging-cost) = distance × efficiency ÷ 100 ÷ (1 − 10% loss) × price.
 - [Azerbaijan customs](/customs-calculator) = duty + excise + 18% VAT + fees, at ${CUSTOMS_AZ.asOf} rates.
+- [Car from abroad](/car-import-cost) = price + transport + customs + other costs + loan interest.
 
 ## Good to know
 

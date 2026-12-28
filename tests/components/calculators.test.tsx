@@ -182,7 +182,7 @@ describe("MobileNavigation", () => {
     await user.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
     const nav = screen.getByRole("navigation", { name: "Mobile" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(10);
+    expect(within(nav).getAllByRole("link")).toHaveLength(11);
     expect(within(nav).getAllByRole("link")[0]).toHaveFocus();
     await act(async () => {
       await user.keyboard("{Escape}");

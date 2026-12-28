@@ -4,6 +4,7 @@ import { azContent } from "./az";
 import { customsContent } from "./en/customs";
 import { evContent } from "./en/ev";
 import { fuelContent } from "./en/fuel";
+import { importContent } from "./en/import";
 import { loanContent } from "./en/loan";
 import { maintenanceContent } from "./en/maintenance";
 import { ruContent } from "./ru";
@@ -16,6 +17,7 @@ const CONTENT: Record<Locale, Record<CalculatorId, CalculatorContent>> = {
     maintenance: maintenanceContent,
     ev: evContent,
     customs: customsContent,
+    import: importContent,
   },
   az: azContent,
   ru: ruContent,

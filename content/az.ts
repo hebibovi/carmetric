@@ -221,4 +221,41 @@ Hər iş illik xərcə çevrilir:
       ],
     ],
   },
+  import: {
+    metaTitle: "Maşını xaricdən gətirmək neçəyə başa gəlir",
+    metaDescription:
+      "Xaricdən gətirilən maşının tam xərcini hesablayın: qiymət, daşınma, gömrük, digər xərclər və kreditin faizi. Aylıq ödəniş də görünür.",
+    h1: "Maşını xaricdən gətirmək neçəyə başa gəlir",
+    formula: `
+1. **Kreditsiz** = avtomobilin qiyməti + daşınma və sığorta + gömrük xərci + digər xərclər.
+2. **Gömrük xərci** [gömrük kalkulyatorunda](/customs-calculator) olduğu kimi hesablanır.
+3. **İlkin ödəniş** = həmin məbləğ × seçdiyiniz faiz. Qalanı kreditdir.
+4. **Kreditin faizi** = aylıq ödəniş × ay sayı − kredit, [avtokredit kalkulyatorunda](/auto-loan-calculator) olduğu kimi.
+5. **Cəmi** = kreditsiz xərc + kreditin faizi.`,
+    assumptions: `
+- Bütün məbləğlər manatladır. Dollarla qiymət rəsmi məzənnə ilə çevrilir.
+- Kreditin ilkin ödənişdən başqa bütün xərcləri örtdüyü qəbul edilir. Bank onların yalnız bir hissəsini verə bilər.
+- Bankın komissiyası və kreditin icbari sığortası daxil deyil. Onları “Digər xərclər” xanasına yazın.
+- Gömrük avtomobil qeydiyyata alınmazdan əvvəl ödənilir, ona görə bankdan pulu nə vaxt verdiyini soruşun.`,
+    scenario:
+      "12 000 dollara alınmış, beş yaşlı, 2000 sm³ benzin mühərrikli avtomobil. Daşınma 1 500 dollar, digər xərclər 500 ₼. İlkin ödəniş 20%, 40 ay, illik 12%.",
+    steps: [
+      ["Avtomobil və daşınma", azn(ex.carImport.customs.customsValue)],
+      ["Gömrük xərci", azn(ex.carImport.customs.totalCharges)],
+      ["Kreditsiz", azn(ex.carImport.cashCost)],
+      ["Kreditin faizi", azn(ex.carImport.loan?.totalInterest ?? 0)],
+      ["Aylıq ödəniş", azn(ex.carImport.loan?.monthlyPayment ?? 0)],
+    ],
+    conclusion: `Avtomobil cəmi ${azn(ex.carImport.totalCost)} başa gəlir.`,
+    faqs: [
+      [
+        "Cəmi məbləğ niyə qiymətlə gömrüyün cəmindən çoxdur?",
+        "Çünki kreditin faizi də daxildir. “Kreditsiz” sətri pulu birdəfəyə ödəsəniz, neçəyə başa gələcəyini göstərir.",
+      ],
+      [
+        "Gömrük kalkulyatorundan sonra maşını yenidən yazmalıyam?",
+        "Xeyr. Maşın və qiyməti hər iki səhifədə eyni qalır, yalnız saytı yeniləyəndə silinir.",
+      ],
+    ],
+  },
 });

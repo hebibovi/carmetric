@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { calculateLoan, type LoanField } from "@/lib/calculations/loan";
+import { APR_RANGE, DOWN_PAYMENT_RANGE, LOAN_START, TERM_RANGE } from "@/lib/constants/loan";
 import { SliderField } from "@/components/forms/SliderField";
 import { CalculatorFormSection, NumberField } from "@/components/forms/fields";
 import {
@@ -41,17 +42,10 @@ const LABELS: Record<LoanField, MsgKey> = {
 const NO_UNITS = {};
 const noUnits = () => NO_UNITS;
 
-/** What the sliders cover; other numbers can be typed. */
-const DOWN_PAYMENT_RANGE = { min: 0, max: 50, step: 1 };
-const TERM_RANGE = { min: 3, max: 59, step: 1 };
-const APR_RANGE = { min: 10.9, max: 42.2, step: 0.1 };
-/** Where the sliders start. */
-const INITIAL = { apr: "12", termMonths: "40" };
-
 const EXAMPLE = {
   vehiclePrice: "32000",
   downPayment: "5000",
-  ...INITIAL,
+  ...LOAN_START,
 };
 const EXAMPLES = { metric: EXAMPLE, us: EXAMPLE };
 
@@ -62,7 +56,7 @@ export function LoanCalculator() {
     initialUnits: NO_UNITS,
     bindings: NO_UNITS,
     unitsForSystem: noUnits,
-    initialValues: INITIAL,
+    initialValues: LOAN_START,
   });
   const f = useFormatters();
   const t = useT();

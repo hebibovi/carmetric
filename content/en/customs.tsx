@@ -1,19 +1,19 @@
-import { calculateCustoms } from "@/lib/calculations/customs";
+import { calculateCustoms, type CustomsInput } from "@/lib/calculations/customs";
 import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
 import type { CalculatorContent } from "../types";
 import { amt, must } from "../format";
 
-export const ex = must(
-  calculateCustoms({
-    carPrice: 12000,
-    shipping: 1500,
-    priceCurrency: "USD",
-    engineCc: 2000,
-    fuel: "petrol",
-    age: "from4To7",
-    freeTradeOrigin: false,
-  }),
-);
+export const exInput: CustomsInput = {
+  carPrice: 12000,
+  shipping: 1500,
+  priceCurrency: "USD",
+  engineCc: 2000,
+  fuel: "petrol",
+  age: "from4To7",
+  freeTradeOrigin: false,
+};
+
+export const ex = must(calculateCustoms(exInput));
 const { dutyUsdPerCc: duty, excise, utilisationFee } = CUSTOMS_AZ;
 const azn = (n: number) => `₼${amt(n)}`;
 

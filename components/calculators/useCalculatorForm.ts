@@ -42,6 +42,7 @@ function convertValue(dimension: UnitDimension, value: number, from: string, to:
 /** Fields without a unit binding whose values are always far below a thousand. */
 const SMALL_FIELDS: ReadonlySet<string> = new Set([
   "apr",
+  "downPercent",
   "pricePerKWh",
   "electricityPrice",
   "electricConsumption",

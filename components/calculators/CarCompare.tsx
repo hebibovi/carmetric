@@ -38,12 +38,15 @@ const kindOf = (v: Vehicle) =>
 export function CarCompare({
   first,
   mix,
+  monthly,
   distance,
   distanceUnit,
 }: {
   /** `price` is per litre or kWh, `consumption` per 100 km. */
   first: { vehicle: Vehicle; cost: number; price: number; consumption: number };
   mix: DrivingMix;
+  /** The distance is driven every month. */
+  monthly: boolean;
   distance: number | undefined;
   distanceUnit: DistanceUnit;
 }) {
@@ -187,11 +190,16 @@ export function CarCompare({
               <>
                 <p className="text-[1.125rem] font-bold text-ink">
                   {difference < 0.005
-                    ? t("Both cost the same on this trip.")
-                    : t("{car} costs {amount} less on this trip.", {
-                        car: vehicleName(cheaper.vehicle),
-                        amount: f.money(difference),
-                      })}
+                    ? t(monthly ? "Both cost the same." : "Both cost the same on this trip.")
+                    : t(
+                        monthly
+                          ? "{car} costs {amount} less a month."
+                          : "{car} costs {amount} less on this trip.",
+                        {
+                          car: vehicleName(cheaper.vehicle),
+                          amount: f.money(difference),
+                        },
+                      )}
                 </p>
                 <ul className="mt-4 flex flex-col gap-4">
                   {rows.map((row, i) => (

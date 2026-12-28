@@ -18,6 +18,8 @@ import { CalculatorShell } from "./CalculatorShell";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
 import { useLang, useT } from "@/lib/i18n/client";
+import { useKeptState } from "@/lib/storage/kept";
+import { parseStrictNumber } from "@/lib/validation/parse";
 import { duration, monthCount } from "@/lib/i18n/duration";
 import type { MsgKey } from "@/lib/i18n/translate";
 import { hasNonRequiredErrors, lines, missingFields } from "./shared";
@@ -40,6 +42,7 @@ const NO_UNITS = {};
 const noUnits = () => NO_UNITS;
 
 /** What the sliders cover; other numbers can be typed. */
+const DOWN_PAYMENT_RANGE = { min: 0, max: 50, step: 1 };
 const TERM_RANGE = { min: 3, max: 59, step: 1 };
 const APR_RANGE = { min: 10.9, max: 42.2, step: 0.1 };
 /** Where the sliders start. */
@@ -65,6 +68,17 @@ export function LoanCalculator() {
   const t = useT();
   const lang = useLang();
   const { numbers } = form;
+  /** Per cent set with the slider. The amount then follows the price; a typed amount stays. */
+  const [downShare, setDownShare] = useKeptState<number | null>("loan.downShare", null);
+  const { vehiclePrice, downPayment } = numbers;
+  const downPercent =
+    downShare ??
+    (vehiclePrice && downPayment !== undefined ? (downPayment / vehiclePrice) * 100 : undefined);
+  const percent = (n: number) => `${f.num(n, 1)} %`;
+  const putDown = (share: number, price: number | undefined) =>
+    price === undefined
+      ? form.setValue("downPayment", "")
+      : form.fill("downPayment", (price * share) / 100, 0);
 
   const outcome = useMemo(
     () =>
@@ -143,8 +157,14 @@ export function LoanCalculator() {
       calculator="loan"
       title={t("Auto loan")}
       note={form.note}
-      onReset={form.reset}
-      onLoadExample={() => form.load(EXAMPLES)}
+      onReset={() => {
+        form.reset();
+        setDownShare(null);
+      }}
+      onLoadExample={() => {
+        form.load(EXAMPLES);
+        setDownShare(null);
+      }}
       copyText={copyText}
       sheet={sheet}
       headline={
@@ -156,13 +176,38 @@ export function LoanCalculator() {
       form={
         <>
           <CalculatorFormSection title={t("Price and what you put down")}>
-            <NumberField
-              label={t("Vehicle price")}
-              required
-              {...money}
-              {...field("vehiclePrice")}
+            <div className="sm:col-span-2">
+              <NumberField
+                label={t("Vehicle price")}
+                required
+                {...money}
+                {...field("vehiclePrice")}
+                onChange={(raw) => {
+                  form.setValue("vehiclePrice", raw);
+                  const price = parseStrictNumber(raw, lang !== "en");
+                  if (downShare !== null)
+                    putDown(downShare, price.kind === "number" ? price.value : undefined);
+                }}
+              />
+            </div>
+            <SliderField
+              label={t("Down payment")}
+              unit={f.symbol}
+              optional
+              {...field("downPayment")}
+              onChange={(raw) => {
+                setDownShare(null);
+                form.setValue("downPayment", raw);
+              }}
+              number={downPercent}
+              onSlide={(share) => {
+                setDownShare(share);
+                putDown(share, vehiclePrice);
+              }}
+              {...DOWN_PAYMENT_RANGE}
+              format={percent}
+              detail={downPercent === undefined ? undefined : percent(downPercent)}
             />
-            <NumberField label={t("Down payment")} {...money} {...field("downPayment")} />
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Loan terms")}>
             <SliderField

@@ -487,3 +487,77 @@ test("a result is shared through WhatsApp where the browser has no share menu", 
   expect(url.searchParams.get("text")).toMatch(/28,57\s₼/);
   expect(url.searchParams.get("text")).toContain("/az");
 });
+
+test("customs: a chosen car fills in the fuel, the age and the engine size", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-28"));
+  await page.goto("/az/customs-calculator");
+  await page.getByText("Avtomobili siyahıdan seçin").click();
+  const engine = page.getByLabel("Mühərrikin həcmi", { exact: true });
+  const fuel = (name: string) => page.getByRole("radio", { name });
+  await pick(page.getByLabel("Marka"), "Volkswagen");
+  await pick(page.getByLabel("Model"), "Jetta");
+  await page.getByLabel("İl", { exact: true }).selectOption("2014");
+  const variants = page.getByLabel("Mühərrik", { exact: true });
+  const diesel = (await variants.locator("option").allTextContents()).find((o) => /dizel/.test(o));
+  await variants.selectOption({ label: diesel });
+  await expect(engine).toHaveValue("2000");
+  await expect(fuel("Dizel")).toBeChecked();
+  await expect(page.getByLabel("Yaşı")).toHaveValue("over7");
+  await expect(page.getByText("Modelə görə, yuvarlaq rəqəmdir.")).toBeVisible();
+  await engine.fill("1968");
+  await expect(page.getByText("Modelə görə, yuvarlaq rəqəmdir.")).toHaveCount(0);
+  // An electric car has no engine size; one that is unknown is asked for, not left over.
+  await pick(page.getByLabel("Marka"), "BYD");
+  await pick(page.getByLabel("Model"), "Dolphin");
+  await expect(fuel("Elektrik")).toBeChecked();
+  await expect(engine).toHaveCount(0);
+  await pick(page.getByLabel("Marka"), "Changan");
+  await pick(page.getByLabel("Model"), "UNI-S");
+  await variants.selectOption("benzin");
+  await expect(engine).toHaveValue("");
+  await expect(page.getByText("Bu mühərrikin həcmi bizdə yoxdur.")).toBeVisible();
+  await page.getByRole("button", { name: "Sıfırla" }).click();
+  await expect(page.getByLabel("Marka")).toHaveValue("");
+});
+
+test("loan: the down payment slider follows the price until an amount is typed", async ({
+  page,
+}) => {
+  await page.goto("/az/auto-loan-calculator");
+  const price = page.getByLabel("Avtomobilin satış qiyməti");
+  const down = page.getByLabel("İlkin ödəniş", { exact: true });
+  const slider = page.getByLabel("İlkin ödəniş, sürüşdürmə");
+  await slider.fill("20");
+  await expect(down).toHaveValue("");
+  await price.fill("30000");
+  await expect(down).toHaveValue("6.000");
+  await price.fill("40000");
+  await expect(down).toHaveValue("8.000");
+  await down.fill("10000");
+  await expect(slider).toHaveValue("25");
+  await price.fill("50000");
+  await expect(down).toHaveValue("10.000");
+  await expect(slider).toHaveValue("20");
+  await page.getByRole("button", { name: "Sıfırla" }).click();
+  await expect(down).toHaveValue("");
+  await expect(slider).toHaveValue("0");
+});
+
+test("the home page shows the cost of a month and a year", async ({ page }) => {
+  await page.goto("/az");
+  await expect(page.getByText("28,57 ₼").first()).toBeVisible();
+  await page.getByText("Hər ay", { exact: true }).click();
+  const distance = page.getByLabel("Aylıq məsafə", { exact: true });
+  await expect(distance).toHaveValue("1.000");
+  // 1000 km × 6.9 L × 1.15 = 79.35 a month.
+  await expect(page.getByText("Aylıq yanacaq xərci, Toyota Camry 2020")).toBeVisible();
+  await expect(page.getByText("79,35 ₼").first()).toBeVisible();
+  await expect(page.getByTestId("estimate-year")).toHaveText("952,20 ₼");
+  await expect(page.getByLabel("Qayıdışı da hesabla")).toHaveCount(0);
+  await distance.fill("2000");
+  await expect(page.getByTestId("estimate-year")).toHaveText("1.904,40 ₼");
+  // A road is one trip.
+  await page.getByRole("button", { name: /^Quba/ }).click();
+  await expect(page.getByLabel("Məsafə", { exact: true })).toHaveValue("170");
+  await expect(page.getByTestId("estimate-year")).toHaveCount(0);
+});

@@ -19,6 +19,15 @@ export interface CustomsInput {
   freeTradeOrigin: boolean;
 }
 
+/** Age group of a car of this model year, taken as built in the middle of it. */
+export function ageOfModelYear(year: number, today = new Date()): CarAge {
+  const age = today.getFullYear() + today.getMonth() / 12 - (year + 0.5);
+  if (age <= 1) return "upTo1";
+  if (age <= 3) return "from1To3";
+  if (age <= 4) return "from3To4";
+  return age <= 7 ? "from4To7" : "over7";
+}
+
 export type CustomsField = "carPrice" | "shipping" | "engineCc";
 
 const LITRES_ENTERED = "Enter the capacity in cm³, not litres: a 2.0 L engine is about 2000 cm³.";

@@ -19,6 +19,20 @@ export const ru: Dictionary = {
   "Second car": "Вторая машина",
   "Both cost the same on this trip.": "На этой поездке обе обойдутся одинаково.",
   "{car} costs {amount} less on this trip.": "{car} обойдётся на {amount} дешевле на этой поездке.",
+  "Choose the car from the list": "Выберите машину из списка",
+  "From the model, rounded. Check it and the age in the car’s documents.":
+    "По модели, округлённо. Проверьте объём и возраст по документам.",
+  "We do not know this engine’s size. See the car’s documents.":
+    "Объём этого двигателя нам неизвестен. Посмотрите в документах.",
+  "Calculate for": "Что посчитать",
+  "One trip": "Одна поездка",
+  "Every month": "Каждый месяц",
+  "Distance per month": "Пробег в месяц",
+  "Monthly fuel cost": "Топливо в месяц",
+  "Monthly electricity cost": "Электричество в месяц",
+  "Per year": "В год",
+  "Both cost the same.": "Обе обойдутся одинаково.",
+  "{car} costs {amount} less a month.": "{car} обойдётся на {amount} в месяц дешевле.",
   "Try again": "Попробовать ещё раз",
   "Home page": "Главная",
   "CarMetric – Know What Your Car Really Costs":

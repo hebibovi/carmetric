@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import {
+  ageOfModelYear,
   calculateCustoms,
   type CarAge,
   type CustomsField,
@@ -30,6 +31,7 @@ import {
   StatGrid,
   WarningList,
 } from "@/components/results/results";
+import { engineCcOf, type Vehicle } from "@/lib/vehicles/catalog";
 import { CalculatorShell } from "./CalculatorShell";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
@@ -37,6 +39,7 @@ import { useT } from "@/lib/i18n/client";
 import { inline } from "@/lib/i18n/markdown";
 import { useKeptState } from "@/lib/storage/kept";
 import type { MsgKey } from "@/lib/i18n/translate";
+import { LookupBox, useLookupReset, VehiclePicker } from "./VehiclePicker";
 import { hasNonRequiredErrors, lines, missingFields } from "./shared";
 
 const FIELDS = ["carPrice", "shipping", "engineCc"] as const satisfies readonly CustomsField[];
@@ -84,6 +87,9 @@ export function CustomsCalculator() {
   const [fuel, setFuel] = useKeptState<CustomsFuel>("customs.fuel", "petrol");
   const [age, setAge] = useKeptState<CarAge>("customs.age", "from4To7");
   const [freeTradeOrigin, setFreeTradeOrigin] = useKeptState("customs.freeTrade", false);
+  /** Whether the engine size was taken from the chosen car, or that car had none. */
+  const [fromCar, setFromCar] = useKeptState<"no" | "filled" | "unknown">("customs.fromCar", "no");
+  const lookup = useLookupReset("customs.car");
   const priceSymbol = CURRENCY_OPTIONS.find((o) => o.value === priceCurrency)!.label;
   const f = useFormatters();
   const t = useT();
@@ -114,7 +120,17 @@ export function CustomsCalculator() {
     error: errors[name],
     warning: warnings[name],
   });
+  function takeCar(car: Vehicle | null) {
+    if (!car) return setFromCar("no");
+    setFuel(car.fuel === "premium" ? "petrol" : car.fuel);
+    if (car.year) setAge(ageOfModelYear(Number(car.year)));
+    const cc = car.fuel === "electric" ? undefined : engineCcOf(car.label);
+    form.setValue("engineCc", cc === undefined ? "" : String(cc));
+    setFromCar(cc !== undefined ? "filled" : car.fuel === "electric" ? "no" : "unknown");
+  }
   function resetChoices() {
+    lookup.clear();
+    setFromCar("no");
     setPriceCurrency("USD");
     setFuel("petrol");
     setAge("from4To7");
@@ -213,6 +229,9 @@ export function CustomsCalculator() {
       form={
         <>
           <CalculatorFormSection title={t("The car")}>
+            <LookupBox title={t("Choose the car from the list")}>
+              <VehiclePicker key={lookup.key} id="customs.car" hideSource onSelect={takeCar} />
+            </LookupBox>
             <div className="sm:col-span-2">
               <SegmentedUnitControl
                 legend={t("Fuel type")}
@@ -233,6 +252,17 @@ export function CustomsCalculator() {
                 required
                 ungrouped
                 {...field("engineCc")}
+                onChange={(v) => {
+                  setFromCar("no");
+                  form.setValue("engineCc", v);
+                }}
+                hint={
+                  fromCar === "filled"
+                    ? t("From the model, rounded. Check it and the age in the car’s documents.")
+                    : fromCar === "unknown"
+                      ? t("We do not know this engine’s size. See the car’s documents.")
+                      : undefined
+                }
                 suffix={<UnitText>{t("cm³")}</UnitText>}
               />
             )}

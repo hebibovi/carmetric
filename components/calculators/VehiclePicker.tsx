@@ -3,7 +3,7 @@
 import { useT } from "@/lib/i18n/client";
 import type { MsgKey, Translate } from "@/lib/i18n/translate";
 import { forget, recall, remember, useKeptState } from "@/lib/storage/kept";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { SelectField } from "@/components/forms/fields";
 import { SearchSelect } from "@/components/forms/SearchSelect";
 import {
@@ -95,6 +95,7 @@ export function VehiclePicker({
   kind = "any",
   example,
   wide,
+  hideSource,
 }: {
   /** Name under which the chosen car is kept while visiting other pages. */
   id: string;
@@ -104,6 +105,8 @@ export function VehiclePicker({
   example?: ExampleCar;
   /** Four fields in a row on large screens; the caller shows <CatalogNote />. */
   wide?: boolean;
+  /** For uses that do not take the consumption. */
+  hideSource?: boolean;
 }) {
   const t = useT();
   const [before] = useState(() => recall<PickedCar>(id));
@@ -274,7 +277,7 @@ export function VehiclePicker({
           </span>
         )}
       </div>
-      {!wide && (
+      {!wide && !hideSource && (
         <div className="col-span-full">
           <CatalogNote source={source} />
         </div>
@@ -309,22 +312,12 @@ export function useLookupReset(id: string) {
   };
 }
 
-/** Collapsed helper that fills a calculator's consumption field from a chosen car. */
-export function VehicleLookup({
-  id,
-  kind,
-  onSelect,
-}: {
-  id: string;
-  kind: "fuel" | "electric";
-  onSelect: (vehicle: Vehicle) => void;
-}) {
-  const t = useT();
-  const [unknown, setUnknown] = useKeptState(`${id}.unknown`, false);
+/** Collapsed box in a form with a car picker inside. */
+export function LookupBox({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group rounded-[var(--radius-control)] border border-control sm:col-span-2">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
-        {t("Don’t know your consumption? Find your car")}
+        {title}
         <svg
           width="12"
           height="8"
@@ -342,19 +335,36 @@ export function VehicleLookup({
           />
         </svg>
       </summary>
-      <div className="border-t border-line p-4">
-        <VehiclePicker
-          id={id}
-          kind={kind}
-          onSelect={(v) => {
-            setUnknown(v !== null && v.consumption.combined === undefined);
-            if (v) onSelect(v);
-          }}
-        />
-        <p role="status" className="mt-3 text-sm text-ink empty:hidden">
-          {unknown && t("We have no figure for this car. Enter the consumption below.")}
-        </p>
-      </div>
+      <div className="border-t border-line p-4">{children}</div>
     </details>
+  );
+}
+
+/** Collapsed helper that fills a calculator's consumption field from a chosen car. */
+export function VehicleLookup({
+  id,
+  kind,
+  onSelect,
+}: {
+  id: string;
+  kind: "fuel" | "electric";
+  onSelect: (vehicle: Vehicle) => void;
+}) {
+  const t = useT();
+  const [unknown, setUnknown] = useKeptState(`${id}.unknown`, false);
+  return (
+    <LookupBox title={t("Don’t know your consumption? Find your car")}>
+      <VehiclePicker
+        id={id}
+        kind={kind}
+        onSelect={(v) => {
+          setUnknown(v !== null && v.consumption.combined === undefined);
+          if (v) onSelect(v);
+        }}
+      />
+      <p role="status" className="mt-3 text-sm text-ink empty:hidden">
+        {unknown && t("We have no figure for this car. Enter the consumption below.")}
+      </p>
+    </LookupBox>
   );
 }

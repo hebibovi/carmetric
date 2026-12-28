@@ -1,13 +1,21 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  ageOfModelYear,
   calculateCustoms,
   clearanceFeeFor,
   type CustomsInput,
   exciseForEngine,
 } from "@/lib/calculations/customs";
 import { calculateVehicleTrip } from "@/lib/calculations/vehicle";
-import { ALL_YEARS, type MakeCatalog, MAKES, variantsOf, yearsOf } from "@/lib/vehicles/catalog";
+import {
+  ALL_YEARS,
+  engineCcOf,
+  type MakeCatalog,
+  MAKES,
+  variantsOf,
+  yearsOf,
+} from "@/lib/vehicles/catalog";
 
 const base: CustomsInput = {
   carPrice: 12000,
@@ -217,5 +225,18 @@ describe("car list", () => {
     );
     expect(names.length).toBeGreaterThan(1000);
     expect(names.filter((n) => /\d\d ?in(ch)?\b|\bwheels?\b|\btires?\b/i.test(n))).toEqual([]);
+  });
+});
+
+describe("taking a car into the customs form", () => {
+  it("reads the engine size from the label", () => {
+    expect(engineCcOf("2.0 L, 4 cyl, turbo")).toBe(2000);
+    expect(engineCcOf("1.5 L, 4 cyl, plug-in hybrid")).toBe(1500);
+    expect(engineCcOf("petrol")).toBeUndefined();
+  });
+  it("puts a model year in its age group", () => {
+    const today = new Date(2026, 11, 28);
+    const groups = [2027, 2026, 2024, 2023, 2020, 2019].map((y) => ageOfModelYear(y, today));
+    expect(groups).toEqual(["upTo1", "upTo1", "from1To3", "from3To4", "from4To7", "over7"]);
   });
 });

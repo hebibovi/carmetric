@@ -56,6 +56,12 @@ export function yearsOf(catalog: MakeCatalog, model: string): string[] {
   return Object.keys(catalog[model] ?? {}).sort((a, b) => order(b) - order(a));
 }
 
+/** Engine size from a label such as "2.0 L, 4 cyl, turbo". Makers round it: 2.0 L is often 1998 cm³. */
+export function engineCcOf(label: string): number | undefined {
+  const litres = /^(\d+(?:\.\d+)?) L\b/.exec(label)?.[1];
+  return litres === undefined ? undefined : Math.round(Number(litres) * 1000);
+}
+
 export function vehicleName(v: Vehicle): string {
   return `${v.make} ${v.model} ${v.year}`.trim();
 }

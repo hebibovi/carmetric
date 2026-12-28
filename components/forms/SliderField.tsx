@@ -1,7 +1,8 @@
 "use client";
 
-import { type CSSProperties, useId } from "react";
-import { useT } from "@/lib/i18n/client";
+import { type CSSProperties, useId, useLayoutEffect, useRef, useState } from "react";
+import { groupDigits } from "@/lib/formatting/format";
+import { useNumberLocale, useT } from "@/lib/i18n/client";
 import { InputError, InputWarning } from "./InputError";
 
 /** A slider with its value above it on the right, where an exact number can be typed too. */
@@ -20,6 +21,8 @@ export function SliderField({
   step,
   format,
   integer,
+  optional,
+  detail,
 }: {
   label: string;
   unit: string;
@@ -28,7 +31,7 @@ export function SliderField({
   onBlur?: () => void;
   error?: string;
   warning?: string;
-  /** The value as a number; undefined while it is empty or cannot be read. */
+  /** Where the handle stands; undefined while the value is empty or cannot be read. */
   number: number | undefined;
   onSlide: (value: number) => void;
   /** The slider's ends. A typed number may lie outside them. */
@@ -38,9 +41,20 @@ export function SliderField({
   /** A number with its unit, for the ends and for screen readers. */
   format: (value: number) => string;
   integer?: boolean;
+  optional?: boolean;
+  /** Shown between the ends, e.g. the share that an amount makes. */
+  detail?: string;
 }) {
   const t = useT();
   const id = useId();
+  const locale = useNumberLocale();
+  const [editing, setEditing] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  // Focus takes the separators out, which undoes the selection.
+  useLayoutEffect(() => {
+    if (editing) input.current?.select();
+  }, [editing]);
+  const text = editing ? value : groupDigits(value, locale);
   const shown = Math.min(max, Math.max(min, number ?? min));
   const message = error ?? warning;
   return (
@@ -57,20 +71,24 @@ export function SliderField({
           }`}
         >
           <input
+            ref={input}
             id={id}
             type="text"
             inputMode={integer ? "numeric" : "decimal"}
             autoComplete="off"
-            value={value}
+            value={text}
             placeholder="—"
-            aria-required
+            aria-required={!optional || undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={message ? `${id}-message` : undefined}
             onChange={(e) => onChange(e.target.value)}
-            onFocus={(e) => e.target.select()}
+            onFocus={() => setEditing(true)}
             onClick={(e) => e.currentTarget.select()}
-            onBlur={onBlur}
-            style={{ width: `${Math.min(8, Math.max(1, value.length)) + 0.1}ch` }}
+            onBlur={() => {
+              setEditing(false);
+              onBlur?.();
+            }}
+            style={{ width: `${Math.min(11, Math.max(1, text.length)) + 0.1}ch` }}
             className="tabular h-full bg-transparent text-right outline-none"
           />
           <span className="whitespace-nowrap">{unit}</span>
@@ -90,6 +108,7 @@ export function SliderField({
       />
       <div aria-hidden="true" className="tabular flex justify-between text-muted">
         <span>{format(min)}</span>
+        {detail && <span className="font-semibold text-ink">{detail}</span>}
         <span>{format(max)}</span>
       </div>
       {message && (

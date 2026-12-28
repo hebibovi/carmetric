@@ -4,7 +4,7 @@ import { LocaleLink, useT } from "@/lib/i18n/client";
 import { useKeptState } from "@/lib/storage/kept";
 import type { MsgKey } from "@/lib/i18n/translate";
 import { useMemo, useRef } from "react";
-import { calculateVehicleTrip, type VehicleTripField } from "@/lib/calculations/vehicle";
+import { calculateVehicleTrip } from "@/lib/calculations/vehicle";
 import {
   convertDistance,
   fromLitres,
@@ -26,7 +26,7 @@ import {
 import { ResultBar } from "@/components/results/ResultBar";
 import { ExcelButton, ShareButton, WarningList } from "@/components/results/results";
 import { CarCompare } from "./CarCompare";
-import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
+import { useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
@@ -35,6 +35,7 @@ import { CatalogNote, variantLabel, VehiclePicker } from "./VehiclePicker";
 
 const FIELDS = [
   "distance",
+  "monthlyDistance",
   "fuelPrice",
   "electricityPrice",
   "consumption",
@@ -45,7 +46,7 @@ const unitsForSystem = (system: "metric" | "us") => {
   return { distance: d.distance, priceVolume: d.volume, consumption: d.consumption };
 };
 const BINDINGS = {
-  distance: { dimension: "distance", fields: ["distance"] },
+  distance: { dimension: "distance", fields: ["distance", "monthlyDistance"] },
   priceVolume: { dimension: "pricePerVolume", fields: ["fuelPrice"] },
   consumption: { dimension: "consumption", fields: ["consumption"] },
 } as const;
@@ -55,7 +56,12 @@ const MIX_OPTIONS: { value: DrivingMix; label: MsgKey }[] = [
   { value: "highway", label: "Highway" },
 ];
 
-const INITIAL = { distance: "360" };
+const PERIOD_OPTIONS: { value: "trip" | "month"; label: MsgKey }[] = [
+  { value: "trip", label: "One trip" },
+  { value: "month", label: "Every month" },
+];
+
+const INITIAL = { distance: "360", monthlyDistance: "1000" };
 const EXAMPLE_CAR = {
   make: "toyota",
   model: "Camry",
@@ -76,6 +82,8 @@ export function CarEstimate() {
   const [vehicle, setVehicle] = useKeptState<Vehicle | null>("home.vehicle", null);
   const [mix, setMix] = useKeptState<DrivingMix>("home.mix", "combined");
   const [back, setBack] = useKeptState("home.back", false);
+  const [period, setPeriod] = useKeptState<"trip" | "month">("home.period", "trip");
+  const monthly = period === "month";
   const resultRef = useRef<HTMLDivElement>(null);
   const f = useFormatters();
   const t = useT();
@@ -95,7 +103,10 @@ export function CarEstimate() {
     if (v && v.fuel !== "electric") fuelPrice.followCar(v.fuel === "diesel");
   };
 
-  const distance = numbers.distance === undefined ? undefined : numbers.distance * (back ? 2 : 1);
+  const distanceField = monthly ? "monthlyDistance" : "distance";
+  const typedDistance = numbers[distanceField];
+  const distance =
+    typedDistance === undefined ? undefined : typedDistance * (back && !monthly ? 2 : 1);
   const outcome = useMemo(
     () =>
       calculateVehicleTrip({
@@ -130,7 +141,12 @@ export function CarEstimate() {
       vol,
     ],
   );
-  const { errors } = fieldMessages<VehicleTripField, unknown>(form, outcome, t);
+  const distanceIssue = outcome.ok ? undefined : outcome.errors.find((e) => e.field === "distance");
+  const distanceError =
+    form.parseErrors[distanceField] ??
+    (distanceIssue && (typedDistance !== undefined || form.touched[distanceField])
+      ? t(distanceIssue.text)
+      : undefined);
   const priceIssue = outcome.ok ? undefined : outcome.errors.find((e) => e.field === "energyPrice");
   const priceError = form.parseErrors[priceField] ?? (priceIssue && t(priceIssue.text));
   const consumptionIssue = outcome.ok
@@ -143,7 +159,7 @@ export function CarEstimate() {
       : undefined);
   const r =
     outcome.ok &&
-    !form.parseErrors.distance &&
+    !form.parseErrors[distanceField] &&
     !form.parseErrors[priceField] &&
     !(askConsumption && form.parseErrors[consumptionField])
       ? outcome.result
@@ -159,8 +175,26 @@ export function CarEstimate() {
     : "";
   const consumptionUnit = unitDefaultsFor(units.distance === "mi" ? "us" : "metric").consumption;
 
+  const distanceLabel = t(monthly ? "Distance per month" : "Distance");
+  const costLabel = t(
+    r?.electric
+      ? monthly
+        ? "Monthly electricity cost"
+        : "Electricity cost"
+      : monthly
+        ? "Monthly fuel cost"
+        : "Fuel cost",
+  );
+
   const facts = r && [
-    { label: t(r.electric ? "Electricity" : "Fuel"), value: used, testId: "estimate-used" },
+    ...(monthly && r.cost !== undefined
+      ? [{ label: t("Per year"), value: f.money(r.cost * 12), testId: "estimate-year" }]
+      : []),
+    {
+      label: t(r.electric ? "Electricity" : "Fuel"),
+      value: used,
+      testId: "estimate-used",
+    },
     {
       label: t("Cost per 100 {unit}", { unit: t("km") }),
       value: r.costPer100Km === undefined ? "—" : f.money(r.costPer100Km),
@@ -177,9 +211,10 @@ export function CarEstimate() {
     r && vehicle && r.cost !== undefined
       ? lines(
           vehicleName(vehicle),
-          `${t("Distance")}: ${f.num(distance ?? 0, 0)} ${t(units.distance)}`,
+          `${distanceLabel}: ${f.num(distance ?? 0, 0)} ${t(units.distance)}`,
           `${t(r.electric ? "Electricity" : "Fuel")}: ${used}`,
-          `${t(r.electric ? "Electricity cost" : "Fuel cost")}: ${f.money(r.cost)}`,
+          `${costLabel}: ${f.money(r.cost)}`,
+          monthly && `${t("Per year")}: ${f.money(r.cost * 12)}`,
         )
       : null;
 
@@ -193,7 +228,7 @@ export function CarEstimate() {
             ? [
                 { label: t("Car"), value: vehicleName(vehicle) },
                 { label: t("Engine"), value: variantLabel(vehicle.label, t) },
-                { label: t("Distance"), value: distance ?? 0, unit: t(units.distance) },
+                { label: distanceLabel, value: distance ?? 0, unit: t(units.distance) },
                 {
                   label: t("Consumption"),
                   value: r.electric
@@ -220,7 +255,8 @@ export function CarEstimate() {
               ...(r.cost === undefined || r.costPer100Km === undefined
                 ? []
                 : [
-                    f.moneyRow(t(r.electric ? "Electricity cost" : "Fuel cost"), r.cost),
+                    f.moneyRow(costLabel, r.cost),
+                    ...(monthly ? [f.moneyRow(t("Per year"), r.cost * 12)] : []),
                     f.moneyRow(t("Cost per 100 {unit}", { unit: t("km") }), r.costPer100Km),
                   ]),
               {
@@ -250,14 +286,22 @@ export function CarEstimate() {
           noValidate
         >
           <VehiclePicker id="home.car" wide example={EXAMPLE_CAR} onSelect={selectVehicle} />
+          <SegmentedUnitControl
+            legend={t("Calculate for")}
+            hideLegend
+            value={period}
+            options={t.options(PERIOD_OPTIONS)}
+            onChange={setPeriod}
+          />
           <div className="field-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <NumberField
-              label={t("Distance")}
+              key={distanceField}
+              label={distanceLabel}
               required
-              value={form.values.distance}
-              onChange={(v) => form.setValue("distance", v)}
-              onBlur={() => form.touch("distance")}
-              error={errors.distance}
+              value={form.values[distanceField]}
+              onChange={(v) => form.setValue(distanceField, v)}
+              onBlur={() => form.touch(distanceField)}
+              error={distanceError}
               suffix={
                 <InlineUnitSelect
                   label={t("Distance unit")}
@@ -328,15 +372,13 @@ export function CarEstimate() {
               </div>
             )}
           </div>
-          <CheckboxField label={t("Include the way back")} checked={back} onChange={setBack} />
+          {!monthly && (
+            <CheckboxField label={t("Include the way back")} checked={back} onChange={setBack} />
+          )}
         </form>
 
         {r?.cost !== undefined && (
-          <ResultBar
-            label={t(r.electric ? "Electricity cost" : "Fuel cost")}
-            value={f.money(r.cost)}
-            target={resultRef}
-          />
+          <ResultBar label={costLabel} value={f.money(r.cost)} target={resultRef} />
         )}
         <div
           ref={resultRef}
@@ -349,7 +391,7 @@ export function CarEstimate() {
               <div className="flex flex-wrap items-end gap-x-14 gap-y-5">
                 <div>
                   <p className="text-muted">
-                    {t(r.electric ? "Electricity cost" : "Fuel cost")}, {vehicleName(vehicle)}
+                    {costLabel}, {vehicleName(vehicle)}
                   </p>
                   <p className="tabular text-[2.625rem] leading-tight font-bold text-accent-text">
                     {r.cost === undefined ? t("Add a price") : f.money(r.cost)}
@@ -408,6 +450,7 @@ export function CarEstimate() {
               consumption: r.consumption,
             }}
             mix={mix}
+            monthly={monthly}
             distance={distance}
             distanceUnit={units.distance}
           />
@@ -433,14 +476,15 @@ export function CarEstimate() {
         <p className="mt-1 text-muted">{t("Distances are approximate")}</p>
         <ul className="mt-3 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {ROADS_FROM_BAKU.map(({ town, km }) => {
-            const way = km * (back ? 2 : 1);
+            const way = km * (back && !monthly ? 2 : 1);
             return (
               <li key={town} className="border-b border-line-strong">
                 <button
                   type="button"
-                  onClick={() =>
-                    form.fill("distance", convertDistance(km, "km", units.distance), 0)
-                  }
+                  onClick={() => {
+                    setPeriod("trip");
+                    form.fill("distance", convertDistance(km, "km", units.distance), 0);
+                  }}
                   className="flex min-h-13 w-full cursor-pointer items-baseline gap-3 py-3 text-left hover:text-accent-text"
                 >
                   <span className="font-semibold">{t(town)}</span>

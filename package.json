@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:pages": "NEXT_PUBLIC_BASE_PATH=/roadsum NEXT_PUBLIC_SITE_URL=https://hebibovi.github.io/roadsum next build"
+    "release": "bash scripts/publish.sh"
   },
   "dependencies": {
     "next": "16.5.3",

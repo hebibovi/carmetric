@@ -1,4 +1,6 @@
-name: Deploy to GitHub Pages
+# Checks every change. The site itself is served from hebibovi.github.io (scripts/publish.sh);
+# the address of this repository only leads there.
+name: Check and redirect
 
 on:
   push:
@@ -34,15 +36,13 @@ jobs:
           npm test
 
       - name: Configure Pages
-        id: pages
         uses: actions/configure-pages@v5
 
       - name: Build static site
         run: npm run build
-        env:
-          # e.g. "/roadsum" for https://<user>.github.io/roadsum (empty for a custom domain)
-          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - name: Lead old links to the new address
+        run: node scripts/redirects.mjs
 
       - name: Disable Jekyll processing
         run: touch out/.nojekyll

@@ -33,17 +33,17 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-| Script                | What it does                                                 |
-| --------------------- | ------------------------------------------------------------ |
-| `npm run dev`         | Development server                                           |
-| `npm run build`       | Static export to `out/` (plain HTML/CSS/JS, no server)       |
-| `npm start`           | Serve the static export in `out/` locally                    |
-| `npm run build:pages` | Build for `https://hebibovi.github.io/roadsum/` (base path)  |
-| `npm run lint`        | ESLint (Next.js core-web-vitals + TypeScript rules)          |
-| `npm run typecheck`   | `tsc --noEmit` in strict mode                                |
-| `npm test`            | Vitest unit + component tests                                |
-| `npm run test:e2e`    | Playwright E2E + axe accessibility tests (run `build` first) |
-| `npm run format`      | Prettier write (`format:check` to verify only)               |
+| Script              | What it does                                                 |
+| ------------------- | ------------------------------------------------------------ |
+| `npm run dev`       | Development server                                           |
+| `npm run build`     | Static export to `out/` (plain HTML/CSS/JS, no server)       |
+| `npm start`         | Serve the static export in `out/` locally                    |
+| `npm run release`   | Build for `/roadsum/` into a clone of `hebibovi.github.io`   |
+| `npm run lint`      | ESLint (Next.js core-web-vitals + TypeScript rules)          |
+| `npm run typecheck` | `tsc --noEmit` in strict mode                                |
+| `npm test`          | Vitest unit + component tests                                |
+| `npm run test:e2e`  | Playwright E2E + axe accessibility tests (run `build` first) |
+| `npm run format`    | Prettier write (`format:check` to verify only)               |
 
 First-time Playwright setup on a new machine: `npx playwright install chromium`.
 
@@ -144,33 +144,23 @@ shows the pictures, and `lib/scene.ts` passes the result from a calculator to it
 - No Content Security Policy is set yet; add one only after testing it against Next.js and the
   hosting setup.
 
-## Deploying to GitHub Pages
+## Deploying
 
 The site is a static export (`output: "export"` in `next.config.ts`), so it needs no server.
-`.github/workflows/deploy.yml` runs lint, typecheck and unit tests, builds the site and
-publishes `out/` to GitHub Pages on every push to `main`.
+It is served at **https://ismayilhabibov.com/roadsum/** from the `roadsum/` folder of the
+[`hebibovi/hebibovi.github.io`](https://github.com/hebibovi/hebibovi.github.io) repository.
 
-One-time setup in the GitHub repository:
+To release a change:
 
-1. Pages on a **private** repository needs a paid GitHub plan; on a free plan make the
-   repository public (**Settings → General → Danger Zone → Change visibility**).
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. Push to `main` (or run the workflow from the **Actions** tab). The site appears at
-   `https://hebibovi.github.io/roadsum/`.
+1. Push it to `main` here. `.github/workflows/deploy.yml` runs lint, typecheck, unit tests and a build.
+2. With a clone of `hebibovi.github.io` next to this one, run `npm run release`. It builds the site
+   for `/roadsum` and replaces that folder.
+3. Commit and push `hebibovi.github.io`.
 
-The workflow reads the base path and site URL from the Pages configuration, so canonical URLs,
-the sitemap and asset paths are correct automatically. To use a custom domain, add it under
-**Settings → Pages → Custom domain**; the next deploy drops the `/roadsum` base path.
+This repository’s own GitHub Pages address is the site’s old one. The workflow puts only
+redirects there (`scripts/redirects.mjs`), so old links open the same page at the new address.
 
-Notes for GitHub Pages:
-
-- `trailingSlash: true` makes every page `route/index.html`, so `/about` redirects to `/about/`.
-- On a `github.io` project site, `robots.txt` lives at `/roadsum/robots.txt`, which search
-  engines don’t read (they only read the domain root). Submit
-  `https://hebibovi.github.io/roadsum/sitemap.xml` in Google Search Console instead, or use a
-  custom domain.
-- Local build matching production: `npm run build:pages`, then serve `out/` under a
-  `/roadsum/` path.
+`trailingSlash: true` makes every page `route/index.html`, so `/about` redirects to `/about/`.
 
 ### Alternative: Vercel
 
@@ -186,4 +176,4 @@ npm run lint && npm run typecheck && npm test && npm run build && npm run test:e
 ```
 
 E2E tests serve `out/` at the site root, so run them after a plain `npm run build`
-(not `build:pages`).
+(not `release`).

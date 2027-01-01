@@ -298,6 +298,34 @@ describe("calculateEv", () => {
     expect(r.comparison?.savings).toBeCloseTo(76, 10);
   });
 
+  it("averages the price of charging at home and at stations", () => {
+    const station = { price: 0.3, homeShare: 80 };
+    const r = ok(calculateEv({ ...base, pricePerKWh: 0.1, station }));
+    // 0.1 × 80% + 0.3 × 20%
+    expect(r.pricePerKWh).toBeCloseTo(0.14, 10);
+    expect(r.chargingCost).toBeCloseTo(28, 10);
+    expect(
+      errorFields(calculateEv({ ...base, station: { price: undefined, homeShare: 101 } })),
+    ).toEqual(["stationPrice", "homeShare"]);
+  });
+
+  it("says when the dearer EV has earned back its price", () => {
+    const input = { ...base, compare: true, fuelConsumption: 7, fuelPrice: 1.8 };
+    const payback = (more: Partial<EvInput>) =>
+      ok(calculateEv({ ...input, ...more })).comparison?.payback;
+    // 12.60 − 5.00 per 100 km, so 76 a month over 1000 km.
+    const month = { monthlyDistance: 1000 };
+    expect(payback({ ...month, priceDifference: 3040 })?.months).toBe(40);
+    expect(payback({ ...month, priceDifference: 3041 })?.months).toBe(41);
+    expect(payback({ ...month, priceDifference: 3040 })?.monthlySavings).toBeCloseTo(76, 10);
+    expect(payback({ ...month, priceDifference: 3040, pricePerKWh: 2 })?.months).toBeUndefined();
+    expect(payback({ ...month, priceDifference: 0 })).toBeUndefined();
+    expect(payback(month)).toBeUndefined();
+    expect(errorFields(calculateEv({ ...input, priceDifference: 3040 }))).toEqual([
+      "monthlyDistance",
+    ]);
+  });
+
   it("requires comparison inputs only when comparing", () => {
     expect(errorFields(calculateEv({ ...base, compare: true }))).toEqual([
       "fuelConsumption",

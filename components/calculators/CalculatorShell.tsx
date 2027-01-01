@@ -94,7 +94,7 @@ export function CalculatorShell({
           </div>
           <div className="mx-5 grid grid-cols-2 gap-2 border-t border-line py-5 sm:mx-7 sm:max-lg:flex print:hidden">
             <CopyResultButton text={copyText} calculator={calculator} />
-            <ShareButton text={copyText} />
+            <ShareButton text={copyText} scope={calculator} />
             <ExcelButton sheet={copyText ? sheet : null} calculator={calculator} />
             <PrintResultButton disabled={!copyText} />
           </div>

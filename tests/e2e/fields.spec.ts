@@ -339,3 +339,38 @@ test("electricity buttons fill in the home tariff or a station price", async ({ 
   await currency.selectOption("EUR");
   await expect(price).toHaveValue("0,2");
 });
+
+test("charging at home and at stations gives an average price", async ({ page }) => {
+  await page.goto("/az/ev-charging-cost");
+  await page.getByLabel("Məsafə", { exact: true }).fill("1000");
+  await page.getByLabel("Elektromobilin sərfiyyatı", { exact: true }).fill("18");
+  await page.getByRole("button", { name: "Evdə ≤300", exact: true }).click();
+  const result = page.getByTestId("result-headline");
+  // 200 kWh from the grid at 0.10
+  await expect(result).toContainText("20,00");
+  await page.getByLabel("Həm evdə, həm stansiyada doldururam").check();
+  await expect(page.getByLabel("Stansiyada 1 kVt·saat qiyməti")).toHaveValue("0,3");
+  await expect(page.getByRole("button", { name: "Stansiyada", exact: true })).toHaveCount(0);
+  // 0.10 × 80% + 0.30 × 20% = 0.14
+  await expect(result).toContainText("28,00");
+  await page.getByLabel("Evdə doldurulan hissə, sürüşdürmə").fill("50");
+  await expect(result).toContainText("40,00");
+});
+
+test("the EV page says when the price difference is earned back", async ({ page }) => {
+  await page.goto("/az/ev-charging-cost");
+  await page.getByLabel("Məsafə", { exact: true }).fill("100");
+  await page.getByLabel("Elektromobilin sərfiyyatı", { exact: true }).fill("18");
+  await page.getByLabel("1 kVt·saat qiyməti", { exact: true }).fill("0,1");
+  await page.getByLabel("Benzin və ya dizel avtomobili ilə müqayisə et").check();
+  await page.getByLabel("Benzin/dizel sərfiyyatı").fill("10");
+  await expect(page.getByLabel("Aylıq məsafə")).toHaveCount(0);
+  await page.getByLabel("Elektromobilin qiymət fərqi").fill("4600");
+  await expect(page.getByLabel("Aylıq məsafə")).toHaveValue("1.000");
+  const payback = page.getByTestId("payback");
+  // 13.50 − 2.00 per 100 km is 115 a month, so 40 months.
+  await expect(payback).toContainText("3 il 4 ay");
+  await expect(payback).toContainText("115,00");
+  await page.getByLabel("1 kVt·saat qiyməti", { exact: true }).fill("1");
+  await expect(payback).toContainText("özünü çıxarmır");
+});

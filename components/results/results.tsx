@@ -6,6 +6,9 @@ import { formatPercent } from "@/lib/formatting/format";
 import { downloadXlsx, type Sheet } from "@/lib/export/xlsx";
 import { track } from "@/lib/analytics";
 import type { CalculatorId } from "@/lib/constants/calculators";
+import { type ShareScope, writeLink } from "@/lib/share/link";
+import { recall } from "@/lib/storage/kept";
+import { usePreferences } from "@/lib/storage/preferences";
 
 export interface ReadoutProps {
   label: string;
@@ -228,12 +231,17 @@ export function CopyResultButton({
   );
 }
 
-/** Opens the phone's own share menu, or WhatsApp where there is none. */
-export function ShareButton({ text }: { text: string | null }) {
+/**
+ * Opens the phone's own share menu, or WhatsApp where there is none. The link in the message
+ * opens the same calculation.
+ */
+export function ShareButton({ text, scope }: { text: string | null; scope: ShareScope }) {
   const t = useT();
+  const preferences = usePreferences();
   async function share() {
     if (!text) return;
-    const message = `${text}\n${location.origin}${location.pathname}`;
+    const figures = writeLink(scope, preferences, recall);
+    const message = `${text}\n${location.origin}${location.pathname}#${figures}`;
     if (navigator.share) {
       try {
         await navigator.share({ text: message });

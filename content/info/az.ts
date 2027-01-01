@@ -60,7 +60,7 @@ export const az: Record<InfoId, InfoContent> = {
 - **Bizdə yoxdur:** hesab, kuki, reklam və izləmə. Analitika söndürülüb. Bu dəyişsə, əvvəlcə bu səhifədə yazılacaq.
 - **Hostinq xidməti görür:** IP ünvanı kimi standart texniki məlumatı və hansı markanın faylını yüklədiyinizi. Yazdıqlarınızı görmür.
 - **Zaryadka xəritəsi** yalnız siz “Xəritəni göstər” basanda PlugShare saytından yüklənir. Onda PlugShare və onun istifadə etdiyi Google xəritəsi IP ünvanınızı görür və kuki istifadə edə bilər. Yerinizi yalnız icazə versəniz bilir.
-- **Paylaş düyməsi** nəticəni yalnız özünüz seçdiyiniz tətbiqə göndərir.
+- **Paylaş düyməsi** nəticəni yalnız özünüz seçdiyiniz tətbiqə göndərir. Mesajdakı linkdə avtomobil və rəqəmlər də var: linki alan onları görür, hostinq xidməti görmür.
 
 {{clearData}}`,
   },

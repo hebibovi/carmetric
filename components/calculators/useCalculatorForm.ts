@@ -8,11 +8,15 @@ import {
   convertDistance,
   convertEvEfficiency,
   convertPricePerVolume,
+  CONSUMPTION_UNITS,
   type ConsumptionUnit,
+  DISTANCE_UNITS,
   type DistanceUnit,
+  EV_EFFICIENCY_UNITS,
   type EvEfficiencyUnit,
   type UnitSystem,
   UNIT_LABELS,
+  VOLUME_UNITS,
   type VolumeUnit,
 } from "@/lib/conversions/units";
 import { toInputString } from "@/lib/formatting/format";
@@ -44,6 +48,8 @@ const SMALL_FIELDS: ReadonlySet<string> = new Set([
   "apr",
   "downPercent",
   "pricePerKWh",
+  "stationPrice",
+  "homeShare",
   "electricityPrice",
   "electricConsumption",
 ]);
@@ -54,6 +60,13 @@ function isSmall(field: string, bindings: Record<string, UnitBinding<string>>): 
     Object.values(bindings).some((b) => b.dimension !== "distance" && b.fields.includes(field))
   );
 }
+
+const UNITS_OF: Record<UnitDimension, readonly AnyUnit[]> = {
+  distance: DISTANCE_UNITS,
+  pricePerVolume: VOLUME_UNITS,
+  consumption: CONSUMPTION_UNITS,
+  evEfficiency: EV_EFFICIENCY_UNITS,
+};
 
 /** Offered only to readers who chose US units. */
 const US_ONLY: ReadonlySet<AnyUnit> = new Set(["gal", "mpg", "mi/kWh", "kWh/100mi"]);
@@ -148,6 +161,30 @@ interface KeptForm<F extends string, U> {
   decimalComma: boolean;
 }
 
+/** The kept form, made whole: one that came with a link can lack fields or name odd units. */
+function restore<F extends string, U extends Record<string, AnyUnit>>(
+  config: CalculatorFormConfig<F, U>,
+): KeptForm<F, U> | undefined {
+  const before = recall<KeptForm<F, U>>(config.id);
+  if (!before) return undefined;
+  const usual = config.unitsForSystem(before.system);
+  const units = Object.entries(usual).map(([key, unit]) => {
+    const kept = before.units[key];
+    return [key, UNITS_OF[config.bindings[key].dimension].includes(kept) ? kept : unit];
+  });
+  return {
+    ...before,
+    values: { ...emptyValues(config.fields), ...pickFields(config.fields, before.values) },
+    units: Object.fromEntries(units) as U,
+  };
+}
+
+function pickFields<F extends string>(fields: readonly F[], from: Partial<Record<F, string>>) {
+  return Object.fromEntries(
+    fields.filter((f) => Object.hasOwn(from, f)).map((f) => [f, from[f]]),
+  ) as Partial<Record<F, string>>;
+}
+
 /** Rewrites numbers for a page in another language: 6,5 becomes 6.5 and back. */
 function changeSeparator<F extends string>(
   values: Record<F, string>,
@@ -180,7 +217,7 @@ export function useCalculatorForm<F extends string, U extends Record<string, Any
     [t],
   );
 
-  const [before] = useState(() => recall<KeptForm<F, U>>(id));
+  const [before] = useState(() => restore(config));
   const [values, setValues] = useState(() => {
     if (!before) return fresh();
     return before.decimalComma === decimalComma

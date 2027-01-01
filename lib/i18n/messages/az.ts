@@ -446,4 +446,19 @@ export const az = {
   "Home tariff for use from 200 to 300 kWh a month": "Ev tarifi, ayda 200–300 kVt·saat arası üçün",
   "Home tariff for use above 300 kWh a month": "Ev tarifi, ayda 300 kVt·saatdan yuxarısı üçün",
   "Approximate, each station sets its own price": "Təxmini qiymət, hər stansiya özü müəyyən edir",
+  "I charge both at home and at stations": "Həm evdə, həm stansiyada doldururam",
+  "Price at home": "Evdə 1 kVt·saat qiyməti",
+  "Price at stations": "Stansiyada 1 kVt·saat qiyməti",
+  "Charged at home": "Evdə doldurulan hissə",
+  "average {price}": "orta qiymət {price}",
+  "EV price difference": "Elektromobilin qiymət fərqi",
+  "How much more the electric car costs to buy.": "Elektromobil alanda nə qədər baha çıxır.",
+  "The price difference is earned back in **{time}**, saving {amount} a month.":
+    "Qiymət fərqi **{time}** ərzində çıxır, ayda {amount} qənaət olur.",
+  "On these figures the price difference is not earned back.":
+    "Bu rəqəmlərlə qiymət fərqi özünü çıxarmır.",
+  "Saved per month": "Ayda qənaət",
+  "Price difference earned back in": "Qiymət fərqinin çıxma müddəti",
+  "Average price = {home} × {share}% + {station} × {rest}% = {price}":
+    "Orta qiymət = {home} × {share}% + {station} × {rest}% = {price}",
 } as const;

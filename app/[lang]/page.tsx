@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CarEstimate } from "@/components/calculators/CarEstimate";
+import { FromLink } from "@/components/layout/FromLink";
 import { JsonLd } from "@/components/layout/JsonLd";
 import { CarScene } from "@/components/scene/CarScene";
 import { absoluteUrl, SITE } from "@/lib/constants/site";
@@ -36,7 +37,9 @@ export default async function Home(props: LangProps) {
       />
       <CarScene id="fuel" title={t("Know what your car really costs.")} />
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <CarEstimate />
+        <FromLink scope="home">
+          <CarEstimate />
+        </FromLink>
       </div>
     </>
   );

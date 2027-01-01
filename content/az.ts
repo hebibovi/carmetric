@@ -141,7 +141,8 @@ Hər iş illik xərcə çevrilir:
     assumptions: `
 - Sərfiyyat avtomobilə, sürətə, temperatura, qızdırıcı və kondisionerə görə dəyişir. Avtomobilinizin oxşar sürüşdə göstərdiyi rəqəmi yazın.
 - Doldurma itkisi 10% götürülür, adətən 5–20% olur. Avtomobili siyahıdan seçəndə itki əlavə olunmur, çünki sınaq göstəricisinə artıq daxildir.
-- Həm evdə, həm stansiyada doldurursunuzsa, 1 kVt·saatın orta qiymətini yazın.
+- Həm evdə, həm stansiyada doldurursunuzsa, orta qiymət evdə doldurulan hissəyə görə hesablanır.
+- Qiymət fərqinin çıxma müddəti = fərq ÷ ayda enerjiyə qənaət. Servis, sığorta və satış qiyməti daxil deyil.
 - Stansiyaların qoşulma və abunə haqları daxil deyil, istəsəniz, onları 1 kVt·saat qiymətinə qatın.
 - Benzinlə müqayisə yazdığınız sərfiyyat və yanacaq qiyməti ilə aparılır və yalnız enerji xərcini əhatə edir.`,
     scenario:

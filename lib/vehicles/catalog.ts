@@ -56,6 +56,22 @@ export function yearsOf(catalog: MakeCatalog, model: string): string[] {
   return Object.keys(catalog[model] ?? {}).sort((a, b) => order(b) - order(a));
 }
 
+/** Keeps only models/years that have a variant of the requested kind. */
+export function filterCatalog(
+  catalog: MakeCatalog,
+  kind: "any" | "fuel" | "electric",
+): MakeCatalog {
+  if (kind === "any") return catalog;
+  const out: MakeCatalog = {};
+  for (const [model, years] of Object.entries(catalog)) {
+    for (const [year, variants] of Object.entries(years)) {
+      const kept = variants.filter((v) => (v[1] === "electric") === (kind === "electric"));
+      if (kept.length) (out[model] ??= {})[year] = kept;
+    }
+  }
+  return out;
+}
+
 /** Engine size from a label such as "2.0 L, 4 cyl, turbo". Makers round it: 2.0 L is often 1998 cm³. */
 export function engineCcOf(label: string): number | undefined {
   const litres = /^(\d+(?:\.\d+)?) L\b/.exec(label)?.[1];

@@ -2,6 +2,7 @@
 
 import { useT } from "@/lib/i18n/client";
 import type { MsgKey, Translate } from "@/lib/i18n/translate";
+import type { PickedCar } from "@/lib/share/link";
 import { forget, recall, remember, useKeptState } from "@/lib/storage/kept";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { SelectField } from "@/components/forms/fields";
@@ -9,6 +10,7 @@ import { SearchSelect } from "@/components/forms/SearchSelect";
 import {
   ALL_YEARS,
   CATALOG_YEARS,
+  filterCatalog,
   loadMake,
   type MakeCatalog,
   MAKES,
@@ -58,19 +60,6 @@ function engineName(v: Variant, all: readonly Variant[], t: Translate): string {
   return twins && v.fuel === "premium" ? `${name}, ${t("high-octane petrol")}` : name;
 }
 
-/** Keeps only models/years that have a variant of the requested kind. */
-function filterCatalog(catalog: MakeCatalog, kind: "any" | "fuel" | "electric"): MakeCatalog {
-  if (kind === "any") return catalog;
-  const out: MakeCatalog = {};
-  for (const [model, years] of Object.entries(catalog)) {
-    for (const [year, variants] of Object.entries(years)) {
-      const kept = variants.filter((v) => (v[1] === "electric") === (kind === "electric"));
-      if (kept.length) (out[model] ??= {})[year] = kept;
-    }
-  }
-  return out;
-}
-
 export interface ExampleCar {
   /** Slug from the make list. */
   make: string;
@@ -78,14 +67,6 @@ export interface ExampleCar {
   year: string;
   /** Untranslated label of the variant. */
   engine: string;
-}
-
-interface PickedCar {
-  make: string;
-  model: string;
-  year: string;
-  /** Index of the engine. */
-  variant: string;
 }
 
 /** Make → model → year → engine. Calls onSelect with a car, or null while incomplete. */
@@ -155,13 +136,14 @@ export function VehiclePicker({
     };
   }, [before, example, kind]);
 
-  useEffect(() => {
-    if (catalog) remember(id, { make, model, year, variant } satisfies PickedCar);
-  }, [id, catalog, make, model, year, variant]);
-
   const models = useMemo(() => Object.keys(catalog ?? {}), [catalog]);
   const years = catalog && model ? yearsOf(catalog, model) : [];
   const variants = catalog && year ? variantsOf(catalog, model, year) : [];
+  const engine = (variant !== "" && variants[Number(variant)]?.label) || "";
+
+  useEffect(() => {
+    if (catalog) remember(id, { make, model, year, variant, engine } satisfies PickedCar);
+  }, [id, catalog, make, model, year, variant, engine]);
 
   async function pickMake(slug: string) {
     latest.current = slug;

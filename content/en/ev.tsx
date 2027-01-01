@@ -54,7 +54,14 @@ export const evContent: CalculatorContent = {
         Charging losses are taken as 10%; typical values are 5–20%. For a car chosen from the list
         nothing is added, because test figures already include them.
       </li>
-      <li>If you charge both at home and at public chargers, enter your average price per kWh.</li>
+      <li>
+        If you charge both at home and at stations, the average price follows the share charged at
+        home.
+      </li>
+      <li>
+        Time to earn back the price difference = difference ÷ energy savings per month. Servicing,
+        insurance and resale value are not included.
+      </li>
       <li>
         Session and subscription fees at public chargers are not included unless you fold them into
         the price per kWh.

@@ -421,7 +421,7 @@ export function CarEstimate() {
                     ))}
                   </dl>
                   <div className="flex gap-2 sm:ml-auto">
-                    <ShareButton text={shareText} />
+                    <ShareButton text={shareText} scope="home" />
                     <ExcelButton sheet={sheet} calculator="car" />
                   </div>
                 </div>

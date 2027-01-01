@@ -30,11 +30,13 @@ import {
 import { CalculatorShell } from "./CalculatorShell";
 import { useLookupReset, VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
-import { ElectricityPriceButtons } from "./ElectricityPriceButtons";
+import { ElectricityPriceButtons, STATION_PRICE } from "./ElectricityPriceButtons";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
-import { useT } from "@/lib/i18n/client";
+import { SliderField } from "@/components/forms/SliderField";
+import { useLang, useT } from "@/lib/i18n/client";
+import { duration } from "@/lib/i18n/duration";
 import { inline } from "@/lib/i18n/markdown";
 import { useKeptState } from "@/lib/storage/kept";
 import type { MsgKey } from "@/lib/i18n/translate";
@@ -55,8 +57,12 @@ const FIELDS = [
   "distance",
   "efficiency",
   "pricePerKWh",
+  "stationPrice",
+  "homeShare",
   "fuelConsumption",
   "fuelPrice",
+  "priceDifference",
+  "monthlyDistance",
 ] as const satisfies readonly EvField[];
 
 const LABELS: Record<EvField, MsgKey> = {
@@ -65,7 +71,19 @@ const LABELS: Record<EvField, MsgKey> = {
   pricePerKWh: "Electricity price",
   fuelConsumption: "Petrol car consumption",
   fuelPrice: "Fuel price",
+  stationPrice: "Price at stations",
+  homeShare: "Charged at home",
+  priceDifference: "EV price difference",
+  monthlyDistance: "Distance per month",
 };
+
+/** Fields that are only there for charging at both places, and for the comparison. */
+const MIX_FIELDS: readonly EvField[] = ["stationPrice", "homeShare"];
+const COMPARE_FIELDS: readonly EvField[] = ["fuelConsumption", "fuelPrice", "priceDifference"];
+
+/** Where the mix and the monthly distance start once they are asked for. */
+const USUAL_HOME_SHARE = "80";
+const USUAL_MONTH = { km: "1000", mi: "600" };
 
 const unitsForSystem = (system: "metric" | "us") => {
   const d = unitDefaultsFor(system);
@@ -78,7 +96,7 @@ const unitsForSystem = (system: "metric" | "us") => {
 };
 
 const BINDINGS = {
-  distance: { dimension: "distance", fields: ["distance"] },
+  distance: { dimension: "distance", fields: ["distance", "monthlyDistance"] },
   efficiency: { dimension: "evEfficiency", fields: ["efficiency"] },
   fuelConsumption: { dimension: "consumption", fields: ["fuelConsumption"] },
   fuelPriceVolume: { dimension: "pricePerVolume", fields: ["fuelPrice"] },
@@ -91,6 +109,8 @@ const EXAMPLES = {
     pricePerKWh: "0.28",
     fuelConsumption: "6.5",
     fuelPrice: "1.75",
+    priceDifference: "3000",
+    monthlyDistance: "1500",
   },
   us: {
     distance: "1000",
@@ -98,6 +118,8 @@ const EXAMPLES = {
     pricePerKWh: "0.17",
     fuelConsumption: "30",
     fuelPrice: "3.40",
+    priceDifference: "3000",
+    monthlyDistance: "1000",
   },
 };
 
@@ -115,6 +137,7 @@ export function EvCalculator() {
   const lookup = useLookupReset("ev.car");
   const f = useFormatters();
   const t = useT();
+  const lang = useLang();
   const { units } = form;
   const [way, setWay] = useKeptState<Way>("ev.way", "one");
   /** As typed, except that the distance is the whole way driven. */
@@ -133,6 +156,29 @@ export function EvCalculator() {
     setSuggested(false);
     form.setValue("pricePerKWh", "");
   }
+  /** Charging both at home and at stations. */
+  const [mixed, setMixed] = useKeptState("ev.mixed", false);
+  const [stationSuggested, setStationSuggested] = useKeptState("ev.stationTariff", false);
+  if (stationSuggested && !fuelPrice.inManat) {
+    setStationSuggested(false);
+    form.setValue("stationPrice", "");
+  }
+  const changeMixed = (on: boolean) => {
+    setMixed(on);
+    if (!on) return;
+    if (!form.values.homeShare) form.setValue("homeShare", USUAL_HOME_SHARE);
+    if (!fuelPrice.inManat) return;
+    // The station price moves to its own field.
+    if (suggested && form.numbers.pricePerKWh === STATION_PRICE) form.setValue("pricePerKWh", "");
+    if (!form.values.stationPrice) {
+      setStationSuggested(true);
+      form.fill("stationPrice", STATION_PRICE);
+    }
+  };
+  const changeCompare = (on: boolean) => {
+    setCompare(on);
+    if (on && !form.values.monthlyDistance) form.setValue("monthlyDistance", USUAL_MONTH[dist]);
+  };
 
   const outcome = useMemo(
     () =>
@@ -142,17 +188,27 @@ export function EvCalculator() {
         efficiency: numbers.efficiency,
         efficiencyUnit: units.efficiency,
         pricePerKWh: numbers.pricePerKWh,
+        station: mixed ? { price: numbers.stationPrice, homeShare: numbers.homeShare } : undefined,
         chargingLossPercent: atWall ? 0 : CHARGING_LOSS_PERCENT,
         compare,
         fuelConsumption: numbers.fuelConsumption,
         fuelConsumptionUnit: units.fuelConsumption,
         fuelPrice: numbers.fuelPrice,
         fuelPriceVolumeUnit: units.fuelPriceVolume,
+        priceDifference: numbers.priceDifference,
+        monthlyDistance: numbers.monthlyDistance,
       }),
-    [numbers, units, dist, atWall, compare],
+    [numbers, units, dist, atWall, compare, mixed],
   );
   const { errors, warnings } = fieldMessages(form, outcome, t);
-  const ready = outcome.ok && !form.hasParseErrors;
+  const askMonth = compare && form.values.priceDifference.trim() !== "";
+  const shownFields = FIELDS.filter((k) => {
+    if (MIX_FIELDS.includes(k)) return mixed;
+    return k === "monthlyDistance" ? askMonth : compare || !COMPARE_FIELDS.includes(k);
+  });
+  // What was typed into a field that is no longer shown cannot hold up the result.
+  const unreadable = shownFields.filter((k) => form.parseErrors[k]).length;
+  const ready = outcome.ok && unreadable === 0;
   const r = outcome.ok ? outcome.result : null;
 
   const field = (name: EvField) => ({
@@ -165,7 +221,12 @@ export function EvCalculator() {
   const printUnit = (k: EvField): string => {
     switch (k) {
       case "distance":
-        return dist;
+      case "monthlyDistance":
+        return du;
+      case "homeShare":
+        return "%";
+      case "priceDifference":
+        return f.symbol;
       case "efficiency":
         return t(UNIT_LABELS[units.efficiency]);
       case "fuelConsumption":
@@ -176,6 +237,16 @@ export function EvCalculator() {
         return `${f.symbol}/${t("kWh")}`;
     }
   };
+  const labelOf = (k: EvField) => t(mixed && k === "pricePerKWh" ? "Price at home" : LABELS[k]);
+  const payback = r?.comparison?.payback;
+  const paybackText =
+    payback &&
+    (payback.months === undefined
+      ? t("On these figures the price difference is not earned back.")
+      : t("The price difference is earned back in **{time}**, saving {amount} a month.", {
+          time: duration(payback.months, lang),
+          amount: f.money(payback.monthlySavings),
+        }));
   const kwh = (n: number) => `${f.num(n, 1)} ${t("kWh")}`;
   const lossLabel = `${t("Charging losses")}, ${f.num(CHARGING_LOSS_PERCENT)}%`;
   const per100 = r ? (dist === "km" ? r.costPer100Km : r.costPer100Mi) : 0;
@@ -194,23 +265,23 @@ export function EvCalculator() {
               cost: f.money(r.comparison.fuelCost),
               savings: f.money(r.comparison.savings),
             }),
+          paybackText?.replaceAll("**", ""),
           t("Estimate based on your inputs; not a price quote."),
         )
       : null;
 
-  const usedFields = FIELDS.filter((k) => {
-    if (numbers[k] === undefined) return false;
-    return compare || (k !== "fuelConsumption" && k !== "fuelPrice");
-  });
+  const usedFields = shownFields.filter(
+    (k) => numbers[k] !== undefined && (k !== "monthlyDistance" || payback),
+  );
   const sheet = () => ({
     title: t("Roadsum — EV charging cost estimate"),
     sections: [
       {
         title: t("Inputs used"),
         rows: usedFields.map((k) => ({
-          label: t(LABELS[k]),
+          label: labelOf(k),
           value: numbers[k] ?? 0,
-          unit: k === "distance" ? du : printUnit(k),
+          unit: printUnit(k),
         })),
       },
       {
@@ -224,6 +295,16 @@ export function EvCalculator() {
                 ? []
                 : [{ label: lossLabel, value: r.chargingLossEnergy, unit: t("kWh") }]),
               ...(r.comparison ? [f.moneyRow(t("Petrol/diesel"), r.comparison.fuelCost)] : []),
+              ...(payback?.months
+                ? [
+                    f.moneyRow(t("Saved per month"), payback.monthlySavings),
+                    {
+                      label: t("Price difference earned back in"),
+                      value: payback.months,
+                      unit: t("months"),
+                    },
+                  ]
+                : []),
             ]
           : [],
       },
@@ -238,6 +319,8 @@ export function EvCalculator() {
     setSuggested(false);
     setWay("one");
     setAtWall(false);
+    setMixed(false);
+    setStationSuggested(false);
     setCompare(false);
   };
   const loadExample = () => {
@@ -247,6 +330,8 @@ export function EvCalculator() {
     setSuggested(false);
     setWay("one");
     setAtWall(false);
+    setMixed(false);
+    setStationSuggested(false);
     setCompare(true);
   };
 
@@ -298,7 +383,7 @@ export function EvCalculator() {
               }
             />
             <NumberField
-              label={t("Price per kWh")}
+              label={t(mixed ? "Price at home" : "Price per kWh")}
               required
               currency={f.symbol}
               {...field("pricePerKWh")}
@@ -310,6 +395,7 @@ export function EvCalculator() {
                 fuelPrice.inManat && (
                   <ElectricityPriceButtons
                     pricePerKWh={numbers.pricePerKWh}
+                    homeOnly={mixed}
                     onPick={(price) => {
                       setSuggested(true);
                       form.fill("pricePerKWh", price, 3);
@@ -321,9 +407,47 @@ export function EvCalculator() {
             />
             <div className="sm:col-span-2">
               <CheckboxField
+                label={t("I charge both at home and at stations")}
+                checked={mixed}
+                onChange={changeMixed}
+              />
+            </div>
+            {mixed && (
+              <>
+                <NumberField
+                  label={t("Price at stations")}
+                  required
+                  currency={f.symbol}
+                  {...field("stationPrice")}
+                  onChange={(value) => {
+                    setStationSuggested(false);
+                    form.setValue("stationPrice", value);
+                  }}
+                  suffix={<UnitText>{t("per kWh")}</UnitText>}
+                />
+                <SliderField
+                  label={t("Charged at home")}
+                  unit="%"
+                  {...field("homeShare")}
+                  number={numbers.homeShare}
+                  onSlide={(share) => form.fill("homeShare", share, 0)}
+                  min={0}
+                  max={100}
+                  step={5}
+                  format={(share) => `${f.num(share)} %`}
+                  detail={
+                    ready && r
+                      ? t("average {price}", { price: f.unitPrice(r.pricePerKWh) })
+                      : undefined
+                  }
+                />
+              </>
+            )}
+            <div className="sm:col-span-2">
+              <CheckboxField
                 label={t("Compare with a petrol or diesel car")}
                 checked={compare}
-                onChange={setCompare}
+                onChange={changeCompare}
               />
             </div>
             {compare && (
@@ -368,6 +492,20 @@ export function EvCalculator() {
                     />
                   }
                 />
+                <NumberField
+                  label={t("EV price difference")}
+                  currency={f.symbol}
+                  hint={t("How much more the electric car costs to buy.")}
+                  {...field("priceDifference")}
+                />
+                {askMonth && (
+                  <NumberField
+                    label={t("Distance per month")}
+                    required
+                    {...field("monthlyDistance")}
+                    suffix={<UnitText>{du}</UnitText>}
+                  />
+                )}
               </>
             )}
           </CalculatorFormSection>
@@ -436,6 +574,11 @@ export function EvCalculator() {
                     ),
                   )}
                 </p>
+                {paybackText && (
+                  <p className="mt-2 text-ink" data-testid="payback">
+                    {inline(paybackText)}
+                  </p>
+                )}
                 <div className="mt-3">
                   <BreakdownList
                     title={t("Energy cost per 100 {unit}", { unit: du })}
@@ -472,6 +615,17 @@ export function EvCalculator() {
                   })}
                 </FormulaLine>
               )}
+              {mixed && (
+                <FormulaLine>
+                  {t("Average price = {home} × {share}% + {station} × {rest}% = {price}", {
+                    home: f.unitPrice(numbers.pricePerKWh ?? 0),
+                    share: f.num(numbers.homeShare ?? 0),
+                    station: f.unitPrice(numbers.stationPrice ?? 0),
+                    rest: f.num(100 - (numbers.homeShare ?? 0)),
+                    price: f.unitPrice(r.pricePerKWh),
+                  })}
+                </FormulaLine>
+              )}
               <FormulaLine>
                 {t("Cost = {energy} kWh × {price} = {cost}", {
                   energy: f.num(r.energyFromGrid, 2),
@@ -482,7 +636,7 @@ export function EvCalculator() {
             </FormulaDisclosure>
             <PrintInputs
               items={usedFields.map((k) => ({
-                label: t(LABELS[k]),
+                label: labelOf(k),
                 value: `${form.values[k]} ${printUnit(k)}`.trim(),
               }))}
             />
@@ -490,7 +644,7 @@ export function EvCalculator() {
         ) : (
           <EmptyResultState
             missing={missingFields(outcome, LABELS, t)}
-            hasErrors={hasNonRequiredErrors(outcome, Object.keys(form.parseErrors).length)}
+            hasErrors={hasNonRequiredErrors(outcome, unreadable)}
           />
         )
       }

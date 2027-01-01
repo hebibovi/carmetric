@@ -448,4 +448,19 @@ export const ru: Dictionary = {
   "Home tariff for use above 300 kWh a month": "Домашний тариф на часть свыше 300 кВт·ч в месяц",
   "Approximate, each station sets its own price":
     "Примерная цена, каждая станция устанавливает свою",
+  "I charge both at home and at stations": "Заряжаю и дома, и на станциях",
+  "Price at home": "Цена кВт·ч дома",
+  "Price at stations": "Цена кВт·ч на станции",
+  "Charged at home": "Доля зарядки дома",
+  "average {price}": "в среднем {price}",
+  "EV price difference": "Разница в цене электромобиля",
+  "How much more the electric car costs to buy.": "На сколько дороже купить электромобиль.",
+  "The price difference is earned back in **{time}**, saving {amount} a month.":
+    "Разница в цене окупится за **{time}**, экономия {amount} в месяц.",
+  "On these figures the price difference is not earned back.":
+    "При этих цифрах разница в цене не окупается.",
+  "Saved per month": "Экономия в месяц",
+  "Price difference earned back in": "Срок окупаемости разницы в цене",
+  "Average price = {home} × {share}% + {station} × {rest}% = {price}":
+    "Средняя цена = {home} × {share}% + {station} × {rest}% = {price}",
 };

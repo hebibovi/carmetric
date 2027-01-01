@@ -85,13 +85,20 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function setPreferences(patch: Partial<Preferences>): void {
-  const next = { ...getSnapshot(), ...patch };
-  cached = next;
+  // Saved without what a link has set for this visit.
+  const saved = { ...load(), ...patch };
+  cached = { ...getSnapshot(), ...patch };
   try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(saved));
   } catch {
     // Storage unavailable (private mode, quota): keep the in-memory value.
   }
+  emit();
+}
+
+/** For a shared calculation: its currency and units, until the page is left. Nothing is saved. */
+export function overridePreferences(preferences: Preferences): void {
+  cached = preferences;
   emit();
 }
 

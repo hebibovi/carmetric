@@ -7,6 +7,7 @@ import { type Locale, localePath } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/dictionaries";
 import { pageMetadata } from "@/lib/seo";
 import { CarScene } from "@/components/scene/CarScene";
+import { FromLink } from "./FromLink";
 import { JsonLd } from "./JsonLd";
 
 export function calculatorMetadata(id: CalculatorId, locale: Locale): Metadata {
@@ -56,7 +57,7 @@ export function CalculatorPage({
       />
       <CarScene id={id} title={content.h1} />
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        {children}
+        <FromLink scope={id}>{children}</FromLink>
 
         <details className="print-hide card mt-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-ink sm:px-7 [&::-webkit-details-marker]:hidden">

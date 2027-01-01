@@ -119,7 +119,7 @@ export function CarCompare({
   const cheaper = rows && (rows[0].cost <= rows[1].cost ? rows[0] : rows[1]);
 
   return (
-    <div className="border-t border-line p-5 sm:px-8 sm:py-6 print:hidden">
+    <div className="border-t border-line p-5 sm:px-7 sm:py-6 print:hidden">
       <button
         type="button"
         aria-expanded={open}

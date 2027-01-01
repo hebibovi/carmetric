@@ -227,7 +227,7 @@ test("the result downloads as an Excel file", async ({ page }) => {
   await page.goto("/az/auto-loan-calculator");
   const excel = page.getByRole("button", { name: "Excel faylını yüklə" });
   await expect(excel).toBeDisabled();
-  await page.locator("form button").first().click();
+  await page.locator("[data-calculator] button").first().click();
   const [download] = await Promise.all([page.waitForEvent("download"), excel.click()]);
   expect(download.suggestedFilename()).toBe("roadsum-loan.xlsx");
 });
@@ -273,7 +273,7 @@ for (const locale of LOCALES) {
     await page.setViewportSize({ width: 320, height: 780 });
     for (const route of PATHS.map((path) => localePath(locale, path))) {
       await page.goto(route);
-      if (isCalculator(route)) await page.locator("form button").first().click();
+      if (isCalculator(route)) await page.locator("[data-calculator] button").first().click();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -409,12 +409,12 @@ test("the home page keeps the chosen car", async ({ page }) => {
 
 test("a printout has every input and no closed boxes", async ({ page }) => {
   await page.goto("/az/customs-calculator");
-  await page.locator("form button").first().click();
+  await page.locator("[data-calculator] button").first().click();
   await page.emulateMedia({ media: "print" });
   await expect(page.getByText("1.500 $")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
   await page.goto("/az/auto-loan-calculator");
-  await page.locator("form button").first().click();
+  await page.locator("[data-calculator] button").first().click();
   const schedule = page.getByText("İllər üzrə ödəniş cədvəli");
   await expect(schedule).toBeVisible();
   await page.emulateMedia({ media: "print" });

@@ -58,14 +58,14 @@ export function CalculatorPage({
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {children}
 
-        <details className="print-hide group mt-6 rounded-[var(--radius-card)] bg-surface">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-ink sm:px-8 [&::-webkit-details-marker]:hidden">
+        <details className="print-hide card mt-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-ink sm:px-7 [&::-webkit-details-marker]:hidden">
             <h2 className="font-semibold">{t("Method and questions")}</h2>
-            <span aria-hidden="true" className="text-muted group-open:rotate-45">
+            <span aria-hidden="true" className="plus">
               +
             </span>
           </summary>
-          <div className="prose-cm px-5 pb-6 sm:px-8">
+          <div className="prose-cm px-5 pb-6 sm:px-7">
             <h3>{t("How it’s calculated")}</h3>
             {content.formula}
             {content.assumptions}

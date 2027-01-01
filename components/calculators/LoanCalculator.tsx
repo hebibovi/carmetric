@@ -269,10 +269,10 @@ export function LoanCalculator() {
               total={{ label: t("Total"), value: f.money(r.totalCostOfVehicle) }}
             />
             {r.schedule.length > 0 && (
-              <details className="group rounded-[var(--radius-control)] border border-line">
+              <details className="rounded-[var(--radius-control)] bg-raised">
                 <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
                   {t("Amortization by year")}
-                  <span aria-hidden="true" className="text-muted group-open:rotate-45">
+                  <span aria-hidden="true" className="plus">
                     +
                   </span>
                 </summary>

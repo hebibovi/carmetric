@@ -109,7 +109,7 @@ export function SearchSelect({
             if (typed) choose(typed);
             else close();
           }}
-          className="select-arrow h-12 w-full min-w-0 cursor-pointer truncate rounded-[var(--radius-control)] border border-control bg-surface pr-9 pl-3 text-ink outline-none placeholder:text-ink focus:border-focus focus:ring-1 focus:ring-focus disabled:cursor-not-allowed disabled:border-line-strong disabled:text-muted disabled:placeholder:text-muted"
+          className="select-arrow h-12 w-full min-w-0 cursor-pointer truncate field-box pr-9 pl-3.5 text-ink outline-none placeholder:text-ink disabled:cursor-not-allowed disabled:text-muted disabled:placeholder:text-muted"
         />
         {open && (
           <ul
@@ -119,7 +119,7 @@ export function SearchSelect({
             aria-label={`${label}: ${placeholder}`}
             // Keeps the focus, and with it the list, while an option is being clicked.
             onMouseDown={(e) => e.preventDefault()}
-            className={`absolute left-0 z-30 max-h-64 w-max max-w-[calc(100vw-4.5rem)] min-w-full overflow-y-auto overscroll-contain rounded-[var(--radius-control)] border border-control bg-surface p-1 shadow-[0_8px_24px_rgb(0_0_0/0.16)] ${
+            className={`absolute left-0 z-30 max-h-64 w-max max-w-[calc(100vw-4.5rem)] min-w-full overflow-y-auto overscroll-contain rounded-[var(--radius-control)] border border-line bg-surface p-1 shadow-[0_24px_50px_-18px_rgb(24_42_56/0.4)] ${
               above ? "bottom-full mb-1" : "top-full mt-1"
             }`}
           >
@@ -135,7 +135,7 @@ export function SearchSelect({
                   if ((e.nativeEvent as PointerEvent).pointerType === "touch")
                     input.current?.blur();
                 }}
-                className={`cursor-pointer rounded-[4px] px-2.5 py-2 aria-selected:bg-accent aria-selected:font-semibold aria-selected:text-on-accent ${
+                className={`cursor-pointer rounded-lg px-2.5 py-2 aria-selected:bg-accent aria-selected:font-semibold aria-selected:text-on-accent ${
                   i === active
                     ? "bg-raised outline-2 -outline-offset-2 outline-focus"
                     : "hover:bg-raised"

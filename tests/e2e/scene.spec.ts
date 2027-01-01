@@ -7,7 +7,7 @@ test("the picture shows the same figure as the result", async ({ page }) => {
     await page.goto(`/az${c.href}`);
     const figure = page.getByTestId("scene-figure");
     await expect(figure).toHaveCount(0);
-    await page.locator("form button").first().click();
+    await page.locator("[data-calculator] button").first().click();
     const headline = await page.getByTestId("result-headline").textContent();
     await expect(figure, c.href).toContainText(headline!);
   }
@@ -75,7 +75,7 @@ test("the chosen make drives on the home page", async ({ page }) => {
 test("the down payment paints the car", async ({ page }) => {
   await page.goto("/az/auto-loan-calculator");
   await expect(page.locator(".scene-mark")).toHaveCount(0);
-  await page.locator("form button").first().click();
+  await page.locator("[data-calculator] button").first().click();
   // 5,000 of 32,000.
   await expect(page.locator(".scene-mark")).toBeVisible();
   await expect(page.locator(".scene-split")).toHaveText("İlkin ödəniş 16 %Kredit 84 %");

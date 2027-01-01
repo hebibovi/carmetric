@@ -20,7 +20,7 @@ test.describe("accessibility", () => {
     test(route, async ({ page }) => {
       await page.goto(route);
       if (CALCULATORS.some((c) => route.endsWith(c.href))) {
-        await page.locator("form button").first().click();
+        await page.locator("[data-calculator] button").first().click();
         await expect(page.getByTestId("result-headline")).toBeVisible();
       }
       const results = await new AxeBuilder({ page })

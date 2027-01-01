@@ -6,7 +6,7 @@ import { groupDigits } from "@/lib/formatting/format";
 import { InputError, InputWarning } from "./InputError";
 
 const controlBase =
-  "h-12 w-full min-w-0 bg-transparent px-3 text-[1.0625rem] text-ink tabular outline-none placeholder:text-muted/60";
+  "h-12 w-full min-w-0 bg-transparent px-3.5 text-[1.0625rem] text-ink tabular outline-none placeholder:text-muted/60";
 
 export interface NumberFieldProps {
   label: string;
@@ -18,7 +18,7 @@ export interface NumberFieldProps {
   /** Currency symbol, shown with the unit so that all numbers start on the same line. */
   currency?: ReactNode;
   hint?: ReactNode;
-  /** Buttons that fill in common values. */
+  /** Buttons that fill in common values, shown in the box under the input. */
   shortcuts?: ReactNode;
   error?: string;
   warning?: string;
@@ -95,56 +95,55 @@ export function NumberField({
         )}
       </div>
       <div
-        className={`flex items-stretch overflow-hidden rounded-[var(--radius-control)] border bg-surface transition-colors has-[input:focus]:ring-1 ${
-          error
-            ? "border-danger has-[input:focus]:ring-danger"
-            : "border-control has-[input:focus]:border-focus has-[input:focus]:ring-focus"
-        }`}
+        className="field-box self-start w-full overflow-hidden"
+        data-error={error ? "" : undefined}
       >
-        <input
-          ref={inputRef}
-          id={id}
-          name={name}
-          type="text"
-          inputMode={integer ? "numeric" : "decimal"}
-          autoComplete="off"
-          spellCheck={false}
-          className={controlBase}
-          value={editing || ungrouped ? value : groupDigits(value, locale)}
-          placeholder={placeholder}
-          aria-invalid={error ? true : undefined}
-          aria-required={required || undefined}
-          aria-describedby={describedBy}
-          onChange={(e) => onChange(e.target.value)}
-          onPointerDown={() => {
-            clicked.current = !editing;
-          }}
-          onFocus={() => setEditing(true)}
-          onBlur={() => {
-            setEditing(false);
-            onBlur?.();
-          }}
-        />
-        {(currency || suffix) && (
-          <span className="unit-box relative flex shrink-0 items-stretch gap-1.5 border-l border-line bg-raised px-3 text-[0.95rem] text-muted">
-            {currency && (
-              <span
-                className="flex cursor-text items-center select-none"
-                aria-hidden="true"
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  inputRef.current?.focus();
-                }}
-              >
-                {currency}
-              </span>
-            )}
-            {suffix}
-          </span>
-        )}
+        <div className="flex items-stretch">
+          <input
+            ref={inputRef}
+            id={id}
+            name={name}
+            type="text"
+            inputMode={integer ? "numeric" : "decimal"}
+            autoComplete="off"
+            spellCheck={false}
+            className={controlBase}
+            value={editing || ungrouped ? value : groupDigits(value, locale)}
+            placeholder={placeholder}
+            aria-invalid={error ? true : undefined}
+            aria-required={required || undefined}
+            aria-describedby={describedBy}
+            onChange={(e) => onChange(e.target.value)}
+            onPointerDown={() => {
+              clicked.current = !editing;
+            }}
+            onFocus={() => setEditing(true)}
+            onBlur={() => {
+              setEditing(false);
+              onBlur?.();
+            }}
+          />
+          {(currency || suffix) && (
+            <span className="unit-box relative flex shrink-0 items-stretch gap-1.5 px-3.5 text-[0.95rem] text-muted">
+              {currency && (
+                <span
+                  className="flex cursor-text items-center select-none"
+                  aria-hidden="true"
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    inputRef.current?.focus();
+                  }}
+                >
+                  {currency}
+                </span>
+              )}
+              {suffix}
+            </span>
+          )}
+        </div>
+        {shortcuts && <div className="border-t border-line p-2">{shortcuts}</div>}
       </div>
       <div className="flex flex-col gap-1.5 empty:hidden">
-        {shortcuts}
         {hint && (
           <p id={hintId} className="text-sm text-muted">
             {hint}
@@ -242,7 +241,7 @@ export function SelectField<T extends string>({
         disabled={disabled}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(e) => onChange(e.target.value as T)}
-        className="select-arrow h-12 w-full min-w-0 cursor-pointer truncate rounded-[var(--radius-control)] border border-control bg-surface pr-9 pl-3 text-ink outline-none focus:border-focus focus:ring-1 focus:ring-focus disabled:cursor-not-allowed disabled:border-line-strong disabled:text-muted"
+        className="select-arrow h-12 w-full min-w-0 cursor-pointer truncate field-box pr-9 pl-3.5 text-ink outline-none disabled:cursor-not-allowed disabled:text-muted"
       >
         {placeholder && (
           <option value="" disabled>
@@ -284,15 +283,13 @@ export function SegmentedUnitControl<T extends string>({
       <legend className={hideLegend ? "sr-only" : "mb-1.5 text-[0.95rem] font-medium text-ink"}>
         {legend}
       </legend>
-      <div className="flex w-full flex-wrap rounded-[var(--radius-control)] border border-control bg-surface p-1 sm:w-fit">
+      <div className="flex flex-wrap gap-1.5 py-1">
         {options.map((o) => {
           const checked = o.value === value;
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-10 grow cursor-pointer items-center justify-center rounded-[4px] px-2.5 py-2 sm:px-3.5 text-center text-[0.95rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-focus ${
-                checked ? "bg-accent font-semibold text-on-accent" : "text-muted hover:text-ink"
-              }`}
+              className="chip relative min-h-10 px-3 sm:px-4 py-1.5 text-[0.95rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
             >
               <input
                 type="radio"
@@ -358,7 +355,7 @@ export function CalculatorFormSection({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="border-t border-line pt-6 first:border-t-0 first:pt-0">
+    <section aria-labelledby={id} className="card p-5 sm:p-7">
       <h2 id={id} className="text-[1.125rem] leading-tight font-bold text-ink">
         {title}
       </h2>

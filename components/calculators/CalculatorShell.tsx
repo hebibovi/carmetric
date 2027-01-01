@@ -49,50 +49,50 @@ export function CalculatorShell({
   const resultRef = useRef<HTMLElement>(null);
   return (
     <div
-      className="mt-6 grid rounded-[var(--radius-card)] bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]"
+      className="mt-3 grid gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]"
       data-calculator={calculator}
     >
+      <div className="print-hide -mb-2 flex flex-wrap items-center justify-between gap-x-4 lg:col-span-2">
+        <div className="-ml-3 flex">
+          <button
+            type="button"
+            onClick={onLoadExample}
+            className="h-10 rounded-[var(--radius-control)] px-3 text-[0.95rem] font-medium text-accent-text hover:bg-surface"
+          >
+            {t("Load example")}
+          </button>
+          <button
+            type="button"
+            onClick={onReset}
+            className="h-10 rounded-[var(--radius-control)] px-3 text-[0.95rem] font-medium text-accent-text hover:bg-surface"
+          >
+            {t("Reset")}
+          </button>
+        </div>
+        <p role="status" aria-live="polite" className="text-sm text-muted empty:hidden">
+          {note}
+        </p>
+      </div>
       <form
-        className="print-hide flex flex-col gap-7 p-5 sm:p-8"
+        className="print-hide flex min-w-0 flex-col gap-5"
         onSubmit={(e) => e.preventDefault()}
         noValidate
         aria-label={t("{title} inputs", { title })}
       >
-        <div className="-mt-3 -mb-5 flex flex-wrap items-center justify-between gap-x-4 sm:-mt-5">
-          <div className="-ml-3 flex">
-            <button
-              type="button"
-              onClick={onLoadExample}
-              className="h-10 rounded-[var(--radius-control)] px-3 text-[0.95rem] font-medium text-accent-text hover:bg-raised"
-            >
-              {t("Load example")}
-            </button>
-            <button
-              type="button"
-              onClick={onReset}
-              className="h-10 rounded-[var(--radius-control)] px-3 text-[0.95rem] font-medium text-accent-text hover:bg-raised"
-            >
-              {t("Reset")}
-            </button>
-          </div>
-          <p role="status" aria-live="polite" className="text-sm text-muted empty:hidden">
-            {note}
-          </p>
-        </div>
         {form}
       </form>
 
-      <div className="border-line max-lg:border-t lg:border-l">
+      <div>
         <aside
           ref={resultRef}
           aria-label={t("{title} result", { title })}
-          className="print-static flex scroll-mt-2 flex-col lg:sticky lg:top-0 lg:max-h-dvh"
+          className="card print-static flex scroll-mt-2 flex-col lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]"
         >
           {/* Only the figures scroll on a low screen, so the buttons below stay in view. */}
-          <div className="print-static flex min-h-0 flex-col gap-6 p-5 sm:p-8 lg:overflow-y-auto lg:overscroll-contain">
+          <div className="print-static flex min-h-0 flex-col gap-6 p-5 sm:p-7 lg:overflow-y-auto lg:overscroll-contain">
             {result}
           </div>
-          <div className="mx-5 grid grid-cols-2 gap-2 border-t border-line py-5 sm:mx-8 sm:max-lg:flex print:hidden">
+          <div className="mx-5 grid grid-cols-2 gap-2 border-t border-line py-5 sm:mx-7 sm:max-lg:flex print:hidden">
             <CopyResultButton text={copyText} calculator={calculator} />
             <ShareButton text={copyText} />
             <ExcelButton sheet={copyText ? sheet : null} calculator={calculator} />

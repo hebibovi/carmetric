@@ -93,7 +93,7 @@ for (const locale of ["az", "ru"] as const) {
       await setPrefs(page);
       await page.goto(localePath(locale, path));
       if (CALCULATORS.some((c) => c.href === path)) {
-        await page.locator("form button").first().click();
+        await page.locator("[data-calculator] button").first().click();
         await expect(page.getByTestId("result-headline")).toBeVisible();
       }
       const texts = await page.evaluate(() => {

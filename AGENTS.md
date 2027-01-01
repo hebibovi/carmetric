@@ -15,3 +15,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Look of fields and cards
+
+The owner chose this style (reference: davai.az); keep it for anything new. Colours stay the site's own.
+
+- Cards: `.card` in `app/globals.css` (white, 20px corners, hairline ring, deep soft shadow). Each form
+  section, the result and each list entry is its own card. Panels inside a card are `bg-raised`, no border.
+- Fields: `.field-box` (12px corners, hairline edge, soft ring on focus), unit inside without a divider.
+  Quick choices for a field go inside its box, under a hairline (`shortcuts` of `NumberField`).
+- Choices: `.chip` pills. Things that open: `.plus` in a circle.
+- The car scenes (`components/scene`, `app/scene.css`) are not part of this and stay as they are.

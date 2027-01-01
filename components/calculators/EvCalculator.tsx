@@ -394,7 +394,7 @@ export function EvCalculator() {
             />
             <WarningList warnings={outcome.warnings.map((w) => t(w.text))} />
             {r.comparison && (
-              <div className="rounded-[var(--radius-control)] border border-line p-4">
+              <div className="rounded-[var(--radius-control)] bg-raised p-4">
                 <h3 className="font-semibold text-ink">
                   {t("Compared with your petrol/diesel figures")}
                 </h3>

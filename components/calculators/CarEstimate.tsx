@@ -285,15 +285,12 @@ export function CarEstimate() {
 
   return (
     <>
-      <section
-        aria-labelledby="estimate-heading"
-        className="mt-6 rounded-[var(--radius-card)] bg-surface"
-      >
+      <section aria-labelledby="estimate-heading" className="mt-5 flex flex-col gap-5">
         <h2 id="estimate-heading" className="sr-only">
           {t("How much will your car use?")}
         </h2>
         <form
-          className="flex flex-col gap-5 p-5 sm:p-8"
+          className="card flex flex-col gap-5 p-5 sm:p-7"
           onSubmit={(e) => e.preventDefault()}
           noValidate
         >
@@ -392,92 +389,94 @@ export function CarEstimate() {
         {r?.cost !== undefined && (
           <ResultBar label={costLabel} value={f.money(r.cost)} target={resultRef} />
         )}
-        <div
-          ref={resultRef}
-          className="border-t border-line bg-tint p-5 sm:px-8 sm:py-6"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {r && vehicle && facts ? (
-            <>
-              <div className="flex flex-wrap items-end gap-x-14 gap-y-5">
-                <div>
-                  <p className="text-muted">
-                    {costLabel}, {vehicleName(vehicle)}
+        <div className="card">
+          <div
+            ref={resultRef}
+            className="rounded-t-[var(--radius-card)] bg-tint p-5 sm:px-7 sm:py-6"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {r && vehicle && facts ? (
+              <>
+                <div className="flex flex-wrap items-end gap-x-14 gap-y-5">
+                  <div>
+                    <p className="text-muted">
+                      {costLabel}, {vehicleName(vehicle)}
+                    </p>
+                    <p className="tabular text-[2.625rem] leading-tight font-bold text-accent-text">
+                      {r.cost === undefined ? t("Add a price") : f.money(r.cost)}
+                    </p>
+                  </div>
+                  <dl className="grid grid-cols-2 gap-x-10 gap-y-4 sm:flex sm:flex-wrap">
+                    {facts.map((fact) => (
+                      <div key={fact.label}>
+                        <dt className="text-[0.95rem] text-muted">{fact.label}</dt>
+                        <dd
+                          className="tabular text-[1.2rem] font-bold text-ink"
+                          data-testid={fact.testId}
+                        >
+                          {fact.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="flex gap-2 sm:ml-auto">
+                    <ShareButton text={shareText} />
+                    <ExcelButton sheet={sheet} calculator="car" />
+                  </div>
+                </div>
+                {warnings.length > 0 && (
+                  <div className="mt-4">
+                    <WarningList warnings={warnings} />
+                  </div>
+                )}
+                {vehicle.fuel === "premium" && (
+                  <p className="mt-3 text-sm text-muted">
+                    {t("The manufacturer specifies higher-octane petrol for this engine.")}
                   </p>
-                  <p className="tabular text-[2.625rem] leading-tight font-bold text-accent-text">
-                    {r.cost === undefined ? t("Add a price") : f.money(r.cost)}
+                )}
+                {vehicle.plugIn && (
+                  <p className="mt-3 text-sm text-muted">
+                    {t("Plug-in hybrid: this is for driving on petrol, once the battery is empty.")}
                   </p>
-                </div>
-                <dl className="grid grid-cols-2 gap-x-10 gap-y-4 sm:flex sm:flex-wrap">
-                  {facts.map((fact) => (
-                    <div key={fact.label}>
-                      <dt className="text-[0.95rem] text-muted">{fact.label}</dt>
-                      <dd
-                        className="tabular text-[1.2rem] font-bold text-ink"
-                        data-testid={fact.testId}
-                      >
-                        {fact.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="flex gap-2 sm:ml-auto">
-                  <ShareButton text={shareText} />
-                  <ExcelButton sheet={sheet} calculator="car" />
-                </div>
-              </div>
-              {warnings.length > 0 && (
-                <div className="mt-4">
-                  <WarningList warnings={warnings} />
-                </div>
-              )}
-              {vehicle.fuel === "premium" && (
-                <p className="mt-3 text-sm text-muted">
-                  {t("The manufacturer specifies higher-octane petrol for this engine.")}
-                </p>
-              )}
-              {vehicle.plugIn && (
-                <p className="mt-3 text-sm text-muted">
-                  {t("Plug-in hybrid: this is for driving on petrol, once the battery is empty.")}
-                </p>
-              )}
-            </>
-          ) : (
-            <p className="text-muted">
-              {t(
-                askConsumption
-                  ? "We have no figure for this car. Enter its consumption to see the cost."
-                  : "Enter the distance and choose your car.",
-              )}
-            </p>
+                )}
+              </>
+            ) : (
+              <p className="text-muted">
+                {t(
+                  askConsumption
+                    ? "We have no figure for this car. Enter its consumption to see the cost."
+                    : "Enter the distance and choose your car.",
+                )}
+              </p>
+            )}
+          </div>
+          {r?.cost !== undefined && vehicle && price !== undefined && (
+            <CarCompare
+              first={{
+                vehicle,
+                cost: r.cost,
+                price: electric ? price : toPricePerLitre(price, vol),
+                consumption: r.consumption,
+              }}
+              mix={mix}
+              monthly={monthly}
+              distance={distance}
+              distanceUnit={units.distance}
+            />
           )}
-        </div>
-        {r?.cost !== undefined && vehicle && price !== undefined && (
-          <CarCompare
-            first={{
-              vehicle,
-              cost: r.cost,
-              price: electric ? price : toPricePerLitre(price, vol),
-              consumption: r.consumption,
-            }}
-            mix={mix}
-            monthly={monthly}
-            distance={distance}
-            distanceUnit={units.distance}
-          />
-        )}
-        <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 px-5 py-5 border-t border-line sm:px-8">
-          <CatalogNote source={vehicle?.source} />
-          <p className="ml-auto text-sm">
-            {t("Car not listed?")}{" "}
-            <LocaleLink
-              href="/fuel-cost-calculator"
-              className="text-accent-text underline underline-offset-4"
-            >
-              {t("Enter the consumption yourself")}
-            </LocaleLink>
-          </p>
+          <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-line px-5 py-5 sm:px-7">
+            <CatalogNote source={vehicle?.source} />
+            <p className="ml-auto text-sm">
+              {t("Car not listed?")}{" "}
+              <LocaleLink
+                href="/fuel-cost-calculator"
+                className="text-accent-text underline underline-offset-4"
+              >
+                {t("Enter the consumption yourself")}
+              </LocaleLink>
+            </p>
+          </div>
         </div>
       </section>
 
@@ -486,18 +485,18 @@ export function CarEstimate() {
           {t("Cost of driving from Baku")}
         </h2>
         <p className="mt-1 text-muted">{t("Distances are approximate")}</p>
-        <ul className="mt-3 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ROADS_FROM_BAKU.map(({ town, km }) => {
             const way = km * (back && !monthly ? 2 : 1);
             return (
-              <li key={town} className="border-b border-line-strong">
+              <li key={town} className="card">
                 <button
                   type="button"
                   onClick={() => {
                     setPeriod("trip");
                     form.fill("distance", convertDistance(km, "km", units.distance), 0);
                   }}
-                  className="flex min-h-13 w-full cursor-pointer items-baseline gap-3 py-3 text-left hover:text-accent-text"
+                  className="flex min-h-14 w-full cursor-pointer items-baseline gap-3 rounded-[var(--radius-card)] px-5 py-4 text-left hover:text-accent-text"
                 >
                   <span className="font-semibold">{t(town)}</span>
                   <span className="grow text-muted">

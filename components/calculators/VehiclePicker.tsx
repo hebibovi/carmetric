@@ -324,10 +324,7 @@ export function LookupBox({
   children: ReactNode;
 }) {
   return (
-    <details
-      open={open}
-      className="group rounded-[var(--radius-control)] border border-control sm:col-span-2"
-    >
+    <details open={open} className="group rounded-[var(--radius-control)] bg-raised sm:col-span-2">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
         {title}
         <svg

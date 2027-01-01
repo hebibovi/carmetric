@@ -16,7 +16,7 @@ export interface ReadoutProps {
 /** The headline figure of a result: large condensed numerals. */
 export function ResultSummaryCard({ label, value, sub }: ReadoutProps) {
   return (
-    <div className="rounded-[var(--radius-control)] bg-tint px-4 py-3.5 print:p-0">
+    <div className="rounded-[var(--radius-control)] bg-tint px-5 py-4 print:p-0">
       <p className="text-[0.95rem] text-muted">{label}</p>
       <p
         className="tabular mt-1 text-[clamp(2.1rem,5vw,2.625rem)] leading-tight font-bold text-accent-text"
@@ -108,10 +108,10 @@ export function BreakdownList({
 export function FormulaDisclosure({ children }: { children: ReactNode }) {
   const t = useT();
   return (
-    <details className="group rounded-[var(--radius-control)] border border-line bg-bg/40 print:hidden">
+    <details className="rounded-[var(--radius-control)] bg-raised print:hidden">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
         {t("How this was calculated")}
-        <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-45">
+        <span aria-hidden="true" className="plus">
           +
         </span>
       </summary>
@@ -147,7 +147,7 @@ export function EmptyResultState({
             {missing.map((m) => (
               <li
                 key={m}
-                className="rounded-[var(--radius-control)] border border-line-strong px-3 py-1 text-sm text-ink"
+                className="rounded-full border border-line-strong px-3 py-1 text-sm text-ink"
               >
                 {m}
               </li>

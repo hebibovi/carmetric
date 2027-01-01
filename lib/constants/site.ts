@@ -1,4 +1,6 @@
+import type { Locale } from "@/lib/i18n/config";
 import type { MsgKey } from "@/lib/i18n/translate";
+import type { CalculatorId } from "./calculators";
 
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
@@ -36,10 +38,10 @@ export function absoluteUrl(path: string): string {
   return `${SITE.url}${pagePath(path)}`;
 }
 
-/** Social preview image (static file in /public, 1200×630). */
-export const OG_IMAGE = {
-  url: "/og.png",
-  width: 1200,
-  height: 630,
-  alt: "Roadsum — Know what your car really costs",
-};
+/** Pages with a picture of their own for links in social networks. */
+export type OgId = CalculatorId | "home" | "road" | "car";
+
+/** That picture, 1200×630. The files in /public/og are made by scripts/share-pictures.mjs. */
+export function ogImage(id: OgId, locale: Locale, alt: string) {
+  return { url: `/og/${id}-${locale}.jpg`, width: 1200, height: 630, alt };
+}

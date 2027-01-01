@@ -13,6 +13,7 @@ export function infoMetadata(id: InfoId, locale: Locale): Metadata {
     path: `/${id}`,
     title: `${metaTitle} | Roadsum`,
     description: metaDescription,
+    image: "home",
   });
 }
 

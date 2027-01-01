@@ -41,6 +41,7 @@ Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.
 - [Maintenance](/car-maintenance-cost) per year = cost × 12 ÷ months between services, or cost × annual distance ÷ distance between services.
 - [EV charging](/ev-charging-cost) = distance × efficiency ÷ 100 ÷ (1 − 10% loss) × price.
 - [Customs costs](/customs-calculator) = duty + excise + 18% VAT + fees, at ${CUSTOMS_AZ.asOf} rates. The full cost adds the price, transport, other costs and loan interest.
+- [Yearly cost](/yearly-car-cost) = fuel + service + insurance + 12 loan payments.
 
 ## Good to know
 

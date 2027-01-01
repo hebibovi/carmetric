@@ -15,7 +15,8 @@ export async function generateMetadata(props: LangProps): Promise<Metadata> {
   return pageMetadata({
     locale,
     path: "/",
-    title: t("Roadsum – Know What Your Car Really Costs"),
+    image: "home",
+    title: t("Car Cost Calculator – Fuel, Loan, Customs and More | Roadsum"),
     description: t(SITE.description),
   });
 }

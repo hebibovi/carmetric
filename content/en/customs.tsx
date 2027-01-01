@@ -27,7 +27,7 @@ const azn = (n: number) => `₼${amt(n)}`;
 
 export const customsContent: CalculatorContent = {
   id: "customs",
-  metaTitle: "Azerbaijan Car Customs Calculator – Duty, Excise, VAT | Roadsum",
+  metaTitle: `Azerbaijan Car Customs Calculator ${CUSTOMS_AZ.asOf} – Duty, Excise, VAT | Roadsum`,
   metaDescription:
     "Estimate what it costs to import a car into Azerbaijan in 2027: import duty, excise, VAT, utilisation and clearance fees for petrol, diesel, hybrid and electric.",
   h1: "Car customs costs",

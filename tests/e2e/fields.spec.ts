@@ -189,6 +189,8 @@ test("phones keep the result in sight until it is reached", async ({ page }) => 
   const bar = page.getByTestId("result-bar");
   for (const c of CALCULATORS) {
     await page.goto(localePath("en", c.href));
+    await expect(bar).toBeVisible();
+    await page.getByRole("button", { name: "Reset" }).click();
     await expect(bar).toHaveCount(0);
     await page.getByRole("button", { name: "Load example" }).click();
     await expect(bar).toBeVisible();
@@ -215,6 +217,7 @@ test("copy and print stay in view on a low screen", async ({ page }) => {
 
 test("maintenance needs only the prices", async ({ page }) => {
   await page.goto("/az/car-maintenance-cost/");
+  await page.getByRole("button", { name: "Sıfırla" }).click();
   const item = page.getByRole("group", { name: "Şinlər", exact: true });
   await expect(item.getByLabel("Təkrarlanma")).toHaveValue("50.000");
   await page.getByLabel("İllik məsafəniz").fill("15000");
@@ -247,6 +250,7 @@ test("typing over a whole number replaces it, also when it was shown in groups",
 }) => {
   await page.goto("/az/auto-loan-calculator/");
   const price = page.getByLabel("Avtomobilin satış qiyməti");
+  await page.getByRole("button", { name: "Sıfırla" }).click();
   await price.fill("32.000");
   await page.getByLabel("İllik faiz dərəcəsi", { exact: true }).fill("0");
   await page.getByLabel("Kreditin müddəti, sürüşdürmə").fill("12");
@@ -359,6 +363,7 @@ test("charging at home and at stations gives an average price", async ({ page })
 
 test("the EV page says when the price difference is earned back", async ({ page }) => {
   await page.goto("/az/ev-charging-cost");
+  await page.getByRole("button", { name: "Sıfırla" }).click();
   await page.getByLabel("Məsafə", { exact: true }).fill("100");
   await page.getByLabel("Elektromobilin sərfiyyatı", { exact: true }).fill("18");
   await page.getByLabel("1 kVt·saat qiyməti", { exact: true }).fill("0,1");

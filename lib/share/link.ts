@@ -8,7 +8,7 @@ import type { Preferences } from "@/lib/storage/preferences";
  * write a link.
  */
 
-export type ShareScope = "home" | "fuel" | "loan" | "maintenance" | "ev" | "customs";
+export type ShareScope = "home" | "fuel" | "loan" | "maintenance" | "ev" | "customs" | "yearly";
 
 /** A form as the calculators keep it; the form itself checks its fields and units. */
 export interface SharedForm {
@@ -105,6 +105,16 @@ export const SCOPES: Record<ShareScope, Scope> = {
       "customs.age": ["from4To7", "upTo1", "from1To3", "from3To4", "over7"],
       "customs.freeTrade": NO_YES,
       "customs.fromCar": ["no", "filled", "unknown"],
+    },
+  },
+  yearly: {
+    forms: ["yearly"],
+    cars: [{ key: "yearly.car", kind: "fuel" }],
+    choices: {
+      "yearly.priceSource": SOURCES,
+      "yearly.grade": GRADES,
+      "yearly.premium": NO_YES,
+      "yearly.car.unknown": NO_YES,
     },
   },
 };

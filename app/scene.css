@@ -1,7 +1,7 @@
 /* The picture on top of every calculator. It reaches up behind the site header. */
 .scene {
   position: relative;
-  height: 27.5rem;
+  height: 21.5rem;
   margin-top: -4rem;
   padding-top: 4rem;
   overflow: hidden;
@@ -105,8 +105,8 @@
 .scene-car {
   position: absolute;
   right: -5px;
-  bottom: 1.5rem;
-  width: min(calc(100% + 10px), 33rem);
+  bottom: 1rem;
+  width: min(62%, 24rem);
   aspect-ratio: 1800 / 660;
 }
 .scene-body {
@@ -156,7 +156,7 @@
 .scene-pause {
   position: absolute;
   z-index: 3;
-  right: 0.75rem;
+  left: 1rem;
   bottom: 0.75rem;
   display: grid;
   place-items: center;
@@ -175,7 +175,7 @@
   transition: clip-path 0.3s ease-out;
 }
 .scene-loan {
-  bottom: 3.25rem;
+  bottom: 3rem;
 }
 .scene-mark {
   position: absolute;
@@ -199,6 +199,12 @@
   font-size: 0.95rem;
   line-height: 1.3;
   white-space: nowrap;
+}
+@media (max-width: 23rem) {
+  .scene-split {
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
 }
 .scene-split::before,
 .scene-split::after {
@@ -240,7 +246,7 @@
 
 /* The workshop is drawn to the scale of the car: 16 m wide against its 5.2 m. */
 .scene-garage {
-  --rise: 1.4rem;
+  --rise: 1rem;
   background: linear-gradient(#dee0e2 70%, #d0d4d7 70%);
 }
 .scene-workshop {
@@ -336,6 +342,7 @@
     stroke-width: 12px;
   }
   .scene-pause {
+    left: auto;
     right: max(1.5rem, calc(50% - 576px));
   }
 }

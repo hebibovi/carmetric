@@ -40,6 +40,7 @@ export const az: Record<InfoId, InfoContent> = {
 - [Texniki xidmət](/car-maintenance-cost), illik = qiymət × 12 ÷ servislər arasındakı ay, yaxud qiymət × illik məsafə ÷ servislər arasındakı məsafə.
 - [Elektromobil](/ev-charging-cost) = məsafə × sərfiyyat ÷ 100 ÷ (1 − 10% itki) × qiymət.
 - [Gömrük xərcləri](/customs-calculator) = rüsum + aksiz + 18% ƏDV + yığımlar, ${CUSTOMS_AZ.asOf}-ci ilin dərəcələri ilə. Tam xərcə qiymət, daşınma, digər xərclər və kreditin faizi də daxildir.
+- [İllik xərc](/yearly-car-cost) = yanacaq + servis + sığorta + 12 kredit ödənişi.
 
 ## Bilmək faydalıdır
 

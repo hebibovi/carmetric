@@ -6,6 +6,8 @@ test("the picture shows the same figure as the result", async ({ page }) => {
   for (const c of CALCULATORS) {
     await page.goto(`/az${c.href}`);
     const figure = page.getByTestId("scene-figure");
+    const reset = page.getByRole("button", { name: "Sıfırla" });
+    await reset.click();
     await expect(figure).toHaveCount(0);
     await page.locator("[data-calculator] button").first().click();
     const headline = await page.getByTestId("result-headline").textContent();
@@ -14,6 +16,7 @@ test("the picture shows the same figure as the result", async ({ page }) => {
   // Nothing is left over from the calculator before.
   await page.getByRole("main").getByRole("link", { name: "Avtokredit", exact: true }).click();
   await expect(page).toHaveURL(/auto-loan/);
+  await page.getByRole("button", { name: "Sıfırla" }).click();
   await expect(page.getByTestId("scene-figure")).toHaveCount(0);
 });
 
@@ -74,6 +77,7 @@ test("the chosen make drives on the home page", async ({ page }) => {
 
 test("the down payment paints the car", async ({ page }) => {
   await page.goto("/az/auto-loan-calculator");
+  await page.getByRole("button", { name: "Sıfırla" }).click();
   await expect(page.locator(".scene-mark")).toHaveCount(0);
   await page.locator("[data-calculator] button").first().click();
   // 5,000 of 32,000.

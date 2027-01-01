@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FuelCalculator } from "@/components/calculators/FuelCalculator";
 import { LoanCalculator } from "@/components/calculators/LoanCalculator";
@@ -25,6 +26,13 @@ beforeEach(() => {
   setPrefs({ unitSystem: "metric", currency: "USD" });
 });
 
+/** A page opens with the example; this leaves the form empty. */
+async function renderEmpty(calculator: ReactElement) {
+  render(calculator);
+  await screen.findByTestId("result-headline");
+  fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+}
+
 const headline = () => screen.getByTestId("result-headline").textContent;
 
 async function fillFuel(user: ReturnType<typeof userEvent.setup>) {
@@ -43,9 +51,22 @@ describe("NumberField", () => {
 });
 
 describe("FuelCalculator", () => {
+  it("opens with the example, but not over what was typed already", async () => {
+    const { unmount } = render(<FuelCalculator />);
+    await screen.findByTestId("result-headline");
+    expect(headline()).toBe("$29.25");
+    unmount();
+    __forgetAll();
+    render(<FuelCalculator />);
+    fireEvent.change(screen.getByLabelText("Distance"), { target: { value: "7" } });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(screen.getByLabelText("Distance")).toHaveValue("7");
+    expect(screen.getByTestId("empty-result")).toBeInTheDocument();
+  });
+
   it("shows the empty state, then a result that updates as inputs change", async () => {
     const user = userEvent.setup();
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     expect(screen.getByTestId("empty-result")).toBeInTheDocument();
     await fillFuel(user);
     expect(headline()).toBe("$29.25");
@@ -56,7 +77,7 @@ describe("FuelCalculator", () => {
 
   it("shows required errors only after a field is touched", async () => {
     const user = userEvent.setup();
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     expect(screen.queryByText("Distance is required.")).not.toBeInTheDocument();
     await user.click(screen.getByLabelText("Distance"));
     await user.tab();
@@ -65,7 +86,7 @@ describe("FuelCalculator", () => {
 
   it("rejects malformed and negative input with field-specific messages", async () => {
     const user = userEvent.setup();
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     await user.type(screen.getByLabelText("Distance"), "1,5");
     expect(screen.getByLabelText("Distance")).toHaveAccessibleDescription(/dot for decimals/);
     await user.type(screen.getByLabelText("Fuel price"), "-2");
@@ -76,7 +97,7 @@ describe("FuelCalculator", () => {
   it("converts entered values when the unit changes, keeping the result", async () => {
     setPrefs({ unitSystem: "us", currency: "USD" });
     const user = userEvent.setup();
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     await user.type(screen.getByLabelText("Distance"), "300");
     await user.type(screen.getByLabelText("Fuel consumption"), "30");
     await user.type(screen.getByLabelText("Fuel price"), "3.5");
@@ -93,7 +114,7 @@ describe("FuelCalculator", () => {
   it("formats with the selected currency", async () => {
     setPrefs({ unitSystem: "metric", currency: "EUR" });
     const user = userEvent.setup();
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     await fillFuel(user);
     expect(headline()).toBe("€29.25");
   });
@@ -101,7 +122,7 @@ describe("FuelCalculator", () => {
   it("uses US units when that is the preference", async () => {
     setPrefs({ unitSystem: "us", currency: "USD" });
     const user = userEvent.setup();
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     expect(screen.getByLabelText("Distance unit")).toHaveValue("mi");
     await user.click(screen.getByRole("button", { name: "Load example" }));
     expect(headline()).toBe("$35.00");
@@ -109,7 +130,7 @@ describe("FuelCalculator", () => {
 
   it("resets the form", async () => {
     const user = userEvent.setup();
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     await fillFuel(user);
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(screen.getByLabelText("Distance")).toHaveValue("");
@@ -120,7 +141,7 @@ describe("FuelCalculator", () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    render(<FuelCalculator />);
+    await renderEmpty(<FuelCalculator />);
     const copy = screen.getByRole("button", { name: "Copy result" });
     expect(copy).toBeDisabled();
     await fillFuel(user);
@@ -134,7 +155,7 @@ describe("FuelCalculator", () => {
 describe("other calculators", () => {
   it("loan: zero APR", async () => {
     const user = userEvent.setup();
-    render(<LoanCalculator />);
+    await renderEmpty(<LoanCalculator />);
     await user.type(screen.getByLabelText("Vehicle price"), "12000");
     await user.type(screen.getByLabelText("APR"), "0");
     fireEvent.change(screen.getByLabelText("Loan term, slider"), { target: { value: "48" } });
@@ -145,7 +166,7 @@ describe("other calculators", () => {
 
   it("loan: rejects a down payment above the price", async () => {
     const user = userEvent.setup();
-    render(<LoanCalculator />);
+    await renderEmpty(<LoanCalculator />);
     await user.type(screen.getByLabelText("Vehicle price"), "10000");
     await user.type(screen.getByLabelText("Down payment"), "12000");
     await user.type(screen.getByLabelText("APR"), "5");
@@ -155,7 +176,7 @@ describe("other calculators", () => {
 
   it("maintenance: lists distance items as not included without annual distance", async () => {
     const user = userEvent.setup();
-    render(<MaintenanceCalculator />);
+    await renderEmpty(<MaintenanceCalculator />);
     await user.click(screen.getByRole("button", { name: "Load example" }));
     // 135 + 210 + 131.25 + 36 + 60 + 400 = 972.25 ÷ 12
     expect(headline()).toBe("$81.02");
@@ -165,7 +186,7 @@ describe("other calculators", () => {
 
   it("ev: adds the charging loss to a typed consumption", async () => {
     const user = userEvent.setup();
-    render(<EvCalculator />);
+    await renderEmpty(<EvCalculator />);
     await user.click(screen.getByRole("button", { name: "Load example" }));
     // 1500 × 17 / 100 = 255 kWh ÷ 0.9 = 283.33 × 0.28 = 79.33
     expect(headline()).toBe("$79.33");
@@ -182,7 +203,7 @@ describe("MobileNavigation", () => {
     await user.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
     const nav = screen.getByRole("navigation", { name: "Mobile" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(10);
+    expect(within(nav).getAllByRole("link")).toHaveLength(12);
     expect(within(nav).getAllByRole("link")[0]).toHaveFocus();
     await act(async () => {
       await user.keyboard("{Escape}");

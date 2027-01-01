@@ -14,6 +14,8 @@ import {
   UNIT_LABELS,
   unitDefaultsFor,
 } from "@/lib/conversions/units";
+import { ANSWERS_HREF } from "@/lib/constants/answers";
+import { CALCULATORS } from "@/lib/constants/calculators";
 import { ROADS_FROM_BAKU } from "@/lib/constants/roads";
 import { roadCar, useInScene } from "@/lib/scene";
 import { type DrivingMix, type Vehicle, vehicleName } from "@/lib/vehicles/catalog";
@@ -39,7 +41,8 @@ import {
   type Way,
   WAY_OPTIONS,
 } from "./shared";
-import { CatalogNote, variantLabel, VehiclePicker } from "./VehiclePicker";
+import { CatalogNote, VehiclePicker } from "./VehiclePicker";
+import { variantLabel } from "@/lib/vehicles/label";
 
 const FIELDS = [
   "distance",
@@ -480,6 +483,24 @@ export function CarEstimate() {
         </div>
       </section>
 
+      <section aria-labelledby="all-heading" className="print-hide mt-10">
+        <h2 id="all-heading" className="text-[1.375rem] leading-tight font-bold">
+          {t("All calculators")}
+        </h2>
+        <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {CALCULATORS.map((c) => (
+            <li key={c.id} className="card">
+              <LocaleLink
+                href={c.href}
+                className="flex h-full min-h-16 items-center rounded-[var(--radius-card)] px-5 py-3 text-[1.0625rem] leading-snug font-semibold hover:text-accent-text"
+              >
+                {t(c.title)}
+              </LocaleLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="roads-heading" className="mt-10">
         <h2 id="roads-heading" className="text-[1.375rem] leading-tight font-bold">
           {t("Cost of driving from Baku")}
@@ -510,6 +531,14 @@ export function CarEstimate() {
             );
           })}
         </ul>
+        <p className="mt-4">
+          <LocaleLink
+            href={ANSWERS_HREF}
+            className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"
+          >
+            {t("All cars and roads")}
+          </LocaleLink>
+        </p>
       </section>
     </>
   );

@@ -220,6 +220,7 @@ export function CarScene({ id, title }: { id: CalculatorId; title: string }) {
   return (
     <div className="scene" data-dark={id === "ev" ? "" : undefined}>
       {id === "fuel" && <Road car={car} nudge={value} />}
+      {id === "yearly" && <Road car="eclass" nudge={value} />}
       {id === "customs" && <Road car="sclass" nudge={value} />}
       {id === "loan" && <Paint share={share} />}
       {id === "ev" && <Battery nudge={value} />}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { ResultBar } from "@/components/results/ResultBar";
 import {
   CopyResultButton,
@@ -12,6 +13,8 @@ import {
 import type { CalculatorId } from "@/lib/constants/calculators";
 import { useInScene } from "@/lib/scene";
 import type { Sheet } from "@/lib/export/xlsx";
+import { readLink, SCOPES } from "@/lib/share/link";
+import { recall } from "@/lib/storage/kept";
 
 export function CalculatorShell({
   calculator,
@@ -47,8 +50,37 @@ export function CalculatorShell({
   useInScene("label", headline?.label);
   useInScene("value", headline?.value);
   const resultRef = useRef<HTMLElement>(null);
+
+  // A first visit opens with the example. Whether it is one is seen here, before the form has
+  // kept anything. Visitors who were quicker and have already turned to the form keep it empty.
+  const shellRef = useRef<HTMLDivElement>(null);
+  const loadExample = useRef(onLoadExample);
+  useLayoutEffect(() => {
+    loadExample.current = onLoadExample;
+  });
+  useLayoutEffect(() => {
+    const kept = SCOPES[calculator].forms.some((id) => recall(id) !== undefined);
+    if (kept || readLink(calculator, location.hash)) return;
+    const shell = shellRef.current!;
+    let touched = false;
+    const touch = () => (touched = true);
+    const signs = ["input", "change", "click"];
+    signs.forEach((sign) => shell.addEventListener(sign, touch, true));
+    const timer = setTimeout(() => {
+      signs.forEach((sign) => shell.removeEventListener(sign, touch, true));
+      if (touched || shell.contains(document.activeElement)) return;
+      // The form first takes over the visitor's units and currency.
+      flushSync(() => {});
+      loadExample.current();
+    });
+    return () => {
+      clearTimeout(timer);
+      signs.forEach((sign) => shell.removeEventListener(sign, touch, true));
+    };
+  }, [calculator]);
   return (
     <div
+      ref={shellRef}
       className="mt-3 grid gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]"
       data-calculator={calculator}
     >

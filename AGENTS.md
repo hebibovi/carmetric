@@ -26,3 +26,8 @@ The owner chose this style (reference: davai.az); keep it for anything new. Colo
   Quick choices for a field go inside its box, under a hairline (`shortcuts` of `NumberField`).
 - Choices: `.chip` pills. Things that open: `.plus` in a circle.
 - The car scenes (`components/scene`, `app/scene.css`) are not part of this and stay as they are.
+
+## Pages made from data
+
+- `/fuel-costs/*` (`lib/constants/answers.ts`, texts in `content/answers.ts`) are worked out at build time.
+- Pictures for social networks: `npm run build && node scripts/share-pictures.mjs`, after a new title or calculator.

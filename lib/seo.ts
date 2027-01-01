@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_IMAGE, pagePath, SITE } from "@/lib/constants/site";
+import { ogImage, type OgId, pagePath, SITE } from "@/lib/constants/site";
 import { type Locale, LOCALES, localePath } from "@/lib/i18n/config";
 
 /** hreflang links for one route; "x-default" is the root, which picks a language. */
@@ -15,12 +15,15 @@ export function pageMetadata({
   path,
   title,
   description,
+  image,
 }: {
   locale: Locale;
   path: string;
   title: string;
   description: string;
+  image: OgId;
 }): Metadata {
+  const picture = ogImage(image, locale, title);
   const url = pagePath(localePath(locale, path));
   return {
     metadataBase: new URL(SITE.url),
@@ -36,9 +39,9 @@ export function pageMetadata({
       url,
       locale,
       alternateLocale: LOCALES.filter((l) => l !== locale),
-      images: [OG_IMAGE],
+      images: [picture],
     },
-    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", title, description, images: [picture.url] },
     formatDetection: { telephone: false },
   };
 }

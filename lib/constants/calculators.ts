@@ -1,6 +1,6 @@
 import type { MsgKey } from "@/lib/i18n/translate";
 
-export type CalculatorId = "fuel" | "loan" | "maintenance" | "ev" | "customs";
+export type CalculatorId = "fuel" | "loan" | "maintenance" | "ev" | "customs" | "yearly";
 
 export interface CalculatorMeta {
   id: CalculatorId;
@@ -47,6 +47,13 @@ export const CALCULATORS: readonly CalculatorMeta[] = [
     name: "Car Customs Calculator (Azerbaijan)",
     title: "Customs costs",
     tab: "Customs costs",
+  },
+  {
+    id: "yearly",
+    href: "/yearly-car-cost",
+    name: "Yearly Car Cost Calculator",
+    title: "Yearly cost",
+    tab: "Yearly cost",
   },
 ] as const;
 

@@ -78,6 +78,9 @@ test.describe("every calculator completes with valid inputs, without console err
       await setMetricUsd(page);
       await page.goto(localePath("en", c.href));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Every calculator opens with its example; a reset empties it.
+      await expect(page.getByTestId("result-headline")).toBeVisible();
+      await page.getByRole("button", { name: "Reset" }).click();
       await expect(page.getByTestId("empty-result")).toBeVisible();
       await page.getByRole("button", { name: "Load example" }).click();
       await expect(page.getByTestId("result-headline")).toHaveText(
@@ -391,7 +394,8 @@ test("entries are still there after visiting another calculator, until a reload"
   await expect(page.getByLabel("Marka")).toHaveValue("");
   await distance.fill("700");
   await page.reload();
-  await expect(distance).toHaveValue("");
+  // The example again.
+  await expect(distance).toHaveValue("250");
 });
 
 test("the home page keeps the chosen car", async ({ page }) => {
@@ -527,6 +531,8 @@ test("loan: the down payment slider follows the price until an amount is typed",
   const price = page.getByLabel("Avtomobilin satış qiyməti");
   const down = page.getByLabel("İlkin ödəniş", { exact: true });
   const slider = page.getByLabel("İlkin ödəniş, sürüşdürmə");
+  await page.getByRole("button", { name: "Sıfırla" }).click();
+  await expect(down).toHaveValue("");
   await slider.fill("20");
   await expect(down).toHaveValue("");
   await price.fill("30000");

@@ -1,6 +1,7 @@
 "use client";
 
 import { LocaleLink, useT } from "@/lib/i18n/client";
+import { ANSWERS_HREF } from "@/lib/constants/answers";
 import { INFO_PAGES } from "@/lib/constants/calculators";
 import { Logo } from "./Logo";
 
@@ -12,7 +13,10 @@ export function SiteFooter() {
         <Logo />
         <nav aria-label={t("About Roadsum")}>
           <ul className="flex flex-wrap gap-x-6">
-            {INFO_PAGES.map((p) => (
+            {[
+              { href: ANSWERS_HREF, label: "Fuel use by car and road" } as const,
+              ...INFO_PAGES,
+            ].map((p) => (
               <li key={p.href}>
                 <LocaleLink
                   href={p.href}

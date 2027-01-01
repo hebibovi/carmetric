@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { answerHref, ANSWERS, ANSWERS_HREF } from "@/lib/constants/answers";
 import { CALCULATORS, INFO_PAGES } from "@/lib/constants/calculators";
 import { absoluteUrl } from "@/lib/constants/site";
 import { LOCALES, localePath } from "@/lib/i18n/config";
@@ -13,6 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: c.href,
       changeFrequency: "monthly" as const,
       priority: 0.9,
+    })),
+    ...[ANSWERS_HREF, ...ANSWERS.map(answerHref)].map((path) => ({
+      path,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     ...INFO_PAGES.map((p) => ({
       path: p.href,

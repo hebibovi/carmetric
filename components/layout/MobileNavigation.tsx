@@ -2,6 +2,7 @@
 
 import { LocaleLink, useRoute, useT } from "@/lib/i18n/client";
 import { useEffect, useId, useRef, useState } from "react";
+import { ANSWERS_HREF } from "@/lib/constants/answers";
 import { CALCULATORS, INFO_PAGES } from "@/lib/constants/calculators";
 import { CurrencySelector, UnitSystemSelect } from "./PreferenceControls";
 
@@ -72,7 +73,10 @@ export function MobileNavigation() {
               ))}
             </ul>
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-              {INFO_PAGES.map((p) => (
+              {[
+                { href: ANSWERS_HREF, label: "Fuel use by car and road" } as const,
+                ...INFO_PAGES,
+              ].map((p) => (
                 <li key={p.href}>
                   <LocaleLink
                     href={p.href}

@@ -1,7 +1,7 @@
 # Roadsum
 
 **Know what your car really costs.** Pick a car and a distance to see
-its fuel use, plus six free, no-login car cost calculators that run entirely in the browser:
+its fuel use, plus seven free, no-login car cost calculators that run entirely in the browser:
 
 | Route                   | Calculator                                                       |
 | ----------------------- | ---------------------------------------------------------------- |
@@ -10,6 +10,8 @@ its fuel use, plus six free, no-login car cost calculators that run entirely in 
 | `/car-maintenance-cost` | Monthly/annual budget from time- or distance-based service items |
 | `/ev-charging-cost`     | Charging cost with losses, petrol comparison                     |
 | `/customs-calculator`   | Azerbaijan customs charges and full cost of an imported car      |
+| `/yearly-car-cost`      | Fuel, service, insurance and loan in one yearly figure           |
+| `/fuel-costs`           | Ready answers by car and by road from Baku                       |
 
 Every page exists in Azerbaijani, English and Russian under `/az/`, `/en/` and `/ru/`. The root `/`
 sends visitors to the language they picked before or to their browser’s language (English if it is

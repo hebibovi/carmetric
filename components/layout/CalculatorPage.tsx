@@ -17,6 +17,7 @@ export function calculatorMetadata(id: CalculatorId, locale: Locale): Metadata {
     path: getCalculator(id).href,
     title: content.metaTitle,
     description: content.metaDescription,
+    image: id,
   });
 }
 

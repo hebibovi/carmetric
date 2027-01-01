@@ -1,15 +1,19 @@
 import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
+import { AZN_FUEL_PRICES } from "@/lib/constants/fuel-prices";
+import { INSURANCE_AZ } from "@/lib/constants/insurance-az";
 import * as ex from "./examples";
 import { fromPlain, numbersFor } from "./format";
 
+const YEAR = AZN_FUEL_PRICES.asOf;
 const { amt, num } = numbersFor("az");
 const azn = (n: number) => `${amt(n)} ₼`;
+const part = (id: string) => ex.yearly.parts.find((p) => p.id === id)?.yearly ?? 0;
 const line = (id: string) => ex.maintenance.lines.find((l) => l.id === id)?.annual ?? 0;
 const { dutyUsdPerCc: duty, excise, utilisationFee } = CUSTOMS_AZ;
 
 export const azContent = fromPlain({
   fuel: {
-    metaTitle: "Yanacaq xərci kalkulyatoru – sərfiyyat və qiymət",
+    metaTitle: `Yanacaq xərci kalkulyatoru ${YEAR} – maşın nə qədər yandırır`,
     metaDescription:
       "Yola nə qədər yanacaq gedəcəyini və neçəyə başa gələcəyini hesablayın. Km və ya mil, L/100 km, istənilən valyuta. Pulsuz, qeydiyyatsız.",
     h1: "Yanacaq xərci kalkulyatoru",
@@ -53,7 +57,7 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
     ],
   },
   loan: {
-    metaTitle: "Avtokredit kalkulyatoru – aylıq ödəniş və faiz",
+    metaTitle: "Avtokredit kalkulyatoru – maşın krediti, aylıq ödəniş və faiz",
     metaDescription:
       "Qiymət, ilkin ödəniş, faiz və müddətə görə avtokreditin aylıq ödənişini, cəmi faizini və ödəniş cədvəlini hesablayın.",
     h1: "Avtokredit kalkulyatoru",
@@ -91,7 +95,7 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
     ],
   },
   maintenance: {
-    metaTitle: "Texniki xidmət xərci kalkulyatoru – servis büdcəsi",
+    metaTitle: "Maşının texniki xidmət xərci – servis kalkulyatoru",
     metaDescription:
       "Öz servis qiymətləriniz və intervallarınızla real texniki xidmət büdcəsi qurun: yağ, şin, əyləc, akkumulyator və təmir, aylıq və illik.",
     h1: "Texniki xidmət xərci kalkulyatoru",
@@ -129,7 +133,7 @@ Hər iş illik xərcə çevrilir:
     ],
   },
   ev: {
-    metaTitle: "Elektromobil doldurma xərci kalkulyatoru",
+    metaTitle: `Elektromobil doldurma xərci ${YEAR} – evdə və stansiyada`,
     metaDescription:
       "Elektromobili doldurmağın neçəyə başa gəldiyini hesablayın: itkilər, 100 km-in qiyməti, benzin və ya dizel avtomobili ilə müqayisə. Pulsuz.",
     h1: "Elektromobil doldurma xərci kalkulyatoru",
@@ -170,7 +174,7 @@ Hər iş illik xərcə çevrilir:
     ],
   },
   customs: {
-    metaTitle: "Avtomobil gömrük kalkulyatoru – rüsum, aksiz, ƏDV",
+    metaTitle: `Maşın gömrük kalkulyatoru ${CUSTOMS_AZ.asOf} – rüsum, aksiz, ƏDV`,
     metaDescription:
       "Azərbaycana gətirilən avtomobilin gömrük xərcini hesablayın: idxal rüsumu, aksiz, ƏDV, yığımlar və utilizasiya haqqı, mühərrik həcminə, yaşa və yanacağa görə.",
     h1: "Avtomobilin gömrük xərcləri",
@@ -226,6 +230,38 @@ Hər iş illik xərcə çevrilir:
       [
         "Gömrük mənim qiymətimdən fərqli qiymət götürə bilər?",
         "Bəli. Bəyan edilən qiymət çox aşağı görünsə, gömrük avtomobili özü qiymətləndirə bilər. Bu, ƏDV-ni, köhnə elektromobillərdə isə rüsumu da artırır.",
+      ],
+    ],
+  },
+  yearly: {
+    metaTitle: `Maşının illik xərci ${YEAR} – yanacaq, sığorta, servis, kredit`,
+    metaDescription:
+      "Maşın ildə neçəyə başa gəlir? Yanacaq, servis, icbari sığorta və kredit bir yerdə: illik, aylıq və 1 km üçün xərc.",
+    h1: "Maşının illik xərci",
+    formula: `
+- **Yanacaq** = illik məsafə × sərfiyyat ÷ 100 × qiymət.
+- **Kredit** = aylıq ödəniş × 12.
+- **İllik xərc** = yanacaq + servis və təmir + sığorta + kredit. 12-yə böləndə aylıq xərc alınır.`,
+    assumptions: `
+- Sığorta düymələri Azərbaycandakı icbari sığortanı verir: ${INSURANCE_AZ.base} ₼ × mühərrikin həcmi (1–5) × Bakı üçün ${num(INSURANCE_AZ.baku)}, [Mərkəzi Bankın qaydası](https://e-qanun.az/framework/50079) ilə. Bakıdan kənarda bir az azdır. Az təcrübə, köhnə maşın və qəzalar onu artırır, qəzasız illər azaldır.
+- Cərimə, dayanacaq, yuma və maşının ucuzlaşması daxil deyil.`,
+    scenario:
+      "İldə 15 000 km, 100 km-ə 8 L, benzinin litri 1,35, servis 900, Bakıda sığortalanmış 2.0 L mühərrik, kreditsiz.",
+    steps: [
+      ["Yanacaq: 15 000 × 8 ÷ 100 × 1,35", amt(part("fuel"))],
+      ["Servis və təmir", amt(part("service"))],
+      ["Sığorta: 50 × 1,5 × 1,1", amt(part("insurance"))],
+      ["İllik xərc", amt(ex.yearly.yearly)],
+    ],
+    conclusion: `Bu, ayda ${amt(ex.yearly.monthly)}, bir kilometrə ${num(ex.yearly.perDistanceUnit)} deməkdir.`,
+    faqs: [
+      [
+        "Azərbaycanda illik yol vergisi var?",
+        "Azərbaycanda qeydiyyatda olan maşın üçün ayrıca hesab gəlmir. Vergi Məcəlləsinə görə (210 və 211-ci maddələr) yol vergisi benzin və dizeldən tutulur, yəni artıq yanacağın qiymətindədir.",
+      ],
+      [
+        "Kredit maşının xərcinə aiddir?",
+        "Bu pul hər ay cibinizdən çıxır, ona görə burada göstərilir. Yalnız sürmək neçəyə başa gəldiyini görmək üçün boş saxlayın.",
       ],
     ],
   },

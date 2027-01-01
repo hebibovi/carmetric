@@ -10,13 +10,11 @@ declare global {
 /**
  * Inline script for the top of the page. On a slow connection visitors reach the fields before
  * React has started, and React then puts its own values back. This notes what they did.
- * Once React has taken over the document (the "__reactContainer" key) it handles events itself.
  */
 export const EARLY_INPUT_SCRIPT = `(function(){var m=window.__early=new Map();
 function note(e){if(!window.__early)return;
 var t=e.target,c=e.type==="click",n=c?t.closest&&t.closest("button"):t;
 if(!n||!("value" in n))return;
-for(var k in document)if(k.indexOf("__reactContainer")===0){m.delete(n);return}
 m.set(n,c||(n.type==="checkbox"||n.type==="radio"?n.checked:n.value))}
 ["input","change","click"].forEach(function(x){window.addEventListener(x,note,true)})})()`;
 
@@ -26,10 +24,23 @@ function setNative(node: HTMLInputElement | HTMLSelectElement, value: string) {
   Object.getOwnPropertyDescriptor(proto.prototype, "value")?.set?.call(node, value);
 }
 
-/** Does what the visitor did before the page had started once more, now that it can react. */
-export async function replayEarlyInput() {
+/** Ends the noting. To be called in the commit in which React takes over the page. */
+export function takeEarlyInput(): () => Promise<void> {
   const early = window.__early;
   window.__early = undefined;
+  // A press can make React take over at once and then handle that press itself. It does so for
+  // fields too, but only after putting its own value back, so those still have to be replayed.
+  const pressed = window.event?.target;
+  for (const node of early?.keys() ?? []) {
+    if (node instanceof HTMLButtonElement && pressed instanceof Node && node.contains(pressed)) {
+      early?.delete(node);
+    }
+  }
+  return () => replay(early);
+}
+
+/** Does what the visitor did before the page had started once more, now that it can react. */
+async function replay(early: Window["__early"]) {
   const active = document.activeElement;
   for (const [node, value] of early ?? []) {
     if (!node.isConnected || node.disabled) continue;

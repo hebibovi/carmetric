@@ -12,6 +12,9 @@ async function slowScripts(page: Page) {
 }
 
 test("choices made while the page is still loading are kept", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("roadsum:prefs", '{"unitSystem":"metric","currency":"USD"}'),
+  );
   const release = await slowScripts(page);
   await page.goto("/en/fuel-cost-calculator/", { waitUntil: "commit" });
   await page.getByRole("banner").getByLabel("Units").selectOption("us");
@@ -37,4 +40,21 @@ test("a button pressed while the page is still loading works once", async ({ pag
   release();
   await expect(page.getByTestId("result-headline")).toBeVisible();
   await expect(page.getByLabel("Down payment, slider")).toHaveValue("20");
+});
+
+test("a choice made at the very moment the page starts is kept", async ({ page }) => {
+  for (const delay of [0, 15, 30, 45, 60, 80, 100, 130]) {
+    await page.addInitScript((ms) => {
+      localStorage.setItem("roadsum:prefs", '{"unitSystem":"metric","currency":"USD"}');
+      addEventListener("DOMContentLoaded", () =>
+        setTimeout(() => {
+          const units = document.querySelector<HTMLSelectElement>("header select")!;
+          units.value = "us";
+          units.dispatchEvent(new Event("change", { bubbles: true }));
+        }, ms),
+      );
+    }, delay);
+    await page.goto("/en/fuel-cost-calculator/");
+    await expect(page.getByLabel("Fuel price unit"), `after ${delay} ms`).toHaveValue("gal");
+  }
 });

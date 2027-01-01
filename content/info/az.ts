@@ -39,7 +39,7 @@ export const az: Record<InfoId, InfoContent> = {
 - [Avtokredit](/auto-loan-calculator): ödəniş = P × r × (1 + r)^n^ ÷ ((1 + r)^n^ − 1). P kredit məbləği, r aylıq faiz, n ayların sayıdır.
 - [Texniki xidmət](/car-maintenance-cost), illik = qiymət × 12 ÷ servislər arasındakı ay, yaxud qiymət × illik məsafə ÷ servislər arasındakı məsafə.
 - [Elektromobil](/ev-charging-cost) = məsafə × sərfiyyat ÷ 100 ÷ (1 − 10% itki) × qiymət.
-- [Gömrük xərcləri](/customs-calculator) = rüsum + aksiz + 18% ƏDV + yığımlar, ${CUSTOMS_AZ.asOf}-cı ilin dərəcələri ilə. Tam xərcə qiymət, daşınma, digər xərclər və kreditin faizi də daxildir.
+- [Gömrük xərcləri](/customs-calculator) = rüsum + aksiz + 18% ƏDV + yığımlar, ${CUSTOMS_AZ.asOf}-ci ilin dərəcələri ilə. Tam xərcə qiymət, daşınma, digər xərclər və kreditin faizi də daxildir.
 
 ## Bilmək faydalıdır
 

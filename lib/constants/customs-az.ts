@@ -1,19 +1,20 @@
 /**
- * Azerbaijan passenger-car import charges, 2026. Every rate used by the customs
+ * Azerbaijan passenger-car import charges, 2027. Every rate used by the customs
  * calculator lives here, so a change in the law is a change to this file only.
  *
- * Checked against documents published on customs.gov.az (December 2026):
+ * Checked against the official texts on e-qanun.az and customs.gov.az (1 January 2027):
  * - excise: Tax Code art. 190.4.1, 190.4.1-3 and 190.4.1-4;
  * - VAT: Tax Code art. 164 (no exemption left for electric or hybrid passenger cars);
  * - fees: Cabinet of Ministers decision no. 168 of 26 April 2016, 2.1, 2.4 and 2.6;
  * - duty per cm³, the one-year limit and the VAT base: the Committee's own calculator at
  *   /az/ferdler-ucun/avtomobillerin-getirilmesi. That calculator still uses the older 1.2
  *   and 1.5 age coefficients and the expired hybrid and electric VAT exemptions;
- * - electric duty: Cabinet of Ministers decision no. 411 of 11 November 2022.
- * From press summaries only: utilisation fee (decision no. 61 of 31 January 2024).
+ * - duty rates, electric cars included: Cabinet of Ministers decision no. 500 of
+ *   17 November 2017, heading 8703, with its changes up to 15 December 2026;
+ * - utilisation fee: Cabinet of Ministers decision no. 61 of 31 January 2024.
  */
 export const CUSTOMS_AZ = {
-  asOf: "2026",
+  asOf: "2027",
   officialCalculatorUrl: "https://customs.gov.az/az/ferdler-ucun/avtomobillerin-getirilmesi",
   /** Official AZN per USD rate, unchanged since 2017. */
   usdRate: 1.7,

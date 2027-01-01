@@ -96,9 +96,9 @@ test("fuel type buttons fill in the price", async ({ page }) => {
     const price = page.getByLabel("Yanacaq qiyməti", { exact: true });
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     for (const [name, value] of [
-      ["Aİ-92", "1,15"],
+      ["Aİ-92", "1,35"],
       ["Aİ-95", "1,6"],
-      ["Dizel", "1,1"],
+      ["Dizel", "1,3"],
     ]) {
       await button(name).click();
       await expect(price).toHaveValue(value);
@@ -124,9 +124,9 @@ test("the suggested price follows a diesel car, but a typed price stays", async 
     const label = (await select.locator("option").allTextContents()).find((o) => engine.test(o));
     await select.selectOption({ label });
   };
-  await expect(price).toHaveValue("1,15");
+  await expect(price).toHaveValue("1,35");
   await pickCar("Volkswagen", "Jetta", "2014", /dizel/i);
-  await expect(price).toHaveValue("1,1");
+  await expect(price).toHaveValue("1,3");
   await price.fill("2");
   await pickCar("Toyota", "Camry", "2020", /2\.5/);
   await expect(price).toHaveValue("2");
@@ -231,15 +231,15 @@ test("the manat price is suggested in gallons too, and again after a reset", asy
   );
   for (const path of ["/", "/fuel-cost-calculator"]) {
     await page.goto(localePath("en", path));
-    // 1.15 × 3.785411784
-    await expect(page.getByLabel("Fuel price", { exact: true })).toHaveValue("4.35");
+    // 1.35 × 3.785411784
+    await expect(page.getByLabel("Fuel price", { exact: true })).toHaveValue("5.11");
   }
   const price = page.getByLabel("Fuel price", { exact: true });
   await price.fill("9");
   await page.getByRole("button", { name: "Reset" }).click();
-  await expect(price).toHaveValue("4.35");
+  await expect(price).toHaveValue("5.11");
   await page.getByRole("button", { name: "Load example" }).click();
-  await expect(price).toHaveValue("4.35");
+  await expect(price).toHaveValue("5.11");
 });
 
 test("typing over a whole number replaces it, also when it was shown in groups", async ({

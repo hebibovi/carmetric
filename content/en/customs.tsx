@@ -29,7 +29,7 @@ export const customsContent: CalculatorContent = {
   id: "customs",
   metaTitle: "Azerbaijan Car Customs Calculator – Duty, Excise, VAT | Roadsum",
   metaDescription:
-    "Estimate what it costs to import a car into Azerbaijan in 2026: import duty, excise, VAT, utilisation and clearance fees for petrol, diesel, hybrid and electric.",
+    "Estimate what it costs to import a car into Azerbaijan in 2027: import duty, excise, VAT, utilisation and clearance fees for petrol, diesel, hybrid and electric.",
   h1: "Car customs costs",
   formula: (
     <ol>
@@ -67,12 +67,12 @@ export const customsContent: CalculatorContent = {
   assumptions: (
     <ul>
       <li>
-        Rates are for passenger cars imported in {CUSTOMS_AZ.asOf}. Duty, excise, VAT and customs
-        fees follow the documents published by the State Customs Committee; the utilisation fee
-        comes from press summaries. The Committee sets the final amount.
+        Rates are for passenger cars imported in {CUSTOMS_AZ.asOf}. All of them were checked against
+        the official texts of the law in January 2027. The State Customs Committee sets the final
+        amount.
       </li>
       <li>
-        Electric and hybrid cars pay VAT: the Tax Code no longer exempts them in 2026. A hybrid pays
+        Electric and hybrid cars pay VAT: the Tax Code no longer exempts them in 2027. A hybrid pays
         the same duty and excise as an ordinary car with that engine; for a diesel hybrid, choose
         “Diesel”.
       </li>
@@ -116,11 +116,11 @@ export const customsContent: CalculatorContent = {
   },
   faqs: [
     {
-      question: "Do electric cars pay VAT in 2026?",
+      question: "Do electric cars pay VAT in 2027?",
       answer: (
         <p>
-          Yes. The exemption for electric and hybrid passenger cars is no longer in the Tax Code for
-          2026, so 18% is charged. Electric cars still pay no excise, and no import duty for the
+          Yes. The exemption for electric and hybrid passenger cars is no longer in the Tax Code in
+          2027, so 18% is charged. Electric cars still pay no excise, and no import duty for the
           first three years after production.
         </p>
       ),

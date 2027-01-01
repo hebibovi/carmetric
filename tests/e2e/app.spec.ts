@@ -168,7 +168,7 @@ test("a Chinese car: declared figure, or the reader’s own", async ({ page }) =
   await pick(car.getByLabel("Model"), "Destroyer 05");
   await expect(page.getByTestId("estimate-used")).toHaveText("4,6 L");
   await expect(car).toContainText("Elan edilmiş göstərici");
-  await expect(car).toContainText("5,29");
+  await expect(car).toContainText("6,21");
 
   await pick(car.getByLabel("Marka"), "Changan");
   await pick(car.getByLabel("Model"), "UNI-S");
@@ -178,7 +178,7 @@ test("a Chinese car: declared figure, or the reader’s own", async ({ page }) =
   await expect(car).toContainText("Sərfiyyat çox yüksəkdir");
   await car.getByLabel("Sərfiyyat", { exact: true }).fill("10");
   await expect(page.getByTestId("estimate-used")).toHaveText("10 L");
-  await expect(car).toContainText("11,50");
+  await expect(car).toContainText("13,50");
 });
 
 test("the calculators list every car, also those without a figure", async ({ page }) => {
@@ -247,14 +247,14 @@ test("gallons are offered only with US units, on the English pages", async ({ pa
 test("home in manat: example car, return trip, roads from Baku", async ({ page }) => {
   await page.goto("/az");
   const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
-  // 360 km × 6.9 L/100 km × 1.15 AZN
-  await expect(car).toContainText("28,57");
+  // 360 km × 6.9 L/100 km × 1.35 AZN
+  await expect(car).toContainText("33,53");
   await car.getByText("Gediş-gəliş", { exact: true }).click();
-  await expect(car).toContainText("57,13");
+  await expect(car).toContainText("67,07");
   await page.getByRole("button", { name: /Quba/ }).click();
   await expect(car.getByLabel("Məsafə", { exact: true })).toHaveValue("170");
   // 2 × 170 km
-  await expect(car).toContainText("26,98");
+  await expect(car).toContainText("31,67");
   // The suggested manat price must not turn into dollars.
   await page.getByRole("banner").getByLabel("Valyuta").selectOption("USD");
   await expect(car.getByLabel("Yanacaq qiyməti", { exact: true })).toHaveValue("");
@@ -399,11 +399,11 @@ test("the home page keeps the chosen car", async ({ page }) => {
   const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
   await pick(car.getByLabel("Marka"), "BYD");
   await pick(car.getByLabel("Model"), "Chazor");
-  await expect(car).toContainText("19,04");
+  await expect(car).toContainText("22,36");
   await page.getByRole("main").getByRole("link", { name: "Avtokredit", exact: true }).click();
   await expect(page).toHaveURL(/auto-loan/);
   await page.goBack();
-  await expect(car).toContainText("19,04");
+  await expect(car).toContainText("22,36");
   await expect(car.getByLabel("Model")).toHaveValue("Chazor");
 });
 
@@ -454,13 +454,13 @@ test("a model is found by typing, with the keyboard alone", async ({ page }) => 
 
 test("two cars are compared on the same trip", async ({ page }) => {
   await page.goto("/az");
-  // Camry 2020: 360 km × 6.9 L × 1.15 = 28.57.
-  await expect(page.getByText("28,57 ₼").filter({ visible: true }).first()).toBeVisible();
+  // Camry 2020: 360 km × 6.9 L × 1.35 = 33.53.
+  await expect(page.getByText("33,53 ₼").filter({ visible: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Başqa maşınla müqayisə et" }).click();
   const second = page.getByRole("group", { name: "İkinci maşın" });
   await pick(second.getByLabel("Marka"), "BYD");
   await pick(second.getByLabel("Model"), "Chazor");
-  await expect(second).toContainText("BYD Chazor bu yolda 9,52 ₼ ucuz başa gəlir.");
+  await expect(second).toContainText("BYD Chazor bu yolda 11,18 ₼ ucuz başa gəlir.");
   await expect(second.getByLabel("Yanacaq qiyməti", { exact: true })).toHaveCount(0);
   // An electric car needs a price of its own.
   await pick(second.getByLabel("Marka"), "Tesla");
@@ -485,7 +485,7 @@ test("a result is shared through WhatsApp where the browser has no share menu", 
   const url = new URL(await page.title());
   expect(url.host).toBe("wa.me");
   expect(url.searchParams.get("text")).toContain("Toyota Camry 2020");
-  expect(url.searchParams.get("text")).toMatch(/28,57\s₼/);
+  expect(url.searchParams.get("text")).toMatch(/33,53\s₼/);
   expect(url.searchParams.get("text")).toContain("/az");
 });
 
@@ -545,16 +545,16 @@ test("loan: the down payment slider follows the price until an amount is typed",
 
 test("the home page shows the cost of a month and a year", async ({ page }) => {
   await page.goto("/az");
-  await expect(page.getByText("28,57 ₼").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("33,53 ₼").filter({ visible: true }).first()).toBeVisible();
   await page.getByText("Hər ay", { exact: true }).click();
   const distance = page.getByLabel("Aylıq məsafə", { exact: true });
   await expect(distance).toHaveValue("1.000");
-  // 1000 km × 6.9 L × 1.15 = 79.35 a month.
+  // 1000 km × 6.9 L × 1.35 = 93.15 a month.
   await expect(page.getByText("Aylıq yanacaq xərci, Toyota Camry 2020")).toBeVisible();
-  await expect(page.getByText("79,35 ₼").filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByTestId("estimate-year")).toHaveText("952,20 ₼");
+  await expect(page.getByText("93,15 ₼").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByTestId("estimate-year")).toHaveText("1.117,80 ₼");
   await distance.fill("2000");
-  await expect(page.getByTestId("estimate-year")).toHaveText("1.904,40 ₼");
+  await expect(page.getByTestId("estimate-year")).toHaveText("2.235,60 ₼");
   // A road is one trip.
   await page.getByRole("button", { name: /^Quba/ }).click();
   await expect(page.getByLabel("Məsafə", { exact: true })).toHaveValue("170");
@@ -595,9 +595,9 @@ test("the old address of the import calculator leads to customs costs", async ({
 test("a round trip doubles the cost of the distance", async ({ page }) => {
   await page.goto("/az/fuel-cost-calculator");
   await page.getByRole("button", { name: "Nümunəni yüklə" }).click();
-  await expect(page.getByTestId("result-headline")).toHaveText("18,69 ₼");
+  await expect(page.getByTestId("result-headline")).toHaveText("21,94 ₼");
   await page.getByText("Gediş-gəliş", { exact: true }).click();
-  await expect(page.getByTestId("result-headline")).toHaveText("37,38 ₼");
+  await expect(page.getByTestId("result-headline")).toHaveText("43,88 ₼");
   await expect(page.getByText("500 km üçün")).toBeVisible();
   await page.getByRole("button", { name: "Sıfırla" }).click();
   await expect(page.getByRole("radio", { name: "Bir istiqamət" })).toBeChecked();

@@ -181,8 +181,8 @@ Hər iş illik xərcə çevrilir:
 5. **Yığımlar** = gömrük dəyərinə görə gömrük yığımı (15–1000 ₼), nəqliyyat vasitəsinin şəhadətnaməsi 30 ₼, elektron xidmət 30 ₼ + ƏDV, utilizasiya haqqı isə 4 yaşdan ${utilisationFee.from4To7} ₼, 7 yaşdan ${utilisationFee.over7} ₼.
 6. **Tam xərc** = gömrük dəyəri + gömrük xərci + digər xərclər + kreditin faizi. Kredit ilkin ödənişdən başqa hər şeyi örtür.`,
     assumptions: `
-- Dərəcələr ${CUSTOMS_AZ.asOf}-cı ildə gətirilən minik avtomobilləri üçündür. Rüsum, aksiz, ƏDV və gömrük yığımları Dövlət Gömrük Komitəsinin dərc etdiyi sənədlərə, utilizasiya haqqı isə mətbuat xülasələrinə əsaslanır. Yekun məbləği Komitə müəyyən edir.
-- Elektrik və hibrid avtomobillər ƏDV ödəyir: 2026-cı ildə Vergi Məcəlləsi onları azad etmir. Hibridin rüsumu və aksizi həmin mühərrikli adi avtomobillə eynidir. Dizel hibrid üçün “Dizel” seçin.
+- Dərəcələr ${CUSTOMS_AZ.asOf}-ci ildə gətirilən minik avtomobilləri üçündür. Hamısı 2027-ci ilin yanvarında rəsmi qanun mətnləri ilə tutuşdurulub. Yekun məbləği Dövlət Gömrük Komitəsi müəyyən edir.
+- Elektrik və hibrid avtomobillər ƏDV ödəyir: 2027-ci ildə Vergi Məcəlləsi onları azad etmir. Hibridin rüsumu və aksizi həmin mühərrikli adi avtomobillə eynidir. Dizel hibrid üçün “Dizel” seçin.
 - Mühərrik həcmini qeydiyyat sənədindəki dəqiq rəqəmlə yazın. 1498 və 1598 sm³ fərqli rüsum dərəcəsinə düşür.
 - Bankın komissiyası və kreditin icbari sığortası daxil deyil. Onları “Digər xərclər” xanasına yazın. Gömrük qeydiyyatdan əvvəl ödənilir, ona görə bankdan pulu nə vaxt verdiyini soruşun.
 - Seçdiyiniz valyutadan asılı olmayaraq nəticə həmişə manatladır.`,
@@ -207,8 +207,8 @@ Hər iş illik xərcə çevrilir:
     conclusion: `Gömrük xərci cəmi ${azn(ex.customs.customs.totalCharges)}, avtomobil isə kreditin faizi ilə birlikdə ${azn(ex.customs.totalCost)} başa gəlir.`,
     faqs: [
       [
-        "Elektromobil 2026-cı ildə ƏDV ödəyir?",
-        "Bəli. Elektrik və hibrid minik avtomobilləri üçün güzəşt 2026-cı ilin Vergi Məcəlləsində yoxdur, ona görə 18% tutulur. Elektromobillər yenə də aksiz ödəmir, istehsaldan sonra ilk üç il idxal rüsumu da yoxdur.",
+        "Elektromobil 2027-ci ildə ƏDV ödəyir?",
+        "Bəli. Elektrik və hibrid minik avtomobilləri üçün güzəşt 2027-ci ildə qüvvədə olan Vergi Məcəlləsində yoxdur, ona görə 18% tutulur. Elektromobillər yenə də aksiz ödəmir, istehsaldan sonra ilk üç il idxal rüsumu da yoxdur.",
       ],
       [
         "7 ildən köhnə avtomobil niyə bu qədər baha başa gəlir?",

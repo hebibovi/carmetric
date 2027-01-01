@@ -4,7 +4,7 @@ import { CALCULATORS, INFO_PAGES } from "@/lib/constants/calculators";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "404 | CarMetric",
+  title: "404 | Roadsum",
   description: "Page not found",
   robots: { index: false },
 };

@@ -44,7 +44,7 @@ export function fromPlain(
     id,
     {
       id,
-      metaTitle: `${c.metaTitle} | CarMetric`,
+      metaTitle: `${c.metaTitle} | Roadsum`,
       metaDescription: c.metaDescription,
       h1: c.h1,
       formula: md(c.formula),

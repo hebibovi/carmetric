@@ -24,7 +24,7 @@ describe("dictionaries", () => {
   });
   it("write Russian in Cyrillic, except codes and formulas", () => {
     const latinOnly = Object.entries(ru).filter(([, v]) => !/[а-яё]/i.test(v) && /[a-z]/i.test(v));
-    expect(latinOnly.map(([k]) => k).sort()).toEqual(["AZN", "CarMetric", "USD", "{from} to {to}"]);
+    expect(latinOnly.map(([k]) => k).sort()).toEqual(["AZN", "Roadsum", "USD", "{from} to {to}"]);
   });
 });
 

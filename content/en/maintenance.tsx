@@ -35,7 +35,7 @@ const line = (id: string) => ex.lines.find((l) => l.id === id)?.annual ?? 0;
 
 export const maintenanceContent: CalculatorContent = {
   id: "maintenance",
-  metaTitle: "Car Maintenance Cost Calculator – Plan Service Budget | CarMetric",
+  metaTitle: "Car Maintenance Cost Calculator – Plan Service Budget | Roadsum",
   metaDescription:
     "Plan a realistic car maintenance budget from your own service costs and intervals — oil, tyres, brakes, battery and repairs — as a monthly and annual figure.",
   h1: "Car maintenance cost calculator",
@@ -63,7 +63,7 @@ export const maintenanceContent: CalculatorContent = {
   assumptions: (
     <ul>
       <li>
-        Costs and intervals are your own planning estimates. CarMetric does not provide manufacturer
+        Costs and intervals are your own planning estimates. Roadsum does not provide manufacturer
         service schedules or diagnose your car.
       </li>
       <li>

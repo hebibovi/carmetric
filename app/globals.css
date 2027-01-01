@@ -25,7 +25,9 @@
   /* Behind the main figure of a result. */
   --tint: #e4edf3;
   --band: #2b506d;
-  --ruler: #b9721a;
+  /* The road and its dashes in the logo. */
+  --road: #2b506d;
+  --lane: #f2b45c;
   --radius-card: 6px;
   --radius-control: 6px;
   /* "only" keeps browsers from darkening the page by themselves. */
@@ -46,7 +48,8 @@
   --accent: #a9d0ec;
   --on-accent: #12181d;
   --accent-text: #ffffff;
-  --ruler: #f2b45c;
+  --road: #ffffff;
+  --lane: #b9721a;
   background: var(--band);
   color: var(--text);
 }

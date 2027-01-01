@@ -136,7 +136,7 @@ export function CustomsCalculator() {
 
   const copyText = r
     ? lines(
-        t("CarMetric — Azerbaijan car customs estimate"),
+        t("Roadsum — Azerbaijan car customs estimate"),
         ...car.printItems.map((i) => `${i.label}: ${i.value}`),
         ...loanInputs.map((i) => `${i.label}: ${i.value}`),
         ...parts.slice(2).map((p) => `${t(p.label)}: ${azn(p.amount)}`),
@@ -153,7 +153,7 @@ export function CustomsCalculator() {
     money: true,
   });
   const sheet = () => ({
-    title: t("CarMetric — Azerbaijan car customs estimate"),
+    title: t("Roadsum — Azerbaijan car customs estimate"),
     sections: [
       {
         title: t("Inputs used"),

@@ -6,10 +6,10 @@ import type { InfoContent, InfoId } from "./index";
 
 export const az: Record<InfoId, InfoContent> = {
   about: {
-    metaTitle: "CarMetric haqqında",
+    metaTitle: "Roadsum haqqında",
     metaDescription:
-      "CarMetric avtomobil xərclərini brauzerinizdə hesablayan pulsuz kalkulyatorlardır: qeydiyyatsız, canlı qiymət iddiası olmadan, açıq düsturlarla.",
-    title: "CarMetric haqqında",
+      "Roadsum avtomobil xərclərini brauzerinizdə hesablayan pulsuz kalkulyatorlardır: qeydiyyatsız, canlı qiymət iddiası olmadan, açıq düsturlarla.",
+    title: "Roadsum haqqında",
     lead: "Avtomobilin əsl xərci üçün pulsuz kalkulyatorlar.",
     body: `
 - Yanacaq, avtokredit, texniki xidmət, elektromobil və Azərbaycan gömrüyünün xərcləri.
@@ -19,7 +19,7 @@ export const az: Record<InfoId, InfoContent> = {
 
 ## Maşın şəkilləri
 
-3D modellər [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisenziyası ilədir, rəngləri və işığı dəyişdirilib. CarMetric avtomobil istehsalçıları ilə əlaqəli deyil.
+3D modellər [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisenziyası ilədir, rəngləri və işığı dəyişdirilib. Roadsum avtomobil istehsalçıları ilə əlaqəli deyil.
 
 - [2013 BMW M5 (F10)](https://sketchfab.com/3d-models/2013-bmw-m5-f10-4dbe6c6a8b0846e2830c08a1946daa3d), DisneyCars
 - [Mercedes E Class W212](https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04), Peter_D
@@ -31,7 +31,7 @@ export const az: Record<InfoId, InfoContent> = {
   "how-we-calculate": {
     metaTitle: "Necə hesablayırıq – metodika",
     metaDescription:
-      "Hər CarMetric kalkulyatorunun düsturu, vahid çevirmələri və fərziyyələri, sadə dildə.",
+      "Hər Roadsum kalkulyatorunun düsturu, vahid çevirmələri və fərziyyələri, sadə dildə.",
     title: "Necə hesablayırıq",
     lead: "Əsas düsturlar. Təfərrüat və nümunə hər kalkulyatorun altındadır.",
     body: `
@@ -52,7 +52,7 @@ export const az: Record<InfoId, InfoContent> = {
   privacy: {
     metaTitle: "Məxfilik",
     metaDescription:
-      "CarMetric hesablamaları brauzerinizdə aparır. Hesab açmaq yoxdur, yazdıqlarınız serverə göndərilmir, yalnız görünüş seçimləri cihazınızda saxlanılır.",
+      "Roadsum hesablamaları brauzerinizdə aparır. Hesab açmaq yoxdur, yazdıqlarınız serverə göndərilmir, yalnız görünüş seçimləri cihazınızda saxlanılır.",
     title: "Məxfilik",
     lead: "Yazdığınız rəqəmlər cihazınızdan çıxmır və saxlanılmır.",
     body: `
@@ -66,9 +66,9 @@ export const az: Record<InfoId, InfoContent> = {
   disclaimer: {
     metaTitle: "Məsuliyyətdən imtina",
     metaDescription:
-      "CarMetric nəticələri yazdığınız rəqəmlərə əsaslanan təxmini hesablamalardır, qiymət təklifi, maliyyə, kredit, sığorta və ya texniki məsləhət deyil.",
+      "Roadsum nəticələri yazdığınız rəqəmlərə əsaslanan təxmini hesablamalardır, qiymət təklifi, maliyyə, kredit, sığorta və ya texniki məsləhət deyil.",
     title: "Məsuliyyətdən imtina",
-    lead: "CarMetric təxmini hesab verir, qiymət təklifi yox.",
+    lead: "Roadsum təxmini hesab verir, qiymət təklifi yox.",
     body: `
 - Real xərc sürüş tərzindən, tıxacdan, günün qiymətindən, bankın şərtlərindən və avtomobilin vəziyyətindən asılıdır.
 - Buradakı heç nə maliyyə, kredit, vergi, sığorta və ya texniki məsləhət deyil.
@@ -78,7 +78,7 @@ export const az: Record<InfoId, InfoContent> = {
   contact: {
     metaTitle: "Əlaqə",
     metaDescription:
-      "Hesablama, xəta və ya yeni imkan təklifi barədə CarMetric ilə necə əlaqə saxlamaq olar.",
+      "Hesablama, xəta və ya yeni imkan təklifi barədə Roadsum ilə necə əlaqə saxlamaq olar.",
     title: "Əlaqə",
     lead: "Səhv gördünüz və ya təklifiniz var? Bizə yazın.",
     body: `

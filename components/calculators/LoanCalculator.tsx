@@ -102,7 +102,7 @@ export function LoanCalculator() {
   const copyText =
     ready && r
       ? lines(
-          t("CarMetric — Auto loan estimate"),
+          t("Roadsum — Auto loan estimate"),
           `${t("Amount financed")}: ${f.money(r.amountFinanced)}`,
           `${t("APR")}: ${form.values.apr}%`,
           `${t("Loan term")}: ${monthCount(r.termMonths, lang)}`,
@@ -114,7 +114,7 @@ export function LoanCalculator() {
       : null;
 
   const sheet = () => ({
-    title: t("CarMetric — Auto loan estimate"),
+    title: t("Roadsum — Auto loan estimate"),
     sections: [
       {
         title: t("Inputs used"),

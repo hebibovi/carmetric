@@ -284,7 +284,7 @@ export function ExcelButton({
       title={t("Download as Excel")}
       onClick={() => {
         if (!sheet) return;
-        downloadXlsx(sheet(), `carmetric-${calculator}.xlsx`);
+        downloadXlsx(sheet(), `roadsum-${calculator}.xlsx`);
         if (calculator !== "car") track("result_exported", { calculator });
       }}
     >

@@ -20,7 +20,7 @@ export const ex = must(
 
 export const evContent: CalculatorContent = {
   id: "ev",
-  metaTitle: "EV Charging Cost Calculator – Estimate Charging Expenses | CarMetric",
+  metaTitle: "EV Charging Cost Calculator – Estimate Charging Expenses | Roadsum",
   metaDescription:
     "Estimate what it costs to charge an electric car, including charging losses, and compare it with a petrol or diesel car. Free, no sign-up.",
   h1: "EV charging cost calculator",
@@ -95,7 +95,7 @@ export const evContent: CalculatorContent = {
         <p>
           Some electricity is turned into heat in the charger, cables and battery, so the energy
           drawn from the grid is more than what ends up in the battery. Losses tend to be higher on
-          slow AC charging in the cold. You pay for grid energy, so CarMetric shows both figures.
+          slow AC charging in the cold. You pay for grid energy, so Roadsum shows both figures.
         </p>
       ),
     },
@@ -109,7 +109,7 @@ export const evContent: CalculatorContent = {
       ),
     },
     {
-      question: "Does CarMetric know my electricity tariff?",
+      question: "Does Roadsum know my electricity tariff?",
       answer: (
         <p>
           No. Tariffs vary by supplier, time of day and charger. Use the per-kWh price on your bill

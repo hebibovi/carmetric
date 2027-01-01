@@ -229,7 +229,7 @@ test("the result downloads as an Excel file", async ({ page }) => {
   await expect(excel).toBeDisabled();
   await page.locator("form button").first().click();
   const [download] = await Promise.all([page.waitForEvent("download"), excel.click()]);
-  expect(download.suggestedFilename()).toBe("carmetric-loan.xlsx");
+  expect(download.suggestedFilename()).toBe("roadsum-loan.xlsx");
 });
 
 test("gallons are offered only with US units, on the English pages", async ({ page }) => {

@@ -95,7 +95,7 @@ export function setPreferences(patch: Partial<Preferences>): void {
   emit();
 }
 
-/** Removes everything CarMetric stored in this browser and restores defaults. */
+/** Removes everything Roadsum stored in this browser and restores defaults. */
 export function clearPreferences(): void {
   try {
     window.localStorage.removeItem(PREFS_KEY);

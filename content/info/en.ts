@@ -7,10 +7,10 @@ import type { InfoContent, InfoId } from "./index";
 
 export const en: Record<InfoId, InfoContent> = {
   about: {
-    metaTitle: "About CarMetric",
+    metaTitle: "About Roadsum",
     metaDescription:
-      "CarMetric is a free set of car cost calculators that run in your browser with no account, no live-price guesses and transparent formulas.",
-    title: "About CarMetric",
+      "Roadsum is a free set of car cost calculators that run in your browser with no account, no live-price guesses and transparent formulas.",
+    title: "About Roadsum",
     lead: "Free calculators for what a car really costs.",
     body: `
 - Fuel, loan, maintenance, EV charging, and Azerbaijan customs costs.
@@ -20,7 +20,7 @@ export const en: Record<InfoId, InfoContent> = {
 
 ## Car pictures
 
-Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); colours and lighting changed. CarMetric is not connected with the car makers.
+Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); colours and lighting changed. Roadsum is not connected with the car makers.
 
 - [2013 BMW M5 (F10)](https://sketchfab.com/3d-models/2013-bmw-m5-f10-4dbe6c6a8b0846e2830c08a1946daa3d), DisneyCars
 - [Mercedes E Class W212](https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04), Peter_D
@@ -32,7 +32,7 @@ Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.
   "how-we-calculate": {
     metaTitle: "How We Calculate – Methodology",
     metaDescription:
-      "The formulas, unit conversions and assumptions behind every CarMetric calculator, explained in plain English.",
+      "The formulas, unit conversions and assumptions behind every Roadsum calculator, explained in plain English.",
     title: "How we calculate",
     lead: "The main formulas. Details and an example are under each calculator.",
     body: `
@@ -54,7 +54,7 @@ Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.
   privacy: {
     metaTitle: "Privacy",
     metaDescription:
-      "CarMetric runs its calculations in your browser. No account, no input values sent to a server, and only display preferences stored locally.",
+      "Roadsum runs its calculations in your browser. No account, no input values sent to a server, and only display preferences stored locally.",
     title: "Privacy",
     lead: "The numbers you type never leave your device and are not saved.",
     body: `
@@ -68,9 +68,9 @@ Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.
   disclaimer: {
     metaTitle: "Disclaimer",
     metaDescription:
-      "CarMetric results are estimates based on your inputs, not quotes or financial, lending, insurance or mechanical advice.",
+      "Roadsum results are estimates based on your inputs, not quotes or financial, lending, insurance or mechanical advice.",
     title: "Disclaimer",
-    lead: "CarMetric gives estimates, not quotes.",
+    lead: "Roadsum gives estimates, not quotes.",
     body: `
 - Real costs depend on driving style, traffic, prices on the day, lender terms and the condition of the car.
 - Nothing here is financial, lending, tax, insurance or mechanical advice.
@@ -80,7 +80,7 @@ Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.
   contact: {
     metaTitle: "Contact",
     metaDescription:
-      "How to get in touch with CarMetric about a calculation, a bug or a feature idea.",
+      "How to get in touch with Roadsum about a calculation, a bug or a feature idea.",
     title: "Contact",
     lead: "Found a mistake or have an idea? Write to us.",
     body: `

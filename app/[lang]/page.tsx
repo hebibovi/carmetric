@@ -14,7 +14,7 @@ export async function generateMetadata(props: LangProps): Promise<Metadata> {
   return pageMetadata({
     locale,
     path: "/",
-    title: t("CarMetric – Know What Your Car Really Costs"),
+    title: t("Roadsum – Know What Your Car Really Costs"),
     description: t(SITE.description),
   });
 }

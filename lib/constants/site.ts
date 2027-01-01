@@ -17,7 +17,7 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE = {
-  name: "CarMetric",
+  name: "Roadsum",
   /** Message key; translate before use. */
   description:
     "Pick your car and distance to see fuel use and cost. Free loan, maintenance, EV and Azerbaijan customs calculators, no sign-up." satisfies MsgKey,
@@ -41,5 +41,5 @@ export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "CarMetric — Know what your car really costs",
+  alt: "Roadsum — Know what your car really costs",
 };

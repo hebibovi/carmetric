@@ -175,7 +175,7 @@ export function EvCalculator() {
   const copyText =
     ready && r
       ? lines(
-          t("CarMetric — EV charging cost estimate"),
+          t("Roadsum — EV charging cost estimate"),
           `${t("Distance")}: ${f.num(numbers.distance ?? 0, 1)} ${du}`,
           `${t("EV efficiency")}: ${form.values.efficiency} ${t(UNIT_LABELS[units.efficiency])}`,
           `${t("Energy from the grid")}: ${kwh(r.energyFromGrid)}`,
@@ -195,7 +195,7 @@ export function EvCalculator() {
     return compare || (k !== "fuelConsumption" && k !== "fuelPrice");
   });
   const sheet = () => ({
-    title: t("CarMetric — EV charging cost estimate"),
+    title: t("Roadsum — EV charging cost estimate"),
     sections: [
       {
         title: t("Inputs used"),

@@ -15,7 +15,7 @@ export const ex = must(
 
 export const fuelContent: CalculatorContent = {
   id: "fuel",
-  metaTitle: "Fuel Cost Calculator – Estimate Fuel Cost per Trip | CarMetric",
+  metaTitle: "Fuel Cost Calculator – Estimate Fuel Cost per Trip | Roadsum",
   metaDescription:
     "Estimate how much fuel a drive will use and what it will cost. Works in km or miles, L/100 km, km/L or US MPG, with any currency. Free, no sign-up.",
   h1: "Fuel cost calculator",
@@ -55,7 +55,7 @@ export const fuelContent: CalculatorContent = {
         Consumption is treated as constant over the distance. Real consumption varies with speed,
         load, weather, terrain and traffic.
       </li>
-      <li>The fuel price is whatever you enter. CarMetric has no live fuel prices.</li>
+      <li>The fuel price is whatever you enter. Roadsum has no live fuel prices.</li>
     </ul>
   ),
   example: {
@@ -109,10 +109,10 @@ export const fuelContent: CalculatorContent = {
       ),
     },
     {
-      question: "Does CarMetric know today’s fuel price?",
+      question: "Does Roadsum know today’s fuel price?",
       answer: (
         <p>
-          No. CarMetric never shows live or “average” prices, because they vary by country, station
+          No. Roadsum never shows live or “average” prices, because they vary by country, station
           and day. Enter the price from your receipt or the pump for an accurate estimate.
         </p>
       ),

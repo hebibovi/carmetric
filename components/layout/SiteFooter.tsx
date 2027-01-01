@@ -10,7 +10,7 @@ export function SiteFooter() {
     <footer className="print-hide mt-12 border-t border-line">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-10 gap-y-4 px-4 py-8 sm:px-6">
         <Logo />
-        <nav aria-label={t("About CarMetric")}>
+        <nav aria-label={t("About Roadsum")}>
           <ul className="flex flex-wrap gap-x-6">
             {INFO_PAGES.map((p) => (
               <li key={p.href}>

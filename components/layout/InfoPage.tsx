@@ -11,7 +11,7 @@ export function infoMetadata(id: InfoId, locale: Locale): Metadata {
   return pageMetadata({
     locale,
     path: `/${id}`,
-    title: `${metaTitle} | CarMetric`,
+    title: `${metaTitle} | Roadsum`,
     description: metaDescription,
   });
 }

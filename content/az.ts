@@ -24,7 +24,7 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
     assumptions: `
 - Çevirmə: km/L = 100 ÷ L/100 km.
 - Sərfiyyat bütün yol boyu sabit sayılır. Əslində o, sürətə, yükə, havaya, relyefə və tıxaca görə dəyişir.
-- Yanacağın qiyməti sizin yazdığınız rəqəmdir. CarMetric-də canlı qiymət yoxdur.`,
+- Yanacağın qiyməti sizin yazdığınız rəqəmdir. Roadsum-də canlı qiymət yoxdur.`,
     scenario:
       "100 km-ə 6,5 L yandıran avtomobillə 250 km yol, yanacağın litri 1,80 (hansı valyutadan istifadə edirsinizsə).",
     steps: [
@@ -47,7 +47,7 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
         "Nəticə eyni qalsın deyə. Məsələn, km-dən milə keçəndə 100 km 62,1371 mil olur. Hər çevirmədən sonra bunu bildirən qeyd çıxır.",
       ],
       [
-        "CarMetric bugünkü yanacaq qiymətini bilir?",
+        "Roadsum bugünkü yanacaq qiymətini bilir?",
         "Xeyr. Qiymətlər ölkəyə, yanacaqdoldurma məntəqəsinə və günə görə dəyişir. Dəqiq hesablama üçün qəbzdəki və ya kolonkadakı qiyməti yazın. Manat seçiləndə ana səhifədə hazır qiymət təklifləri var, onlar sabit rəqəmlərdir.",
       ],
     ],
@@ -78,7 +78,7 @@ Hesablama tam dəqiqliklə aparılır, yuvarlaqlaşdırma yalnız ekranda edilir
     faqs: [
       [
         "İllik faiz dərəcəsi nədir?",
-        "Bu, borcun bir illik qiymətidir. Bəzi banklar komissiyaları da daxil olan “faktiki illik faiz dərəcəsi” göstərir. CarMetric yazdığınız rəqəmi sabit illik faiz kimi götürür və hər ay üçün 12-yə bölür.",
+        "Bu, borcun bir illik qiymətidir. Bəzi banklar komissiyaları da daxil olan “faktiki illik faiz dərəcəsi” göstərir. Roadsum yazdığınız rəqəmi sabit illik faiz kimi götürür və hər ay üçün 12-yə bölür.",
       ],
       [
         "Uzun müddət daha ucuzdur?",
@@ -104,7 +104,7 @@ Hər iş illik xərcə çevrilir:
 
 İllik büdcə bütün işlərin cəmidir, aylıq büdcə isə onun 12-yə bölünməsidir.`,
     assumptions: `
-- Qiymətlər və intervallar sizin öz planınızdır. CarMetric istehsalçının servis cədvəlini vermir və avtomobilə diaqnoz qoymur.
+- Qiymətlər və intervallar sizin öz planınızdır. Roadsum istehsalçının servis cədvəlini vermir və avtomobilə diaqnoz qoymur.
 - İllik məsafəni boş qoysanız, yağ, şin və əyləc təxmin edilmir, “daxil edilməyib” kimi göstərilir.
 - Faktiki intervallar istehsalçının tövsiyəsindən, sürüş şəraitindən, avtomobilin yaşından və istifadəsindən asılıdır.`,
     scenario:
@@ -156,14 +156,14 @@ Hər iş illik xərcə çevrilir:
     faqs: [
       [
         "Doldurma itkisi nədir?",
-        "Elektrikin bir hissəsi doldurma cihazında, kabeldə və batareyada istiliyə çevrilir. Ona görə şəbəkədən alınan enerji batareyaya çatandan çoxdur. Soyuqda yavaş AC doldurmada itki adətən daha yüksək olur. Siz şəbəkə enerjisinə pul ödəyirsiniz, CarMetric hər iki rəqəmi göstərir.",
+        "Elektrikin bir hissəsi doldurma cihazında, kabeldə və batareyada istiliyə çevrilir. Ona görə şəbəkədən alınan enerji batareyaya çatandan çoxdur. Soyuqda yavaş AC doldurmada itki adətən daha yüksək olur. Siz şəbəkə enerjisinə pul ödəyirsiniz, Roadsum hər iki rəqəmi göstərir.",
       ],
       [
         "mil/kVt·saat-ı kVt·saat/100 km-ə necə çevirim?",
         "kVt·saat/100 km = 100 ÷ (mil/kVt·saat × 1,609344). Məsələn, 4 mil/kVt·saat təxminən 15,5 kVt·saat/100 km-dir. Özünüz hesablamağa ehtiyac yoxdur, sərfiyyat xanasında vahidi seçin.",
       ],
       [
-        "CarMetric mənim elektrik tarifimi bilir?",
+        "Roadsum mənim elektrik tarifimi bilir?",
         "Xeyr. Tarif təchizatçıya, istehlak həcminə və stansiyaya görə dəyişir. Hesabınızdakı və ya doldurma tətbiqindəki 1 kVt·saat qiymətini yazın.",
       ],
     ],

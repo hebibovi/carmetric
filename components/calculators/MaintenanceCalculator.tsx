@@ -179,7 +179,7 @@ export function MaintenanceCalculator() {
   const copyText =
     ready && r
       ? lines(
-          t("CarMetric — Maintenance budget"),
+          t("Roadsum — Maintenance budget"),
           `${t("Monthly budget")}: ${f.money(r.monthlyBudget)}`,
           `${t("Annual budget")}: ${f.money(r.annualBudget)}`,
           ...r.lines.map(
@@ -193,7 +193,7 @@ export function MaintenanceCalculator() {
       : null;
 
   const sheet = () => ({
-    title: t("CarMetric — Maintenance budget"),
+    title: t("Roadsum — Maintenance budget"),
     sections: [
       {
         title: t("Inputs used"),

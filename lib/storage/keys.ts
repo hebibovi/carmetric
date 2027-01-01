@@ -1,6 +1,6 @@
 import { LOCALES } from "@/lib/i18n/config";
 
-/** localStorage key. Only non-sensitive preferences (unit system, currency) are stored. */
+/** localStorage key, still under the old name of the site so that saved choices are kept. Only non-sensitive preferences (unit system, currency) are stored. */
 export const PREFS_KEY = "carmetric:prefs";
 /** localStorage key for the language picked in the header. */
 export const LANG_KEY = "carmetric:lang";

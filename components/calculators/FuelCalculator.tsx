@@ -117,7 +117,7 @@ export function FuelCalculator() {
   const copyText =
     ready && r
       ? lines(
-          t("CarMetric — Fuel cost estimate"),
+          t("Roadsum — Fuel cost estimate"),
           `${t("Distance")}: ${f.num(numbers.distance ?? 0, 1)} ${du}`,
           `${t("Consumption")}: ${form.values.consumption} ${t(UNIT_LABELS[units.consumption])}`,
           `${t("Fuel price")}: ${f.unitPrice(numbers.fuelPrice ?? 0)} ${t(VOLUME_PER[vol])}`,
@@ -129,7 +129,7 @@ export function FuelCalculator() {
       : null;
 
   const sheet = () => ({
-    title: t("CarMetric — Fuel cost estimate"),
+    title: t("Roadsum — Fuel cost estimate"),
     sections: [
       {
         title: t("Inputs used"),

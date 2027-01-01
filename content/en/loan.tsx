@@ -13,7 +13,7 @@ export const ex = must(
 
 export const loanContent: CalculatorContent = {
   id: "loan",
-  metaTitle: "Auto Loan Calculator – Monthly Payment & Interest | CarMetric",
+  metaTitle: "Auto Loan Calculator – Monthly Payment & Interest | Roadsum",
   metaDescription:
     "Calculate your car loan payment, total interest and total cost from price, down payment, APR and term, with a year-by-year schedule.",
   h1: "Auto loan calculator",
@@ -70,7 +70,7 @@ export const loanContent: CalculatorContent = {
       answer: (
         <p>
           APR (annual percentage rate) is the yearly cost of borrowing. Depending on your country it
-          may include some lender fees. CarMetric uses the APR you enter as a fixed annual rate,
+          may include some lender fees. Roadsum uses the APR you enter as a fixed annual rate,
           divided by 12 for each month.
         </p>
       ),

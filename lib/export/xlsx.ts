@@ -176,7 +176,7 @@ export function buildXlsx(sheet: Sheet): Uint8Array<ArrayBuffer> {
     ],
     [
       "xl/workbook.xml",
-      `${XML}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${office}"><sheets><sheet name="CarMetric" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      `${XML}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${office}"><sheets><sheet name="Roadsum" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     ],
     [
       "xl/_rels/workbook.xml.rels",

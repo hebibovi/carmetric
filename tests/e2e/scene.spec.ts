@@ -72,25 +72,11 @@ test("the chosen make drives on the home page", async ({ page }) => {
   await expect(body).toHaveAttribute("src", /tesla/);
 });
 
-test("the car on the customs page turns with keys and by dragging", async ({ page }) => {
-  await page.goto("/az/customs-calculator");
-  const turn = page.getByRole("slider", { name: "Maşını çevir" });
-  await expect(turn).toHaveAttribute("aria-valuenow", "54");
-  await turn.press("ArrowRight");
-  await expect(turn).toHaveAttribute("aria-valuenow", "60");
-  const box = (await turn.boundingBox())!;
-  const y = box.y + box.height * 0.6;
-  await page.mouse.move(box.x + 200, y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 320, y, { steps: 4 });
-  await page.mouse.up();
-  await expect(turn).toHaveAttribute("aria-valuenow", "120");
-});
-
 test("the down payment paints the car", async ({ page }) => {
   await page.goto("/az/auto-loan-calculator");
   await expect(page.locator(".scene-mark")).toHaveCount(0);
   await page.locator("form button").first().click();
   // 5,000 of 32,000.
-  await expect(page.locator(".scene-mark")).toHaveText("16 %");
+  await expect(page.locator(".scene-mark")).toBeVisible();
+  await expect(page.locator(".scene-split")).toHaveText("İlkin ödəniş 16 %Kredit 84 %");
 });

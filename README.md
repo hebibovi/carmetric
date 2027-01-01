@@ -9,8 +9,7 @@ its fuel use, plus six free, no-login car cost calculators that run entirely in 
 | `/auto-loan-calculator` | Monthly payment, total interest and yearly schedule              |
 | `/car-maintenance-cost` | Monthly/annual budget from time- or distance-based service items |
 | `/ev-charging-cost`     | Charging cost with losses, petrol comparison                     |
-| `/customs-calculator`   | Duty, excise, VAT and fees for importing a car into Azerbaijan   |
-| `/car-import-cost`      | Full cost of a car from abroad: price, customs, loan             |
+| `/customs-calculator`   | Azerbaijan customs charges and full cost of an imported car      |
 
 Every page exists in Azerbaijani, English and Russian under `/az/`, `/en/` and `/ru/`. The root `/`
 sends visitors to the language they picked before or to their browser’s language (English if it is

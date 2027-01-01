@@ -12,7 +12,7 @@ export const az: Record<InfoId, InfoContent> = {
     title: "CarMetric haqqında",
     lead: "Avtomobilin əsl xərci üçün pulsuz kalkulyatorlar.",
     body: `
-- Yanacaq, avtokredit, texniki xidmət, elektromobil, Azərbaycan gömrüyü və xaricdən maşın gətirmək.
+- Yanacaq, avtokredit, texniki xidmət, elektromobil və Azərbaycan gömrüyünün xərcləri.
 - Qeydiyyat yoxdur. Yazdığınız rəqəmlər brauzerinizdə qalır.
 - Hər nəticənin düsturu açıqdır: [necə hesablayırıq](/how-we-calculate).
 - Nəticələr təxminidir, qiymət təklifi və ya məsləhət deyil: [məsuliyyətdən imtina](/disclaimer).
@@ -39,8 +39,7 @@ export const az: Record<InfoId, InfoContent> = {
 - [Avtokredit](/auto-loan-calculator): ödəniş = P × r × (1 + r)^n^ ÷ ((1 + r)^n^ − 1). P kredit məbləği, r aylıq faiz, n ayların sayıdır.
 - [Texniki xidmət](/car-maintenance-cost), illik = qiymət × 12 ÷ servislər arasındakı ay, yaxud qiymət × illik məsafə ÷ servislər arasındakı məsafə.
 - [Elektromobil](/ev-charging-cost) = məsafə × sərfiyyat ÷ 100 ÷ (1 − 10% itki) × qiymət.
-- [Gömrük](/customs-calculator) = rüsum + aksiz + 18% ƏDV + yığımlar, ${CUSTOMS_AZ.asOf}-cı ilin dərəcələri ilə.
-- [Xaricdən gətirmə](/car-import-cost) = qiymət + daşınma + gömrük + digər xərclər + kreditin faizi.
+- [Gömrük xərcləri](/customs-calculator) = rüsum + aksiz + 18% ƏDV + yığımlar, ${CUSTOMS_AZ.asOf}-cı ilin dərəcələri ilə. Tam xərcə qiymət, daşınma, digər xərclər və kreditin faizi də daxildir.
 
 ## Bilmək faydalıdır
 

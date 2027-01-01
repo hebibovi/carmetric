@@ -79,7 +79,7 @@ export function customsCharges(r: CustomsResult): { label: MsgKey; amount: numbe
   return [...main, ...fees.filter((c) => c.amount > 0)];
 }
 
-/** The car and its price, kept between the customs and the import page. */
+/** The car and its price, kept while the visitor is on the site. */
 export function useCustomsForm() {
   const form = useCalculatorForm({
     id: "customs",

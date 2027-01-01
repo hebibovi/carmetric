@@ -81,7 +81,7 @@ test.describe("every calculator completes with valid inputs, without console err
       await expect(page.getByTestId("empty-result")).toBeVisible();
       await page.getByRole("button", { name: "Load example" }).click();
       await expect(page.getByTestId("result-headline")).toHaveText(
-        c.id === "customs" || c.id === "import" ? /^₼[\d,]+\.\d{2}$/ : /^\$[\d,]+\.\d{2}$/,
+        c.id === "customs" ? /^₼[\d,]+\.\d{2}$/ : /^\$[\d,]+\.\d{2}$/,
       );
       await expect(page.getByRole("button", { name: "Copy result" })).toBeEnabled();
       expect(errors).toEqual([]);
@@ -264,7 +264,7 @@ test("home in manat: example car, return trip, roads from Baku", async ({ page }
 test("on a phone the current calculator’s tab is in view", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/ru/customs-calculator");
-  const tab = page.getByRole("main").getByRole("link", { name: "Таможня", exact: true });
+  const tab = page.getByRole("main").getByRole("link", { name: "Таможенные расходы", exact: true });
   await expect(tab).toBeInViewport({ ratio: 0.98 });
   await expect(tab).toHaveAttribute("aria-current", "page");
 });
@@ -368,7 +368,7 @@ test("entries are still there after visiting another calculator, until a reload"
   await pick(page.getByLabel("Model"), "UNI-Z");
   await page.getByLabel("Mühərrik").selectOption({ index: 1 });
   await consumption.fill("8,5");
-  await tab("Gömrük").click();
+  await tab("Gömrük xərcləri").click();
   // The fuel page has a diesel button too, so wait until it is gone.
   await expect(page).toHaveURL(/customs-calculator/);
   await page.getByRole("radio", { name: "Dizel" }).check({ force: true });
@@ -382,7 +382,7 @@ test("entries are still there after visiting another calculator, until a reload"
   await page.locator("details summary").first().click();
   await expect(page.getByLabel("Model")).toHaveValue("UNI-Z");
   await expect(page.getByLabel("Mühərrik")).toHaveValue("0");
-  await tab("Gömrük").click();
+  await tab("Gömrük xərcləri").click();
   await expect(page.getByRole("radio", { name: "Dizel" })).toBeChecked();
   await tab("Yanacaq").click();
   // A reset empties the chosen car too.
@@ -564,17 +564,14 @@ test("the home page shows the cost of a month and a year", async ({ page }) => {
   await expect(page.getByTestId("estimate-year")).toHaveCount(0);
 });
 
-test("a car from abroad: customs entries carry over and the loan can be left out", async ({
-  page,
-}) => {
+test("customs costs: charges are listed and the loan can be left out", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/az/customs-calculator");
   await page.getByLabel("Mühərrikin həcmi", { exact: true }).fill("2000");
   await page.getByLabel("Avtomobilin qiyməti", { exact: true }).fill("12000");
   await page.getByLabel("Daşınma və sığorta", { exact: true }).fill("1500");
-  await expect(page.getByTestId("result-headline")).toHaveText("10.265,80 ₼");
-  await page.getByRole("main").getByRole("link", { name: "Xaricdən", exact: true }).click();
-  await expect(page.getByLabel("Avtomobilin qiyməti", { exact: true })).toHaveValue("12.000");
+  await expect(page.getByText("10.265,80 ₼").first()).toBeVisible();
+  await expect(page.getByText("5.000,40 ₼").first()).toBeVisible();
   await page.getByLabel("Digər xərclər", { exact: true }).fill("500");
   const headline = page.getByTestId("result-headline");
   const withLoan = await headline.textContent();
@@ -591,4 +588,9 @@ test("a car from abroad: customs entries carry over and the loan can be left out
   await expect(page.getByLabel("Avtomobilin qiyməti", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Kreditlə alıram")).toBeChecked();
   expect(errors).toEqual([]);
+});
+
+test("the old address of the import calculator leads to customs costs", async ({ page }) => {
+  await page.goto("/az/car-import-cost/");
+  await expect(page).toHaveURL(/\/az\/customs-calculator\/?$/);
 });

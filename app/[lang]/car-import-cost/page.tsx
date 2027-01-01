@@ -1,15 +1,9 @@
-import { ImportCalculator } from "@/components/calculators/ImportCalculator";
-import { CalculatorPage, calculatorMetadata } from "@/components/layout/CalculatorPage";
+import { permanentRedirect } from "next/navigation";
+import { getCalculator } from "@/lib/constants/calculators";
+import { localePath } from "@/lib/i18n/config";
 import { type LangProps, pageLocale } from "@/lib/i18n/params";
 
-export async function generateMetadata(props: LangProps) {
-  return calculatorMetadata("import", await pageLocale(props));
-}
-
+/** This calculator is now the customs one; its old address keeps working. */
 export default async function Page(props: LangProps) {
-  return (
-    <CalculatorPage id="import" locale={await pageLocale(props)}>
-      <ImportCalculator />
-    </CalculatorPage>
-  );
+  permanentRedirect(localePath(await pageLocale(props), getCalculator("customs").href));
 }

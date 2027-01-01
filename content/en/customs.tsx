@@ -1,9 +1,10 @@
-import { calculateCustoms, type CustomsInput } from "@/lib/calculations/customs";
+import { calculateCarImport } from "@/lib/calculations/car-import";
+import type { CustomsInput } from "@/lib/calculations/customs";
 import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
 import type { CalculatorContent } from "../types";
 import { amt, must } from "../format";
 
-export const exInput: CustomsInput = {
+const exInput: CustomsInput = {
   carPrice: 12000,
   shipping: 1500,
   priceCurrency: "USD",
@@ -13,7 +14,14 @@ export const exInput: CustomsInput = {
   freeTradeOrigin: false,
 };
 
-export const ex = must(calculateCustoms(exInput));
+export const ex = must(
+  calculateCarImport({
+    customs: exInput,
+    otherCosts: 500,
+    loan: { downPercent: 20, apr: 12, termMonths: 40 },
+  }),
+);
+const { customs } = ex;
 const { dutyUsdPerCc: duty, excise, utilisationFee } = CUSTOMS_AZ;
 const azn = (n: number) => `₼${amt(n)}`;
 
@@ -22,7 +30,7 @@ export const customsContent: CalculatorContent = {
   metaTitle: "Azerbaijan Car Customs Calculator – Duty, Excise, VAT | CarMetric",
   metaDescription:
     "Estimate what it costs to import a car into Azerbaijan in 2026: import duty, excise, VAT, utilisation and clearance fees for petrol, diesel, hybrid and electric.",
-  h1: "Car customs calculator",
+  h1: "Car customs costs",
   formula: (
     <ol>
       <li>
@@ -50,6 +58,10 @@ export const customsContent: CalculatorContent = {
         ₼30, electronic service ₼30 plus VAT, and a utilisation fee of ₼{utilisationFee.from4To7}{" "}
         from 4 years or ₼{utilisationFee.over7} from 7 years.
       </li>
+      <li>
+        <strong>Full cost</strong> = customs value + customs charges + other costs + loan interest.
+        The loan covers everything except the down payment.
+      </li>
     </ol>
   ),
   assumptions: (
@@ -68,6 +80,10 @@ export const customsContent: CalculatorContent = {
         Engine capacity should be the exact figure from the registration document. 1498 and 1598 cm³
         fall into different duty bands.
       </li>
+      <li>
+        Bank fees and compulsory loan insurance are not included. Add them to “Other costs”. Customs
+        has to be paid before the car can be registered, so ask the bank when it pays out.
+      </li>
       <li>Results are always in manat, whatever display currency you have chosen.</li>
     </ul>
   ),
@@ -75,24 +91,26 @@ export const customsContent: CalculatorContent = {
     scenario: (
       <p>
         A five-year-old 2000 cm³ petrol car bought for $12,000, with $1,500 for transport and an
-        exchange rate of 1.70.
+        exchange rate of 1.70. Other costs are ₼500; 20% is paid down and the rest is a 40-month
+        loan at 12%.
       </p>
     ),
     steps: [
-      { label: "Customs value: 13,500 × 1.70", value: azn(ex.customsValue) },
-      { label: "Import duty: 2000 × $1.20 × 1.70", value: azn(ex.duty) },
-      { label: "Excise: 2000 × 0.30", value: azn(ex.excise) },
-      { label: "VAT: 18% of value, duty, excise and fees", value: azn(ex.vat) },
+      { label: "Customs value: 13,500 × 1.70", value: azn(customs.customsValue) },
+      { label: "Import duty: 2000 × $1.20 × 1.70", value: azn(customs.duty) },
+      { label: "Excise: 2000 × 0.30", value: azn(customs.excise) },
+      { label: "VAT: 18% of value, duty, excise and fees", value: azn(customs.vat) },
       {
         label: "Clearance, certificate and electronic service",
-        value: azn(ex.clearanceFee + ex.certificateFee + ex.electronicServiceFee),
+        value: azn(customs.clearanceFee + customs.certificateFee + customs.electronicServiceFee),
       },
-      { label: "Utilisation fee", value: azn(ex.utilisationFee) },
+      { label: "Utilisation fee", value: azn(customs.utilisationFee) },
+      { label: "Loan interest", value: azn(ex.loan?.totalInterest ?? 0) },
     ],
     conclusion: (
       <p>
-        Customs charges come to {azn(ex.totalCharges)}, so the car costs {azn(ex.landedCost)}{" "}
-        altogether.
+        Customs charges come to {azn(customs.totalCharges)}, so the car costs {azn(ex.totalCost)} in
+        all, loan interest included.
       </p>
     ),
   },

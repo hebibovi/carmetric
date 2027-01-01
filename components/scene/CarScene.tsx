@@ -18,12 +18,12 @@ import sclassRim from "@/assets/cars/sclass-rim.webp";
 import tesla from "@/assets/cars/tesla.webp";
 import teslaFast from "@/assets/cars/tesla-fast.webp";
 import teslaRim from "@/assets/cars/tesla-rim.webp";
+import workshop from "@/assets/cars/workshop.webp";
 import xray from "@/assets/cars/xray.webp";
 import { CalculatorTabs } from "@/components/layout/CalculatorTabs";
 import type { CalculatorId } from "@/lib/constants/calculators";
 import { useT } from "@/lib/i18n/client";
 import { type RoadCar, useScene } from "@/lib/scene";
-import { Turntable } from "./Turntable";
 import { useRoadMotion } from "./useRoadMotion";
 
 /** Left, top and width of each wheel rim, in % of the picture. */
@@ -132,21 +132,35 @@ function Road({ car, nudge }: { car: RoadCar | "sclass"; nudge: string | undefin
   );
 }
 
-/** The part of the car that the down payment already covers is painted. */
+/** The part of the car that the down payment already covers is painted; the bank owns the rest. */
 function Paint({ share }: { share: number | undefined }) {
+  const t = useT();
   // The car fills the picture from 4.8% to 95.2%.
-  const edge = share === undefined ? undefined : 4.8 + Math.min(1, Math.max(0, share)) * 90.4;
+  const part = Math.min(1, Math.max(0, share ?? 0));
+  const edge = 4.8 + part * 90.4;
+  const paid = Math.round(part * 100);
   return (
     <div aria-hidden="true" className="scene-stage scene-studio">
-      <div className="scene-car">
+      <div
+        className="scene-car scene-loan"
+        style={{ "--edge": `${edge}%`, "--part": part } as CSSProperties}
+      >
         <Pic src={karoqPrimer} className="scene-body" />
-        <div className="scene-paint" style={{ "--edge": `${edge ?? 0}%` } as CSSProperties}>
+        <div className="scene-paint">
           <Pic src={karoq} className="scene-body" />
         </div>
-        {edge !== undefined && share !== undefined && (
-          <div className="scene-mark" style={{ left: `${edge}%` }}>
-            <b>{Math.round(share * 100)} %</b>
-          </div>
+        {share !== undefined && (
+          <>
+            <div className="scene-mark" />
+            <div className="scene-split">
+              <p>
+                {t("Down payment")} <b>{paid} %</b>
+              </p>
+              <p>
+                {t("On credit")} <b>{100 - paid} %</b>
+              </p>
+            </div>
+          </>
         )}
       </div>
     </div>
@@ -180,19 +194,20 @@ function Battery({ nudge }: { nudge: string | undefined }) {
   );
 }
 
-/** The car goes up on a workshop lift. */
+/** The car goes up on a scissor lift in a workshop. */
 function Lift() {
   return (
-    <div aria-hidden="true" className="scene-stage scene-studio">
-      <div className="scene-floor" />
-      <div className="scene-pit">
+    <div aria-hidden="true" className="scene-stage scene-garage">
+      <div className="scene-car">
+        <Pic src={workshop} className="scene-workshop" />
+        <div className="scene-floor" />
+        <svg className="scene-scissor" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M4 100 48 0M4 0 48 100M52 100 96 0M52 0 96 100" />
+        </svg>
+        <div className="scene-base" />
         <div className="scene-lift">
-          <div className="scene-car">
-            <Pic src={gla} className="scene-body" />
-            <div className="scene-deck" />
-            <div className="scene-post" style={{ left: "31%" }} />
-            <div className="scene-post" style={{ left: "66%" }} />
-          </div>
+          <Pic src={gla} className="scene-body" />
+          <div className="scene-deck" />
         </div>
       </div>
     </div>
@@ -205,15 +220,10 @@ export function CarScene({ id, title }: { id: CalculatorId; title: string }) {
   return (
     <div className="scene" data-dark={id === "ev" ? "" : undefined}>
       {id === "fuel" && <Road car={car} nudge={value} />}
-      {id === "import" && <Road car="sclass" nudge={value} />}
+      {id === "customs" && <Road car="sclass" nudge={value} />}
       {id === "loan" && <Paint share={share} />}
       {id === "ev" && <Battery nudge={value} />}
       {id === "maintenance" && <Lift />}
-      {id === "customs" && (
-        <div className="scene-stage scene-studio">
-          <Turntable nudge={value} />
-        </div>
-      )}
       <div className="scene-text mx-auto max-w-[1200px] px-4 sm:px-6">
         <CalculatorTabs active={id} />
         <h1 className="mt-3 max-w-[22ch] text-[1.25rem] leading-tight font-semibold sm:mt-5 sm:max-w-[34ch] sm:text-[1.5rem]">

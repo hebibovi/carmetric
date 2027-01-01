@@ -172,32 +172,39 @@ Hər iş illik xərcə çevrilir:
     metaTitle: "Avtomobil gömrük kalkulyatoru – rüsum, aksiz, ƏDV",
     metaDescription:
       "Azərbaycana gətirilən avtomobilin gömrük xərcini hesablayın: idxal rüsumu, aksiz, ƏDV, yığımlar və utilizasiya haqqı, mühərrik həcminə, yaşa və yanacağa görə.",
-    h1: "Avtomobil gömrük kalkulyatoru",
+    h1: "Avtomobilin gömrük xərcləri",
     formula: `
 1. **Gömrük dəyəri** = avtomobilin qiyməti + sərhədə qədər daşınma və sığorta, manatla.
 2. **İdxal rüsumu** = mühərrik həcmi × 1 sm³ üçün dollar dərəcəsi × məzənnə (1 $ = ${num(CUSTOMS_AZ.usdRate)} ₼). 1 ilə qədər: ${duty.smallEngineMaxCc} sm³-ə qədər ${num(duty.new.small)} $, ondan yuxarı ${num(duty.new.large)} $. Daha köhnə: ${num(duty.used.small)} $ və ${num(duty.used.large)} $. Elektromobil 3 ilə qədər rüsum ödəmir, sonra gömrük dəyərinin 15%-ni ödəyir.
 3. **Aksiz** = 2000 sm³-ə qədər hər sm³ üçün ${amt(excise[0].perCc)} ₼. 2000-dən 3000 sm³-ə qədər ${excise[1].base} ₼ və 2000-dən yuxarı hər sm³ üçün ${excise[1].perCc} ₼, 3000-dən sonra kəskin artır. 7 ildən köhnə avtomobildə benzin üçün 1,5-ə, dizel üçün 2-yə vurulur. Elektromobil aksiz ödəmir.
 4. **ƏDV** = (gömrük dəyəri + rüsum + aksiz + gömrük yığımı + şəhadətnamə) × 18%.
-5. **Yığımlar** = gömrük dəyərinə görə gömrük yığımı (15–1000 ₼), nəqliyyat vasitəsinin şəhadətnaməsi 30 ₼, elektron xidmət 30 ₼ + ƏDV, utilizasiya haqqı isə 4 yaşdan ${utilisationFee.from4To7} ₼, 7 yaşdan ${utilisationFee.over7} ₼.`,
+5. **Yığımlar** = gömrük dəyərinə görə gömrük yığımı (15–1000 ₼), nəqliyyat vasitəsinin şəhadətnaməsi 30 ₼, elektron xidmət 30 ₼ + ƏDV, utilizasiya haqqı isə 4 yaşdan ${utilisationFee.from4To7} ₼, 7 yaşdan ${utilisationFee.over7} ₼.
+6. **Tam xərc** = gömrük dəyəri + gömrük xərci + digər xərclər + kreditin faizi. Kredit ilkin ödənişdən başqa hər şeyi örtür.`,
     assumptions: `
 - Dərəcələr ${CUSTOMS_AZ.asOf}-cı ildə gətirilən minik avtomobilləri üçündür. Rüsum, aksiz, ƏDV və gömrük yığımları Dövlət Gömrük Komitəsinin dərc etdiyi sənədlərə, utilizasiya haqqı isə mətbuat xülasələrinə əsaslanır. Yekun məbləği Komitə müəyyən edir.
 - Elektrik və hibrid avtomobillər ƏDV ödəyir: 2026-cı ildə Vergi Məcəlləsi onları azad etmir. Hibridin rüsumu və aksizi həmin mühərrikli adi avtomobillə eynidir. Dizel hibrid üçün “Dizel” seçin.
 - Mühərrik həcmini qeydiyyat sənədindəki dəqiq rəqəmlə yazın. 1498 və 1598 sm³ fərqli rüsum dərəcəsinə düşür.
+- Bankın komissiyası və kreditin icbari sığortası daxil deyil. Onları “Digər xərclər” xanasına yazın. Gömrük qeydiyyatdan əvvəl ödənilir, ona görə bankdan pulu nə vaxt verdiyini soruşun.
 - Seçdiyiniz valyutadan asılı olmayaraq nəticə həmişə manatladır.`,
     scenario:
-      "12 000 dollara alınmış, beş yaşlı, 2000 sm³ benzin mühərrikli avtomobil. Daşınma 1 500 dollar, məzənnə 1,70.",
+      "12 000 dollara alınmış, beş yaşlı, 2000 sm³ benzin mühərrikli avtomobil. Daşınma 1 500 dollar, məzənnə 1,70. Digər xərclər 500 ₼, ilkin ödəniş 20%, qalanı 40 aylıq kredit, illik 12%.",
     steps: [
-      ["Gömrük dəyəri: 13 500 × 1,70", azn(ex.customs.customsValue)],
-      ["İdxal rüsumu: 2000 × 1,20 $ × 1,70", azn(ex.customs.duty)],
-      ["Aksiz: 2000 × 0,30", azn(ex.customs.excise)],
-      ["ƏDV: dəyər, rüsum, aksiz və yığımların 18%-i", azn(ex.customs.vat)],
+      ["Gömrük dəyəri: 13 500 × 1,70", azn(ex.customs.customs.customsValue)],
+      ["İdxal rüsumu: 2000 × 1,20 $ × 1,70", azn(ex.customs.customs.duty)],
+      ["Aksiz: 2000 × 0,30", azn(ex.customs.customs.excise)],
+      ["ƏDV: dəyər, rüsum, aksiz və yığımların 18%-i", azn(ex.customs.customs.vat)],
       [
         "Gömrük yığımı, şəhadətnamə və elektron xidmət",
-        azn(ex.customs.clearanceFee + ex.customs.certificateFee + ex.customs.electronicServiceFee),
+        azn(
+          ex.customs.customs.clearanceFee +
+            ex.customs.customs.certificateFee +
+            ex.customs.customs.electronicServiceFee,
+        ),
       ],
-      ["Utilizasiya haqqı", azn(ex.customs.utilisationFee)],
+      ["Utilizasiya haqqı", azn(ex.customs.customs.utilisationFee)],
+      ["Kreditin faizi", azn(ex.customs.loan?.totalInterest ?? 0)],
     ],
-    conclusion: `Gömrük xərci cəmi ${azn(ex.customs.totalCharges)}, avtomobil isə bütövlükdə ${azn(ex.customs.landedCost)} başa gəlir.`,
+    conclusion: `Gömrük xərci cəmi ${azn(ex.customs.customs.totalCharges)}, avtomobil isə kreditin faizi ilə birlikdə ${azn(ex.customs.totalCost)} başa gəlir.`,
     faqs: [
       [
         "Elektromobil 2026-cı ildə ƏDV ödəyir?",
@@ -218,43 +225,6 @@ Hər iş illik xərcə çevrilir:
       [
         "Gömrük mənim qiymətimdən fərqli qiymət götürə bilər?",
         "Bəli. Bəyan edilən qiymət çox aşağı görünsə, gömrük avtomobili özü qiymətləndirə bilər. Bu, ƏDV-ni, köhnə elektromobillərdə isə rüsumu da artırır.",
-      ],
-    ],
-  },
-  import: {
-    metaTitle: "Maşını xaricdən gətirmək neçəyə başa gəlir",
-    metaDescription:
-      "Xaricdən gətirilən maşının tam xərcini hesablayın: qiymət, daşınma, gömrük, digər xərclər və kreditin faizi. Aylıq ödəniş də görünür.",
-    h1: "Maşını xaricdən gətirmək neçəyə başa gəlir",
-    formula: `
-1. **Kreditsiz** = avtomobilin qiyməti + daşınma və sığorta + gömrük xərci + digər xərclər.
-2. **Gömrük xərci** [gömrük kalkulyatorunda](/customs-calculator) olduğu kimi hesablanır.
-3. **İlkin ödəniş** = həmin məbləğ × seçdiyiniz faiz. Qalanı kreditdir.
-4. **Kreditin faizi** = aylıq ödəniş × ay sayı − kredit, [avtokredit kalkulyatorunda](/auto-loan-calculator) olduğu kimi.
-5. **Cəmi** = kreditsiz xərc + kreditin faizi.`,
-    assumptions: `
-- Bütün məbləğlər manatladır. Dollarla qiymət rəsmi məzənnə ilə çevrilir.
-- Kreditin ilkin ödənişdən başqa bütün xərcləri örtdüyü qəbul edilir. Bank onların yalnız bir hissəsini verə bilər.
-- Bankın komissiyası və kreditin icbari sığortası daxil deyil. Onları “Digər xərclər” xanasına yazın.
-- Gömrük avtomobil qeydiyyata alınmazdan əvvəl ödənilir, ona görə bankdan pulu nə vaxt verdiyini soruşun.`,
-    scenario:
-      "12 000 dollara alınmış, beş yaşlı, 2000 sm³ benzin mühərrikli avtomobil. Daşınma 1 500 dollar, digər xərclər 500 ₼. İlkin ödəniş 20%, 40 ay, illik 12%.",
-    steps: [
-      ["Avtomobil və daşınma", azn(ex.carImport.customs.customsValue)],
-      ["Gömrük xərci", azn(ex.carImport.customs.totalCharges)],
-      ["Kreditsiz", azn(ex.carImport.cashCost)],
-      ["Kreditin faizi", azn(ex.carImport.loan?.totalInterest ?? 0)],
-      ["Aylıq ödəniş", azn(ex.carImport.loan?.monthlyPayment ?? 0)],
-    ],
-    conclusion: `Avtomobil cəmi ${azn(ex.carImport.totalCost)} başa gəlir.`,
-    faqs: [
-      [
-        "Cəmi məbləğ niyə qiymətlə gömrüyün cəmindən çoxdur?",
-        "Çünki kreditin faizi də daxildir. “Kreditsiz” sətri pulu birdəfəyə ödəsəniz, neçəyə başa gələcəyini göstərir.",
-      ],
-      [
-        "Gömrük kalkulyatorundan sonra maşını yenidən yazmalıyam?",
-        "Xeyr. Maşın və qiyməti hər iki səhifədə eyni qalır, yalnız saytı yeniləyəndə silinir.",
       ],
     ],
   },

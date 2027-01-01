@@ -174,22 +174,45 @@
   clip-path: inset(0 calc(100% - var(--edge)) 0 0);
   transition: clip-path 0.3s ease-out;
 }
+.scene-loan {
+  bottom: 3.25rem;
+}
 .scene-mark {
   position: absolute;
   top: 0;
-  bottom: 4%;
+  bottom: -0.4rem;
+  left: var(--edge);
   width: 2px;
   background: #b9721a;
   transition: left 0.3s ease-out;
 }
-.scene-mark b {
+/* Who has paid for which part of the car, under its wheels. */
+.scene-split {
   position: absolute;
-  bottom: 100%;
-  left: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
+  top: calc(100% + 0.4rem);
+  left: 4.8%;
+  right: 4.8%;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.6rem;
   font-size: 0.95rem;
-  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.scene-split::before,
+.scene-split::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: #ffffff;
+}
+.scene-split::after {
+  background: var(--accent);
+  transform-origin: 0 0;
+  transform: scaleX(var(--part));
+  transition: transform 0.3s ease-out;
 }
 
 .scene-shell {
@@ -215,66 +238,75 @@
   }
 }
 
-.scene-turn {
+/* The workshop is drawn to the scale of the car: 16 m wide against its 5.2 m. */
+.scene-garage {
+  --rise: 1.4rem;
+  background: linear-gradient(#dee0e2 70%, #d0d4d7 70%);
+}
+.scene-workshop {
   position: absolute;
-  right: -10px;
-  bottom: 0.5rem;
-  width: min(calc(100% + 20px), 33rem);
-  aspect-ratio: 700 / 306;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-}
-.scene-turn:active {
-  cursor: grabbing;
-}
-.scene-turn:focus-visible {
-  outline-offset: -4px;
-}
-
-/* Everything below the floor line is hidden, so the posts come up out of it. */
-.scene-pit {
-  position: absolute;
-  inset: 0 0 1.5rem;
-  overflow: hidden;
+  left: -103.85%;
+  bottom: -27.1%;
+  width: 307.7%;
+  max-width: none;
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
 }
 .scene-lift {
-  --rise: 1.75rem;
   position: absolute;
   inset: 0;
   transform: translateY(calc(-1 * var(--rise)));
   animation: scene-rise 1.6s 0.5s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
-.scene-lift .scene-car {
-  bottom: 0;
-}
 @keyframes scene-rise {
   from {
-    transform: none;
+    transform: translateY(-0.35rem);
   }
 }
-.scene-deck {
+.scene-deck,
+.scene-base {
   position: absolute;
   top: 95.4%;
   left: 12%;
   right: 12%;
   height: 4.6%;
   border-radius: 2px;
-  background: linear-gradient(#5b6872, #2c363e);
+  background: linear-gradient(#4a7392, #234158);
 }
-.scene-post {
+.scene-base {
+  top: 97.5%;
+  left: 20%;
+  right: 20%;
+  height: 2.5%;
+  background: #26323a;
+}
+.scene-scissor {
   position: absolute;
-  top: 100%;
-  width: 3%;
-  height: 8rem;
-  background: linear-gradient(90deg, #6b7882, #c3ccd2 40%, #55626c);
+  bottom: 1.5%;
+  left: 23%;
+  width: 54%;
+  height: var(--rise);
+  overflow: visible;
+  transform-origin: 0 100%;
+  animation: scene-unfold 1.6s 0.5s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+.scene-scissor path {
+  fill: none;
+  stroke: #33444f;
+  stroke-width: 7px;
+  vector-effect: non-scaling-stroke;
+}
+@keyframes scene-unfold {
+  from {
+    transform: scaleY(0.1);
+  }
 }
 .scene-floor {
   position: absolute;
-  right: 4%;
-  bottom: 1rem;
-  width: 92%;
-  height: 1.1rem;
+  top: 94%;
+  left: 6%;
+  right: 6%;
+  height: 12%;
   background: radial-gradient(closest-side, #16222c80, transparent);
 }
 
@@ -291,19 +323,17 @@
     bottom: 1.75rem;
     width: min(860px, 72vw);
   }
-  .scene-turn {
-    right: max(0px, calc(50% - 620px));
-    width: min(840px, 76vw);
+  .scene-loan {
+    bottom: 3.75rem;
   }
-  .scene-pit {
-    bottom: 1.75rem;
+  .scene-split {
+    font-size: 1.125rem;
   }
-  .scene-lift {
-    --rise: 3.75rem;
+  .scene-garage {
+    --rise: 5rem;
   }
-  .scene-floor {
-    right: max(2%, calc(50% - 600px));
-    width: min(780px, 66vw);
+  .scene-scissor path {
+    stroke-width: 12px;
   }
   .scene-pause {
     right: max(1.5rem, calc(50% - 576px));

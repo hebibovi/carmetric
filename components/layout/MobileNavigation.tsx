@@ -38,7 +38,7 @@ export function MobileNavigation() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line-strong px-3 font-medium text-ink"
+        className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-control px-3 font-medium text-ink"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           {open ? (

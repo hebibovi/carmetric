@@ -30,7 +30,7 @@ export function CalculatorTabs({ active }: { active?: CalculatorId }) {
   }, [active]);
 
   return (
-    <nav aria-label={t("Calculators")} className="print-hide relative mt-5 max-sm:-mr-4">
+    <nav aria-label={t("Calculators")} className="print-hide relative max-sm:-mr-4 sm:-ml-4">
       <ul
         ref={list}
         onScroll={look}
@@ -45,8 +45,10 @@ export function CalculatorTabs({ active }: { active?: CalculatorId }) {
               href={c.href}
               data-active={c.id === active ? "" : undefined}
               aria-current={c.href === route ? "page" : undefined}
-              className={`flex h-12 items-center rounded-t-[6px] px-4 -outline-offset-4 ${
-                c.id === active ? "tab-active font-bold" : "text-ink hover:bg-raised"
+              className={`flex h-12 items-center border-b-2 px-3.5 -outline-offset-4 sm:px-4 ${
+                c.id === active
+                  ? "border-current font-bold"
+                  : "border-transparent hover:border-control"
               }`}
             >
               {t(c.tab)}

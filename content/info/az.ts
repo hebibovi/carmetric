@@ -15,7 +15,18 @@ export const az: Record<InfoId, InfoContent> = {
 - Yanacaq, avtokredit, texniki xidmət, elektromobil, Azərbaycan gömrüyü və xaricdən maşın gətirmək.
 - Qeydiyyat yoxdur. Yazdığınız rəqəmlər brauzerinizdə qalır.
 - Hər nəticənin düsturu açıqdır: [necə hesablayırıq](/how-we-calculate).
-- Nəticələr təxminidir, qiymət təklifi və ya məsləhət deyil: [məsuliyyətdən imtina](/disclaimer).`,
+- Nəticələr təxminidir, qiymət təklifi və ya məsləhət deyil: [məsuliyyətdən imtina](/disclaimer).
+
+## Maşın şəkilləri
+
+3D modellər [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisenziyası ilədir, rəngləri və işığı dəyişdirilib. CarMetric avtomobil istehsalçıları ilə əlaqəli deyil.
+
+- [2013 BMW M5 (F10)](https://sketchfab.com/3d-models/2013-bmw-m5-f10-4dbe6c6a8b0846e2830c08a1946daa3d), DisneyCars
+- [Mercedes E Class W212](https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04), Peter_D
+- [Mercedes Benz S500 W222](https://sketchfab.com/3d-models/mercedes-benz-s500-w222-s-class-0059e0a0748643b2b49385fe848e6abe), qfep
+- [Mercedes-Benz GLA-Class 2020](https://sketchfab.com/3d-models/mercedes-benz-gla-class-2020-ab7b5df3ba634f38a14effde3d542466), ItsDiyor
+- [2019 Skoda Karoq](https://sketchfab.com/3d-models/2019-skoda-karoq-7e359874ebe744158eddc37c9da8f487), BHP3D
+- [Tesla 2018 Model 3](https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f), Ameer Studio`,
   },
   "how-we-calculate": {
     metaTitle: "Necə hesablayırıq – metodika",

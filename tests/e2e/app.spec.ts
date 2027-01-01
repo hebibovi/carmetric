@@ -369,7 +369,9 @@ test("entries are still there after visiting another calculator, until a reload"
   await page.getByLabel("Mühərrik").selectOption({ index: 1 });
   await consumption.fill("8,5");
   await tab("Gömrük").click();
-  await page.getByText("Dizel", { exact: true }).click();
+  // The fuel page has a diesel button too, so wait until it is gone.
+  await expect(page).toHaveURL(/customs-calculator/);
+  await page.getByRole("radio", { name: "Dizel" }).check({ force: true });
   await tab("Yanacaq").click();
   await expect(distance).toHaveValue("700");
   await expect(consumption).toHaveValue("8,5");

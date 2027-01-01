@@ -10,6 +10,7 @@ import {
   ShareButton,
 } from "@/components/results/results";
 import type { CalculatorId } from "@/lib/constants/calculators";
+import { useInScene } from "@/lib/scene";
 import type { Sheet } from "@/lib/export/xlsx";
 
 export function CalculatorShell({
@@ -43,10 +44,12 @@ export function CalculatorShell({
   announcement: string;
 }) {
   const t = useT();
+  useInScene("label", headline?.label);
+  useInScene("value", headline?.value);
   const resultRef = useRef<HTMLElement>(null);
   return (
     <div
-      className="grid rounded-b-[var(--radius-card)] bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]"
+      className="mt-6 grid rounded-[var(--radius-card)] bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]"
       data-calculator={calculator}
     >
       <form

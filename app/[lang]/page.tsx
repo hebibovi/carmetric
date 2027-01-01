@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CarEstimate } from "@/components/calculators/CarEstimate";
 import { JsonLd } from "@/components/layout/JsonLd";
-import { PageBand } from "@/components/layout/PageBand";
+import { CarScene } from "@/components/scene/CarScene";
 import { absoluteUrl, SITE } from "@/lib/constants/site";
 import { localePath } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/dictionaries";
@@ -34,7 +34,7 @@ export default async function Home(props: LangProps) {
           description: t(SITE.description),
         }}
       />
-      <PageBand title={t("Know what your car really costs.")} active="fuel" />
+      <CarScene id="fuel" title={t("Know what your car really costs.")} />
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <CarEstimate />
       </div>

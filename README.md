@@ -127,6 +127,13 @@ Where the spec left room, these defaults were chosen:
 - **Azerbaijan customs rates**: `lib/constants/customs-az.ts` (sources are listed in the file).
 - **Azerbaijan fuel prices**: `lib/constants/fuel-prices.ts`.
 
+## Car pictures
+
+`assets/cars/` holds pictures rendered from 3D models under CC BY 4.0. The authors must stay
+credited: the list is on the About page in every language (`content/info/`). A model with a
+non-commercial licence must not be added, since the site may carry ads. `components/scene/`
+shows the pictures, and `lib/scene.ts` passes the result from a calculator to its picture.
+
 ## Known limitations
 
 - Imperial (UK) MPG is not supported (documented in the UI and FAQs).

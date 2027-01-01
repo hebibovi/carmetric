@@ -6,8 +6,8 @@ import { getContent } from "@/content";
 import { type Locale, localePath } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/dictionaries";
 import { pageMetadata } from "@/lib/seo";
+import { CarScene } from "@/components/scene/CarScene";
 import { JsonLd } from "./JsonLd";
-import { PageBand } from "./PageBand";
 
 export function calculatorMetadata(id: CalculatorId, locale: Locale): Metadata {
   const content = getContent(id, locale);
@@ -54,7 +54,7 @@ export function CalculatorPage({
           ],
         }}
       />
-      <PageBand title={content.h1} active={id} />
+      <CarScene id={id} title={content.h1} />
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {children}
 

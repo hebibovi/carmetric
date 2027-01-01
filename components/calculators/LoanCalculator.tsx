@@ -19,6 +19,7 @@ import { CalculatorShell } from "./CalculatorShell";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { useFormatters } from "./useFormatters";
 import { useLang, useT } from "@/lib/i18n/client";
+import { useInScene } from "@/lib/scene";
 import { useKeptState } from "@/lib/storage/kept";
 import { parseStrictNumber } from "@/lib/validation/parse";
 import { duration, monthCount } from "@/lib/i18n/duration";
@@ -68,6 +69,7 @@ export function LoanCalculator() {
   const downPercent =
     downShare ??
     (vehiclePrice && downPayment !== undefined ? (downPayment / vehiclePrice) * 100 : undefined);
+  useInScene("share", downPercent === undefined ? undefined : downPercent / 100);
   const percent = (n: number) => `${f.num(n, 1)} %`;
   const putDown = (share: number, price: number | undefined) =>
     price === undefined

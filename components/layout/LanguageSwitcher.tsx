@@ -22,7 +22,7 @@ export function LanguageSwitcher() {
             aria-label={`${locale.toUpperCase()}, ${LANGUAGE_NAMES[locale]}`}
             aria-current={locale === current ? "true" : undefined}
             onClick={() => rememberLanguage(locale)}
-            className="inline-flex h-10 min-w-8 items-center justify-center rounded-md px-1 text-[0.95rem] font-medium text-muted hover:text-ink aria-[current=true]:text-accent-text aria-[current=true]:underline aria-[current=true]:decoration-2 aria-[current=true]:underline-offset-[6px]"
+            className="inline-flex h-10 min-w-8 items-center justify-center rounded-md px-1 text-[0.95rem] font-medium text-ink aria-[current=true]:text-accent-text aria-[current=true]:underline aria-[current=true]:decoration-2 aria-[current=true]:underline-offset-[6px]"
           >
             {locale.toUpperCase()}
           </Link>

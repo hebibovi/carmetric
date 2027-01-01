@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./scene.css";
 
 :root {
   --bg: #edf1f4;
@@ -31,7 +32,7 @@
   color-scheme: only light;
 }
 
-/* The blue band at the top of every page recolours whatever is placed in it. */
+/* Dark bars: recolours whatever is placed in them. */
 .band {
   --bg: var(--band);
   --surface: color-mix(in oklab, var(--band) 88%, black);
@@ -72,13 +73,6 @@
   --radius-card: var(--radius-card);
   --radius-control: var(--radius-control);
   --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
-}
-
-/* Joins the white panel below it, so it uses the page's colours, not the band's. */
-.tab-active {
-  background: #ffffff;
-  color: #222b33;
-  --focus: #2b506d;
 }
 
 /* More tabs that way. */

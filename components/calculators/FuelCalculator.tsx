@@ -25,6 +25,8 @@ import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
+import { type RoadCar, roadCar, useInScene } from "@/lib/scene";
+import { useKeptState } from "@/lib/storage/kept";
 import { useT } from "@/lib/i18n/client";
 import type { MsgKey } from "@/lib/i18n/translate";
 import {
@@ -87,6 +89,8 @@ export function FuelCalculator() {
       }),
     [numbers, units],
   );
+  const [car, setCar] = useKeptState<RoadCar>("fuel.road", "bmw");
+  useInScene("car", car);
   const { errors, warnings } = fieldMessages(form, outcome, t);
   const ready = outcome.ok && !form.hasParseErrors;
   const r = outcome.ok ? outcome.result : null;
@@ -190,6 +194,7 @@ export function FuelCalculator() {
               id="fuel.car"
               kind="fuel"
               onSelect={(v) => {
+                setCar(roadCar(v));
                 const { combined } = v.consumption;
                 if (combined) form.fill("consumption", fromLPer100Km(combined, units.consumption));
                 else form.setValue("consumption", "");

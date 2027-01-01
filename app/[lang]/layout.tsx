@@ -16,7 +16,7 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#2b506d",
+  themeColor: "#b4c4ce",
   colorScheme: "only light",
   // Keeps the result bar above the on-screen keyboard where the browser supports it.
   interactiveWidget: "resizes-content",

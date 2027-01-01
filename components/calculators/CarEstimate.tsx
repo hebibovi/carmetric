@@ -15,6 +15,7 @@ import {
   unitDefaultsFor,
 } from "@/lib/conversions/units";
 import { ROADS_FROM_BAKU } from "@/lib/constants/roads";
+import { roadCar, useInScene } from "@/lib/scene";
 import { type DrivingMix, type Vehicle, vehicleName } from "@/lib/vehicles/catalog";
 import {
   CheckboxField,
@@ -207,6 +208,10 @@ export function CarEstimate() {
     },
   ];
 
+  useInScene("car", roadCar(vehicle));
+  useInScene("label", r?.cost === undefined ? undefined : costLabel);
+  useInScene("value", r?.cost === undefined ? undefined : f.money(r.cost));
+
   const shareText =
     r && vehicle && r.cost !== undefined
       ? lines(
@@ -275,7 +280,7 @@ export function CarEstimate() {
     <>
       <section
         aria-labelledby="estimate-heading"
-        className="rounded-b-[var(--radius-card)] bg-surface"
+        className="mt-6 rounded-[var(--radius-card)] bg-surface"
       >
         <h2 id="estimate-heading" className="sr-only">
           {t("How much will your car use?")}

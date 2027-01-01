@@ -1,5 +1,7 @@
 "use client";
 
+import type { CSSProperties } from "react";
+import { getCalculator } from "@/lib/constants/calculators";
 import { LocaleLink, useRoute, useT } from "@/lib/i18n/client";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
@@ -9,8 +11,13 @@ import { MobileNavigation } from "./MobileNavigation";
 export function SiteHeader() {
   const pathname = useRoute();
   const t = useT();
+  // The electric car stands in the dark; the header lies over that picture.
+  const dark = pathname === getCalculator("ev").href;
   return (
-    <header className="band print-hide relative z-40">
+    <header
+      className={`print-hide relative z-40 ${dark ? "band bg-transparent!" : ""}`}
+      style={dark ? ({ "--band": "#0f1c27" } as CSSProperties) : undefined}
+    >
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-accent px-3 py-2 font-semibold text-on-accent focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
@@ -23,7 +30,7 @@ export function SiteHeader() {
           <LocaleLink
             href="/how-we-calculate"
             aria-current={pathname === "/how-we-calculate" ? "page" : undefined}
-            className="inline-flex h-10 items-center rounded-[var(--radius-control)] px-3 font-medium text-muted hover:text-ink aria-[current=page]:text-ink"
+            className="inline-flex h-10 items-center rounded-[var(--radius-control)] px-3 font-medium text-ink hover:underline hover:underline-offset-[6px]"
           >
             {t("How we calculate")}
           </LocaleLink>

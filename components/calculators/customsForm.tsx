@@ -210,7 +210,7 @@ export function CustomsFields({ car }: { car: ReturnType<typeof useCustomsForm> 
   return (
     <>
       <CalculatorFormSection title={t("The car")}>
-        <LookupBox title={t("Choose the car from the list")}>
+        <LookupBox title={t("Choose the car from the list")} open>
           <VehiclePicker key={lookup.key} id="customs.car" hideSource onSelect={takeCar} />
         </LookupBox>
         <div className="sm:col-span-2">

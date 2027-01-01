@@ -9,7 +9,12 @@ import {
   unitDefaultsFor,
   fromLPer100Km,
 } from "@/lib/conversions/units";
-import { CalculatorFormSection, InlineUnitSelect, NumberField } from "@/components/forms/fields";
+import {
+  CalculatorFormSection,
+  InlineUnitSelect,
+  NumberField,
+  SegmentedUnitControl,
+} from "@/components/forms/fields";
 import {
   EmptyResultState,
   FormulaDisclosure,
@@ -38,6 +43,8 @@ import {
   PRICE_VOLUME_OPTIONS,
   VOLUME_SHORT,
   VOLUME_PER,
+  type Way,
+  WAY_OPTIONS,
 } from "./shared";
 
 const FIELDS = ["distance", "consumption", "fuelPrice"] as const satisfies readonly FuelField[];
@@ -75,7 +82,14 @@ export function FuelCalculator() {
   const lookup = useLookupReset("fuel.car");
   const f = useFormatters();
   const t = useT();
-  const { numbers, units } = form;
+  const { units } = form;
+  const [way, setWay] = useKeptState<Way>("fuel.way", "one");
+  /** As typed, except that the distance is the whole way driven. */
+  const numbers = useMemo(() => {
+    const { distance } = form.numbers;
+    const ways = way === "return" ? 2 : 1;
+    return { ...form.numbers, distance: distance === undefined ? undefined : distance * ways };
+  }, [form.numbers, way]);
 
   const outcome = useMemo(
     () =>
@@ -157,11 +171,13 @@ export function FuelCalculator() {
         form.reset();
         lookup.clear();
         fuelPrice.restart();
+        setWay("one");
       }}
       onLoadExample={() => {
         form.load(EXAMPLES);
         lookup.clear();
         fuelPrice.restart();
+        setWay("one");
       }}
       copyText={copyText}
       sheet={sheet}
@@ -169,25 +185,6 @@ export function FuelCalculator() {
       announcement={ready && r ? `${t("Total fuel cost")}: ${f.money(r.fuelCost)}` : ""}
       form={
         <>
-          <CalculatorFormSection title={t("Journey")}>
-            <NumberField
-              label={t("Distance")}
-              required
-              value={form.values.distance}
-              onChange={(v) => form.setValue("distance", v)}
-              onBlur={() => form.touch("distance")}
-              error={errors.distance}
-              warning={warnings.distance}
-              suffix={
-                <InlineUnitSelect
-                  label={t("Distance unit")}
-                  value={dist}
-                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
-                  onChange={(u) => form.setUnit("distance", u)}
-                />
-              }
-            />
-          </CalculatorFormSection>
           <CalculatorFormSection title={t("Vehicle and fuel")}>
             <VehicleLookup
               key={lookup.key}
@@ -248,6 +245,33 @@ export function FuelCalculator() {
                 />
               }
             />
+          </CalculatorFormSection>
+          <CalculatorFormSection title={t("Journey")}>
+            <NumberField
+              label={t("Distance")}
+              required
+              value={form.values.distance}
+              onChange={(v) => form.setValue("distance", v)}
+              onBlur={() => form.touch("distance")}
+              error={errors.distance}
+              warning={warnings.distance}
+              suffix={
+                <InlineUnitSelect
+                  label={t("Distance unit")}
+                  value={dist}
+                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
+                  onChange={(u) => form.setUnit("distance", u)}
+                />
+              }
+            />
+            <div className="sm:row-span-3">
+              <SegmentedUnitControl
+                legend={t("Direction")}
+                value={way}
+                options={t.options(WAY_OPTIONS)}
+                onChange={setWay}
+              />
+            </div>
           </CalculatorFormSection>
         </>
       }
@@ -313,7 +337,7 @@ export function FuelCalculator() {
             </FormulaDisclosure>
             <PrintInputs
               items={[
-                { label: t("Distance"), value: `${form.values.distance} ${du}` },
+                { label: t("Distance"), value: `${f.num(numbers.distance ?? 0, 1)} ${du}` },
                 {
                   label: t("Consumption"),
                   value: `${form.values.consumption} ${t(UNIT_LABELS[units.consumption])}`,

@@ -29,6 +29,8 @@ export interface NumberFieldProps {
   ungrouped?: boolean;
   placeholder?: string;
   name?: string;
+  /** For a field in a table, whose column says what it is. */
+  hideLabel?: boolean;
 }
 
 export function NumberField({
@@ -48,6 +50,7 @@ export function NumberField({
   ungrouped,
   placeholder,
   name,
+  hideLabel,
 }: NumberFieldProps) {
   const id = useId();
   const [editing, setEditing] = useState(false);
@@ -77,7 +80,11 @@ export function NumberField({
 
   return (
     <div className="field flex min-w-0 flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-3 text-[0.95rem]">
+      <div
+        className={
+          hideLabel ? "sr-only" : "flex items-baseline justify-between gap-3 text-[0.95rem]"
+        }
+      >
         <label htmlFor={id} className="font-medium text-ink">
           {label}
         </label>

@@ -25,7 +25,7 @@ Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.
 - [2013 BMW M5 (F10)](https://sketchfab.com/3d-models/2013-bmw-m5-f10-4dbe6c6a8b0846e2830c08a1946daa3d), DisneyCars
 - [Mercedes E Class W212](https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04), Peter_D
 - [Mercedes Benz S500 W222](https://sketchfab.com/3d-models/mercedes-benz-s500-w222-s-class-0059e0a0748643b2b49385fe848e6abe), qfep
-- [Mercedes-Benz GLA-Class 2020](https://sketchfab.com/3d-models/mercedes-benz-gla-class-2020-ab7b5df3ba634f38a14effde3d542466), ItsDiyor
+- [2026 Mitsubishi Outlander ES](https://sketchfab.com/3d-models/2026-mitsubishi-outlander-es-6347047d7187409aa85df73559f5298e), twr422
 - [Kia Sportage](https://sketchfab.com/3d-models/kia-sportage-98a84407998a4bc6b4dee912b289f15b), karaman.arman
 - [Tesla 2018 Model 3](https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f), Ameer Studio`,
   },

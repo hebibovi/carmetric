@@ -210,18 +210,16 @@ test("copy and print stay in view on a low screen", async ({ page }) => {
   }
 });
 
-test("maintenance items open one by one and sum up when closed", async ({ page }) => {
+test("maintenance needs only the prices", async ({ page }) => {
   await page.goto("/az/car-maintenance-cost/");
-  const row = page.locator("summary", { hasText: "Şinlər" });
-  await expect(row).toContainText("Əlavə edilməyib");
-  await row.click();
   const item = page.getByRole("group", { name: "Şinlər", exact: true });
-  await item.getByLabel("Hər dəfənin qiyməti").fill("12000");
-  await expect(row).toContainText("Natamam");
-  await item.getByLabel("Təkrarlanma").fill("50000");
-  await row.click();
-  await expect(item).toBeHidden();
-  await expect(row).toContainText("hər 50.000 km");
+  await expect(item.getByLabel("Təkrarlanma")).toHaveValue("50.000");
+  await page.getByLabel("İllik məsafəniz").fill("15000");
+  await item.getByLabel("Hər dəfənin qiyməti").fill("700");
+  // 700 × 15 000 / 50 000 ÷ 12
+  await expect(page.getByTestId("result-headline")).toHaveText("17,50 ₼");
+  await item.getByLabel("Təkrarlanma").fill("0");
+  await expect(page.getByTestId("result-headline")).toHaveCount(0);
 });
 
 test("the manat price is suggested in gallons too, and again after a reset", async ({ page }) => {

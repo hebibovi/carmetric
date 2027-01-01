@@ -14,6 +14,7 @@ import {
   CheckboxField,
   InlineUnitSelect,
   NumberField,
+  SegmentedUnitControl,
   UnitText,
 } from "@/components/forms/fields";
 import {
@@ -45,6 +46,8 @@ import {
   missingFields,
   PRICE_VOLUME_OPTIONS,
   VOLUME_PER,
+  type Way,
+  WAY_OPTIONS,
 } from "./shared";
 
 const FIELDS = [
@@ -111,7 +114,14 @@ export function EvCalculator() {
   const lookup = useLookupReset("ev.car");
   const f = useFormatters();
   const t = useT();
-  const { numbers, units } = form;
+  const { units } = form;
+  const [way, setWay] = useKeptState<Way>("ev.way", "one");
+  /** As typed, except that the distance is the whole way driven. */
+  const numbers = useMemo(() => {
+    const { distance } = form.numbers;
+    const ways = way === "return" ? 2 : 1;
+    return { ...form.numbers, distance: distance === undefined ? undefined : distance * ways };
+  }, [form.numbers, way]);
   const dist = units.distance;
   const du = t(dist);
   const fuelPrice = useManatFuelPrice("ev", form, f.currency, units.fuelPriceVolume);
@@ -217,6 +227,7 @@ export function EvCalculator() {
     form.reset();
     lookup.clear();
     fuelPrice.restart();
+    setWay("one");
     setAtWall(false);
     setCompare(false);
   };
@@ -224,6 +235,7 @@ export function EvCalculator() {
     form.load(EXAMPLES);
     lookup.clear();
     fuelPrice.restart();
+    setWay("one");
     setAtWall(false);
     setCompare(true);
   };
@@ -241,26 +253,12 @@ export function EvCalculator() {
       announcement={ready && r ? `${t("Charging cost")}: ${f.money(r.chargingCost)}` : ""}
       form={
         <>
-          <CalculatorFormSection title={t("Journey")}>
-            <NumberField
-              label={t("Distance")}
-              required
-              {...field("distance")}
-              suffix={
-                <InlineUnitSelect
-                  label={t("Distance unit")}
-                  value={dist}
-                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
-                  onChange={(u) => form.setUnit("distance", u)}
-                />
-              }
-            />
-          </CalculatorFormSection>
           <CalculatorFormSection title={t("Car and electricity")}>
             <VehicleLookup
               key={lookup.key}
               id="ev.car"
               kind="electric"
+              open
               onSelect={(v) => {
                 const { combined } = v.consumption;
                 if (!combined) {
@@ -347,6 +345,29 @@ export function EvCalculator() {
                 />
               </>
             )}
+          </CalculatorFormSection>
+          <CalculatorFormSection title={t("Journey")}>
+            <NumberField
+              label={t("Distance")}
+              required
+              {...field("distance")}
+              suffix={
+                <InlineUnitSelect
+                  label={t("Distance unit")}
+                  value={dist}
+                  options={t.options(form.unitOptions(DISTANCE_OPTIONS))}
+                  onChange={(u) => form.setUnit("distance", u)}
+                />
+              }
+            />
+            <div className="sm:row-span-3">
+              <SegmentedUnitControl
+                legend={t("Direction")}
+                value={way}
+                options={t.options(WAY_OPTIONS)}
+                onChange={setWay}
+              />
+            </div>
           </CalculatorFormSection>
         </>
       }

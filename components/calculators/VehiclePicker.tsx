@@ -312,10 +312,22 @@ export function useLookupReset(id: string) {
   };
 }
 
-/** Collapsed box in a form with a car picker inside. */
-export function LookupBox({ title, children }: { title: string; children: ReactNode }) {
+/** Box in a form with a car picker inside. */
+export function LookupBox({
+  title,
+  open,
+  children,
+}: {
+  title: string;
+  /** Open at the start. */
+  open?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <details className="group rounded-[var(--radius-control)] border border-control sm:col-span-2">
+    <details
+      open={open}
+      className="group rounded-[var(--radius-control)] border border-control sm:col-span-2"
+    >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium text-ink [&::-webkit-details-marker]:hidden">
         {title}
         <svg
@@ -340,20 +352,22 @@ export function LookupBox({ title, children }: { title: string; children: ReactN
   );
 }
 
-/** Collapsed helper that fills a calculator's consumption field from a chosen car. */
+/** Helper that fills a calculator's consumption field from a chosen car. */
 export function VehicleLookup({
   id,
   kind,
+  open,
   onSelect,
 }: {
   id: string;
   kind: "fuel" | "electric";
+  open?: boolean;
   onSelect: (vehicle: Vehicle) => void;
 }) {
   const t = useT();
   const [unknown, setUnknown] = useKeptState(`${id}.unknown`, false);
   return (
-    <LookupBox title={t("Don’t know your consumption? Find your car")}>
+    <LookupBox title={t("Don’t know your consumption? Find your car")} open={open}>
       <VehiclePicker
         id={id}
         kind={kind}

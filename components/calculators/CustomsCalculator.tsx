@@ -5,7 +5,11 @@ import { calculateCarImport, type CarImportField } from "@/lib/calculations/car-
 import { CUSTOMS_AZ } from "@/lib/constants/customs-az";
 import { APR_RANGE, DOWN_PAYMENT_RANGE, LOAN_START, TERM_RANGE } from "@/lib/constants/loan";
 import { formatCurrency } from "@/lib/formatting/format";
-import { CalculatorFormSection, CheckboxField, NumberField } from "@/components/forms/fields";
+import {
+  CalculatorFormSection,
+  NumberField,
+  SegmentedUnitControl,
+} from "@/components/forms/fields";
 import { SliderField } from "@/components/forms/SliderField";
 import {
   BreakdownList,
@@ -50,6 +54,11 @@ const noUnits = () => NO_UNITS;
 const INITIAL = { downPercent: "20", ...LOAN_START };
 const EXAMPLE = { otherCosts: "500", ...INITIAL };
 const EXAMPLES = { metric: EXAMPLE, us: EXAMPLE };
+
+const PAYMENT_OPTIONS: { value: "cash" | "loan"; label: MsgKey }[] = [
+  { value: "cash", label: "Cash" },
+  { value: "loan", label: "With a loan" },
+];
 
 export function CustomsCalculator() {
   const car = useCustomsForm();
@@ -208,11 +217,12 @@ export function CustomsCalculator() {
               currency={MANAT}
               {...field("otherCosts")}
             />
-            <div className="sm:col-span-2">
-              <CheckboxField
-                label={t("I am taking a loan")}
-                checked={withLoan}
-                onChange={setWithLoan}
+            <div className="sm:row-span-3">
+              <SegmentedUnitControl
+                legend={t("Payment")}
+                value={withLoan ? "loan" : "cash"}
+                options={t.options(PAYMENT_OPTIONS)}
+                onChange={(v) => setWithLoan(v === "loan")}
               />
             </div>
             {withLoan && (

@@ -196,7 +196,6 @@ test("the calculators list every car, also those without a figure", async ({ pag
   await expect(own).toHaveValue("");
 
   await page.goto("/az/ev-charging-cost");
-  await page.locator("details summary").first().click();
   await pick(page.getByLabel("Marka"), "BYD");
   await pick(page.getByLabel("Model"), "Dolphin");
   await page.getByLabel("Məsafə", { exact: true }).fill("100");
@@ -250,7 +249,7 @@ test("home in manat: example car, return trip, roads from Baku", async ({ page }
   const car = page.getByRole("region", { name: "Avtomobiliniz nə qədər yandıracaq?" });
   // 360 km × 6.9 L/100 km × 1.15 AZN
   await expect(car).toContainText("28,57");
-  await car.getByLabel("Qayıdışı da hesabla").check();
+  await car.getByText("Gediş-gəliş", { exact: true }).click();
   await expect(car).toContainText("57,13");
   await page.getByRole("button", { name: /Quba/ }).click();
   await expect(car.getByLabel("Məsafə", { exact: true })).toHaveValue("170");
@@ -493,7 +492,6 @@ test("a result is shared through WhatsApp where the browser has no share menu", 
 test("customs: a chosen car fills in the fuel, the age and the engine size", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-28"));
   await page.goto("/az/customs-calculator");
-  await page.getByText("Avtomobili siyahıdan seçin").click();
   const engine = page.getByLabel("Mühərrikin həcmi", { exact: true });
   const fuel = (name: string) => page.getByRole("radio", { name });
   await pick(page.getByLabel("Marka"), "Volkswagen");
@@ -555,7 +553,6 @@ test("the home page shows the cost of a month and a year", async ({ page }) => {
   await expect(page.getByText("Aylıq yanacaq xərci, Toyota Camry 2020")).toBeVisible();
   await expect(page.getByText("79,35 ₼").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByTestId("estimate-year")).toHaveText("952,20 ₼");
-  await expect(page.getByLabel("Qayıdışı da hesabla")).toHaveCount(0);
   await distance.fill("2000");
   await expect(page.getByTestId("estimate-year")).toHaveText("1.904,40 ₼");
   // A road is one trip.
@@ -581,16 +578,27 @@ test("customs costs: charges are listed and the loan can be left out", async ({ 
   // Wrong terms do not matter once there is no loan.
   await page.getByLabel("Kreditin müddəti", { exact: true }).fill("abc");
   await expect(headline).toHaveCount(0);
-  await page.getByLabel("Kreditlə alıram").uncheck();
+  await page.getByText("Nağd", { exact: true }).click();
   await expect(headline).toHaveText("33.715,80 ₼");
   await expect(page.getByLabel("Kreditin müddəti", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Sıfırla" }).click();
   await expect(page.getByLabel("Avtomobilin qiyməti", { exact: true })).toHaveValue("");
-  await expect(page.getByLabel("Kreditlə alıram")).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Kreditlə" })).toBeChecked();
   expect(errors).toEqual([]);
 });
 
 test("the old address of the import calculator leads to customs costs", async ({ page }) => {
   await page.goto("/az/car-import-cost/");
   await expect(page).toHaveURL(/\/az\/customs-calculator\/?$/);
+});
+
+test("a round trip doubles the cost of the distance", async ({ page }) => {
+  await page.goto("/az/fuel-cost-calculator");
+  await page.getByRole("button", { name: "Nümunəni yüklə" }).click();
+  await expect(page.getByTestId("result-headline")).toHaveText("18,69 ₼");
+  await page.getByText("Gediş-gəliş", { exact: true }).click();
+  await expect(page.getByTestId("result-headline")).toHaveText("37,38 ₼");
+  await expect(page.getByText("500 km üçün")).toBeVisible();
+  await page.getByRole("button", { name: "Sıfırla" }).click();
+  await expect(page.getByRole("radio", { name: "Bir istiqamət" })).toBeChecked();
 });

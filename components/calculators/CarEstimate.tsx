@@ -18,7 +18,6 @@ import { ROADS_FROM_BAKU } from "@/lib/constants/roads";
 import { roadCar, useInScene } from "@/lib/scene";
 import { type DrivingMix, type Vehicle, vehicleName } from "@/lib/vehicles/catalog";
 import {
-  CheckboxField,
   InlineUnitSelect,
   NumberField,
   SegmentedUnitControl,
@@ -31,7 +30,15 @@ import { useCalculatorForm } from "./useCalculatorForm";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
-import { DISTANCE_OPTIONS, lines, PRICE_VOLUME_OPTIONS, VOLUME_PER, VOLUME_SHORT } from "./shared";
+import {
+  DISTANCE_OPTIONS,
+  lines,
+  PRICE_VOLUME_OPTIONS,
+  VOLUME_PER,
+  VOLUME_SHORT,
+  type Way,
+  WAY_OPTIONS,
+} from "./shared";
 import { CatalogNote, variantLabel, VehiclePicker } from "./VehiclePicker";
 
 const FIELDS = [
@@ -57,8 +64,8 @@ const MIX_OPTIONS: { value: DrivingMix; label: MsgKey }[] = [
   { value: "highway", label: "Highway" },
 ];
 
-const PERIOD_OPTIONS: { value: "trip" | "month"; label: MsgKey }[] = [
-  { value: "trip", label: "One trip" },
+const JOURNEY_OPTIONS: { value: Way | "month"; label: MsgKey }[] = [
+  ...WAY_OPTIONS,
   { value: "month", label: "Every month" },
 ];
 
@@ -294,9 +301,12 @@ export function CarEstimate() {
           <SegmentedUnitControl
             legend={t("Calculate for")}
             hideLegend
-            value={period}
-            options={t.options(PERIOD_OPTIONS)}
-            onChange={setPeriod}
+            value={monthly ? "month" : back ? "return" : "one"}
+            options={t.options(JOURNEY_OPTIONS)}
+            onChange={(journey) => {
+              setPeriod(journey === "month" ? "month" : "trip");
+              if (journey !== "month") setBack(journey === "return");
+            }}
           />
           <div className="field-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <NumberField
@@ -377,9 +387,6 @@ export function CarEstimate() {
               </div>
             )}
           </div>
-          {!monthly && (
-            <CheckboxField label={t("Include the way back")} checked={back} onChange={setBack} />
-          )}
         </form>
 
         {r?.cost !== undefined && (

@@ -9,6 +9,13 @@ import type {
 } from "@/lib/conversions/units";
 import type { CalcOutcome } from "@/lib/validation/validator";
 
+/** Whether the distance is driven once or there and back. */
+export type Way = "one" | "return";
+export const WAY_OPTIONS: { value: Way; label: MsgKey }[] = [
+  { value: "one", label: "One way" },
+  { value: "return", label: "Round trip" },
+];
+
 export const DISTANCE_OPTIONS: readonly Option<DistanceUnit>[] = [
   { value: "km", label: "km" },
   { value: "mi", label: "mi" },

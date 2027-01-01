@@ -58,31 +58,27 @@ export function CalculatorShell({
         noValidate
         aria-label={t("{title} inputs", { title })}
       >
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex gap-2">
+        <div className="-mt-3 -mb-5 flex flex-wrap items-center justify-between gap-x-4 sm:-mt-5">
+          <div className="-ml-3 flex">
             <button
               type="button"
               onClick={onLoadExample}
-              className="h-10 rounded-[var(--radius-control)] border border-line-strong px-4 text-[0.95rem] font-medium text-ink hover:border-focus"
+              className="h-10 rounded-[var(--radius-control)] px-3 text-[0.95rem] font-medium text-accent-text hover:bg-raised"
             >
               {t("Load example")}
             </button>
             <button
               type="button"
               onClick={onReset}
-              className="h-10 rounded-[var(--radius-control)] border border-line-strong px-4 text-[0.95rem] font-medium text-ink hover:border-danger"
+              className="h-10 rounded-[var(--radius-control)] px-3 text-[0.95rem] font-medium text-accent-text hover:bg-raised"
             >
               {t("Reset")}
             </button>
           </div>
+          <p role="status" aria-live="polite" className="text-sm text-muted empty:hidden">
+            {note}
+          </p>
         </div>
-        <p
-          role="status"
-          aria-live="polite"
-          className="min-h-0 text-sm text-accent-text empty:hidden"
-        >
-          {note}
-        </p>
         {form}
       </form>
 

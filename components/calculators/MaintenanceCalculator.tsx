@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   calculateMaintenance,
   MAINTENANCE_ITEM_LABELS,
@@ -104,8 +104,18 @@ const EXAMPLES = {
   },
 };
 
-/** One item starts open, to show what a row holds. */
-const FIRST_OPEN: ReadonlySet<MaintenanceItemId> = new Set(["oil"]);
+/** How often each job usually comes up, so that only the prices are left to enter. */
+const USUAL: Partial<Record<MaintenanceField, string>> = {
+  "oil.intervalDistance": "10000",
+  "tyres.intervalDistance": "50000",
+  "brakes.intervalDistance": "40000",
+  "battery.frequencyMonths": "60",
+  "inspection.frequencyMonths": "12",
+};
+
+/** Columns of the list of jobs; on phones the name stands above its two fields. */
+const ROW =
+  "grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,9rem)_minmax(0,10rem)]";
 
 export function MaintenanceCalculator() {
   const form = useCalculatorForm({
@@ -114,8 +124,8 @@ export function MaintenanceCalculator() {
     initialUnits: unitsForSystem("metric"),
     bindings: BINDINGS,
     unitsForSystem,
+    initialValues: USUAL,
   });
-  const [opened, setOpened] = useState<ReadonlySet<MaintenanceItemId>>(FIRST_OPEN);
   const f = useFormatters();
   const t = useT();
   const { numbers, units } = form;
@@ -160,24 +170,6 @@ export function MaintenanceCalculator() {
         distance: `${f.num(numbers[`${id}.intervalDistance`] ?? 0, 0)} ${du}`,
       });
     return t("per year");
-  };
-
-  const setOpen = (id: MaintenanceItemId, open: boolean) =>
-    setOpened((prev) => {
-      if (prev.has(id) === open) return prev;
-      const next = new Set(prev);
-      if (open) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-  const incomplete = (id: MaintenanceItemId) =>
-    Object.keys(form.parseErrors).some((k) => k.startsWith(`${id}.`)) ||
-    (!outcome.ok && outcome.errors.some((e) => e.field.startsWith(`${id}.`)));
-  /** What a closed row says about its item. */
-  const summary = (id: MaintenanceItemId) => {
-    if (incomplete(id)) return t("Incomplete");
-    const cost = numbers[`${id}.cost`];
-    return cost === undefined ? t("Not added") : `${f.money(cost)}, ${describe(id)}`;
   };
 
   const notIncluded = (r?.notIncluded ?? [])
@@ -233,22 +225,13 @@ export function MaintenanceCalculator() {
       : t("Budgeting estimate only — not a service schedule or mechanical diagnosis."),
   });
 
-  const reset = () => {
-    form.reset();
-    setOpened(FIRST_OPEN);
-  };
-  const loadExample = () => {
-    form.load(EXAMPLES);
-    setOpened(new Set());
-  };
-
   return (
     <CalculatorShell
       calculator="maintenance"
       title={t("Maintenance budget")}
       note={form.note}
-      onReset={reset}
-      onLoadExample={loadExample}
+      onReset={form.reset}
+      onLoadExample={() => form.load(EXAMPLES)}
       copyText={copyText}
       sheet={sheet}
       headline={ready && r ? { label: headlineLabel, value: f.money(r.monthlyBudget) } : null}
@@ -278,57 +261,47 @@ export function MaintenanceCalculator() {
             />
           </CalculatorFormSection>
           <CalculatorFormSection title={t("Service items")}>
-            <div className="rounded-[var(--radius-control)] border border-line sm:col-span-2">
-              {ITEMS.map((item) => {
-                const { basis } = item;
-                const label = t(MAINTENANCE_ITEM_LABELS[item.id]);
+            <div className="sm:col-span-2">
+              <div aria-hidden="true" className={`${ROW} pb-2 text-sm text-muted`}>
+                <span className="max-sm:hidden" />
+                <span>{t("Cost each time")}</span>
+                <span>{t("Every")}</span>
+              </div>
+              {ITEMS.map(({ id, basis, hint }) => {
+                const label = t(MAINTENANCE_ITEM_LABELS[id]);
                 return (
-                  <details
-                    key={item.id}
-                    className="group border-b border-line last:border-b-0"
-                    open={opened.has(item.id)}
-                    onToggle={(e) => setOpen(item.id, e.currentTarget.open)}
-                  >
-                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                      <span className="flex grow flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
-                        <span className="font-semibold text-ink">{label}</span>
-                        <span
-                          className={`tabular text-[0.95rem] ${incomplete(item.id) ? "text-danger" : "text-muted"}`}
-                        >
-                          {summary(item.id)}
-                        </span>
-                      </span>
-                      <span aria-hidden="true" className="text-muted group-open:rotate-45">
-                        +
-                      </span>
-                    </summary>
-                    <fieldset className="field-grid grid gap-4 px-4 pt-1 pb-5 sm:grid-cols-2">
-                      <legend className="sr-only">{label}</legend>
+                  <fieldset key={id} className="border-t border-line py-3">
+                    <legend className="sr-only">{label}</legend>
+                    <div className={`${ROW} items-start`}>
+                      <div className="max-sm:col-span-2 sm:flex sm:min-h-12 sm:flex-col sm:justify-center">
+                        <p aria-hidden="true" className="leading-snug font-medium text-ink">
+                          {label}
+                        </p>
+                        {hint && <p className="text-sm text-muted">{t(hint)}</p>}
+                      </div>
                       <NumberField
+                        hideLabel
                         label={basis === "annual" ? t("Amount per year") : t("Cost each time")}
                         currency={f.symbol}
                         optionalLabel=""
-                        hint={item.hint && t(item.hint)}
-                        {...field(`${item.id}.cost`)}
+                        {...field(`${id}.cost`)}
                       />
-                      {basis === "months" && (
+                      {basis === "annual" ? (
+                        <p className="flex min-h-12 items-center text-muted">{t("per year")}</p>
+                      ) : (
                         <NumberField
+                          hideLabel
                           label={t("Every")}
                           optionalLabel=""
-                          {...field(`${item.id}.frequencyMonths`)}
-                          suffix={<UnitText>{t("months")}</UnitText>}
+                          integer
+                          {...field(
+                            basis === "months" ? `${id}.frequencyMonths` : `${id}.intervalDistance`,
+                          )}
+                          suffix={<UnitText>{basis === "months" ? t("months") : du}</UnitText>}
                         />
                       )}
-                      {basis === "distance" && (
-                        <NumberField
-                          label={t("Every")}
-                          optionalLabel=""
-                          {...field(`${item.id}.intervalDistance`)}
-                          suffix={<UnitText>{du}</UnitText>}
-                        />
-                      )}
-                    </fieldset>
-                  </details>
+                    </div>
+                  </fieldset>
                 );
               })}
             </div>

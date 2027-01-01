@@ -8,7 +8,7 @@ import bmwRim from "@/assets/cars/bmw-rim.webp";
 import eclass from "@/assets/cars/eclass.webp";
 import eclassFast from "@/assets/cars/eclass-fast.webp";
 import eclassRim from "@/assets/cars/eclass-rim.webp";
-import gla from "@/assets/cars/gla.webp";
+import outlander from "@/assets/cars/outlander.webp";
 import sportage from "@/assets/cars/sportage.webp";
 import sportagePrimer from "@/assets/cars/sportage-primer.webp";
 import pack from "@/assets/cars/pack.webp";
@@ -206,7 +206,7 @@ function Lift() {
         </svg>
         <div className="scene-base" />
         <div className="scene-lift">
-          <Pic src={gla} className="scene-body" />
+          <Pic src={outlander} className="scene-body" />
           <div className="scene-deck" />
         </div>
       </div>

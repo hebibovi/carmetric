@@ -437,4 +437,13 @@ export const az = {
   "The map comes from PlugShare, which will see your IP address and may use cookies.":
     "Xəritə PlugShare saytından yüklənir. O, IP ünvanınızı görəcək və kuki istifadə edə bilər.",
   Baku: "Bakı",
+  "Where you charge": "Harada doldurursunuz",
+  "Home ≤200": "Evdə ≤200",
+  "Home ≤300": "Evdə ≤300",
+  "Home >300": "Evdə >300",
+  Station: "Stansiyada",
+  "Home tariff for the first 200 kWh of the month": "Ev tarifi, ayda ilk 200 kVt·saat üçün",
+  "Home tariff for use from 200 to 300 kWh a month": "Ev tarifi, ayda 200–300 kVt·saat arası üçün",
+  "Home tariff for use above 300 kWh a month": "Ev tarifi, ayda 300 kVt·saatdan yuxarısı üçün",
+  "Approximate, each station sets its own price": "Təxmini qiymət, hər stansiya özü müəyyən edir",
 } as const;

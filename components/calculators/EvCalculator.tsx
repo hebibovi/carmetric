@@ -30,6 +30,7 @@ import {
 import { CalculatorShell } from "./CalculatorShell";
 import { useLookupReset, VehicleLookup } from "./VehiclePicker";
 import { fieldMessages, useCalculatorForm } from "./useCalculatorForm";
+import { ElectricityPriceButtons } from "./ElectricityPriceButtons";
 import { FuelPriceButtons } from "./FuelPriceButtons";
 import { useManatFuelPrice } from "./useManatFuelPrice";
 import { useFormatters } from "./useFormatters";
@@ -125,6 +126,13 @@ export function EvCalculator() {
   const dist = units.distance;
   const du = t(dist);
   const fuelPrice = useManatFuelPrice("ev", form, f.currency, units.fuelPriceVolume);
+
+  /** A suggested price is in manat, so it goes when the currency changes; a typed one stays. */
+  const [suggested, setSuggested] = useKeptState("ev.tariff", false);
+  if (suggested && !fuelPrice.inManat) {
+    setSuggested(false);
+    form.setValue("pricePerKWh", "");
+  }
 
   const outcome = useMemo(
     () =>
@@ -227,6 +235,7 @@ export function EvCalculator() {
     form.reset();
     lookup.clear();
     fuelPrice.restart();
+    setSuggested(false);
     setWay("one");
     setAtWall(false);
     setCompare(false);
@@ -235,6 +244,7 @@ export function EvCalculator() {
     form.load(EXAMPLES);
     lookup.clear();
     fuelPrice.restart();
+    setSuggested(false);
     setWay("one");
     setAtWall(false);
     setCompare(true);
@@ -292,6 +302,21 @@ export function EvCalculator() {
               required
               currency={f.symbol}
               {...field("pricePerKWh")}
+              onChange={(value) => {
+                setSuggested(false);
+                form.setValue("pricePerKWh", value);
+              }}
+              shortcuts={
+                fuelPrice.inManat && (
+                  <ElectricityPriceButtons
+                    pricePerKWh={numbers.pricePerKWh}
+                    onPick={(price) => {
+                      setSuggested(true);
+                      form.fill("pricePerKWh", price, 3);
+                    }}
+                  />
+                )
+              }
               suffix={<UnitText>{t("per kWh")}</UnitText>}
             />
             <div className="sm:col-span-2">

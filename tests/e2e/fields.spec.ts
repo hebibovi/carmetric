@@ -313,3 +313,29 @@ test("the loan sliders and their numbers go together", async ({ page }) => {
   await page.keyboard.type("24");
   await expect(termSlider).toHaveValue("24");
 });
+
+test("electricity buttons fill in the home tariff or a station price", async ({ page }) => {
+  await page.goto("/az/ev-charging-cost");
+  const price = page.getByLabel("1 kVt·saat qiyməti", { exact: true });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  for (const [name, value] of [
+    ["Evdə ≤200", "0,084"],
+    ["Evdə ≤300", "0,1"],
+    ["Evdə >300", "0,15"],
+    ["Stansiyada", "0,3"],
+  ]) {
+    await button(name).click();
+    await expect(price).toHaveValue(value);
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  }
+  const currency = page.getByRole("banner").getByLabel("Valyuta");
+  // A suggested price is in manat; a typed one is the reader's own.
+  await currency.selectOption("EUR");
+  await expect(button("Stansiyada")).toHaveCount(0);
+  await expect(price).toHaveValue("");
+  await currency.selectOption("AZN");
+  await price.fill("0,2");
+  await expect(button("Stansiyada")).toHaveAttribute("aria-pressed", "false");
+  await currency.selectOption("EUR");
+  await expect(price).toHaveValue("0,2");
+});

@@ -437,4 +437,15 @@ export const ru: Dictionary = {
   "The map comes from PlugShare, which will see your IP address and may use cookies.":
     "Карта загружается с сайта PlugShare. Он увидит ваш IP-адрес и может использовать cookie.",
   Baku: "Баку",
+  "Where you charge": "Где вы заряжаете",
+  "Home ≤200": "Дома ≤200",
+  "Home ≤300": "Дома ≤300",
+  "Home >300": "Дома >300",
+  Station: "На станции",
+  "Home tariff for the first 200 kWh of the month": "Домашний тариф на первые 200 кВт·ч в месяц",
+  "Home tariff for use from 200 to 300 kWh a month":
+    "Домашний тариф на часть от 200 до 300 кВт·ч в месяц",
+  "Home tariff for use above 300 kWh a month": "Домашний тариф на часть свыше 300 кВт·ч в месяц",
+  "Approximate, each station sets its own price":
+    "Примерная цена, каждая станция устанавливает свою",
 };

@@ -9,8 +9,8 @@ import eclass from "@/assets/cars/eclass.webp";
 import eclassFast from "@/assets/cars/eclass-fast.webp";
 import eclassRim from "@/assets/cars/eclass-rim.webp";
 import gla from "@/assets/cars/gla.webp";
-import karoq from "@/assets/cars/karoq.webp";
-import karoqPrimer from "@/assets/cars/karoq-primer.webp";
+import sportage from "@/assets/cars/sportage.webp";
+import sportagePrimer from "@/assets/cars/sportage-primer.webp";
 import pack from "@/assets/cars/pack.webp";
 import sclass from "@/assets/cars/sclass.webp";
 import sclassFast from "@/assets/cars/sclass-fast.webp";
@@ -145,9 +145,9 @@ function Paint({ share }: { share: number | undefined }) {
         className="scene-car scene-loan"
         style={{ "--edge": `${edge}%`, "--part": part } as CSSProperties}
       >
-        <Pic src={karoqPrimer} className="scene-body" />
+        <Pic src={sportagePrimer} className="scene-body" />
         <div className="scene-paint">
-          <Pic src={karoq} className="scene-body" />
+          <Pic src={sportage} className="scene-body" />
         </div>
         {share !== undefined && (
           <>

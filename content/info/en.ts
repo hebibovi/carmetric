@@ -59,8 +59,9 @@ Made from 3D models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.
     lead: "The numbers you type never leave your device and are not saved.",
     body: `
 - **Saved in your browser:** units, currency and language only, under \`${PREFS_KEY}\` and \`${LANG_KEY}\`.
-- **No** accounts, cookies, advertising or tracking. Analytics are off. If that changes, this page will say so first.
+- **We have no** accounts, cookies, advertising or tracking. Analytics are off. If that changes, this page will say so first.
 - **The hosting provider sees** standard technical data such as your IP address, and which car make’s file you load. It does not see what you type.
+- **The charging map** loads from PlugShare only once you press “Show the map”. PlugShare and the Google map it uses then see your IP address and may use cookies. They learn your position only if you allow it.
 - **The Share button** sends a result only to the app you choose.
 
 {{clearData}}`,

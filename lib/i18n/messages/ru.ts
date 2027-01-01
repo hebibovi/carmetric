@@ -426,4 +426,15 @@ export const ru: Dictionary = {
   "{label} must be at most {limit}.": "«{label}»: значение должно быть не больше {limit}.",
   "Pick your car and distance to see fuel use and cost. Free loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.":
     "Выберите машину и расстояние и узнайте расход и стоимость топлива. Бесплатные калькуляторы кредита, обслуживания, электромобиля и растаможки, без регистрации.",
+  "Whole country": "Вся страна",
+  "Near me": "Рядом со мной",
+  "Charging stations": "Зарядные станции",
+  "Area on the map": "Область на карте",
+  "Show the map": "Показать карту",
+  "Map of charging stations": "Карта зарядных станций",
+  "Map and stations: PlugShare. Check there that a station works before you set off.":
+    "Карта и станции: PlugShare. Перед поездкой проверьте там, работает ли станция.",
+  "The map comes from PlugShare, which will see your IP address and may use cookies.":
+    "Карта загружается с сайта PlugShare. Он увидит ваш IP-адрес и может использовать cookie.",
+  Baku: "Баку",
 };

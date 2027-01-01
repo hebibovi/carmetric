@@ -426,4 +426,15 @@ export const az = {
   "{label} must be at most {limit}.": "“{label}” ən çoxu {limit} ola bilər.",
   "Pick your car and distance to see fuel use and cost. Free loan, maintenance, EV and Azerbaijan customs calculators, no sign-up.":
     "Avtomobili və məsafəni seçin, yanacaq sərfiyyatını və xərcini görün. Pulsuz avtokredit, texniki xidmət, elektromobil və gömrük kalkulyatorları, qeydiyyatsız.",
+  "Whole country": "Bütün ölkə",
+  "Near me": "Yaxınlığımda",
+  "Charging stations": "Zaryadka yerləri",
+  "Area on the map": "Xəritədəki ərazi",
+  "Show the map": "Xəritəni göstər",
+  "Map of charging stations": "Zaryadka yerlərinin xəritəsi",
+  "Map and stations: PlugShare. Check there that a station works before you set off.":
+    "Xəritə və stansiyalar: PlugShare. Yola çıxmazdan əvvəl stansiyanın işlədiyini orada yoxlayın.",
+  "The map comes from PlugShare, which will see your IP address and may use cookies.":
+    "Xəritə PlugShare saytından yüklənir. O, IP ünvanınızı görəcək və kuki istifadə edə bilər.",
+  Baku: "Bakı",
 } as const;

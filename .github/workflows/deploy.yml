@@ -40,7 +40,7 @@ jobs:
       - name: Build static site
         run: npm run build
         env:
-          # e.g. "/roadsum" for https://<user>.github.io/roadsum (empty for a custom domain)
+          # e.g. "/carmetric" for https://<user>.github.io/carmetric (empty for a custom domain)
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
 

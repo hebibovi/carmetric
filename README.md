@@ -33,17 +33,17 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-| Script                | What it does                                                 |
-| --------------------- | ------------------------------------------------------------ |
-| `npm run dev`         | Development server                                           |
-| `npm run build`       | Static export to `out/` (plain HTML/CSS/JS, no server)       |
-| `npm start`           | Serve the static export in `out/` locally                    |
-| `npm run build:pages` | Build for `https://hebibovi.github.io/roadsum/` (base path)  |
-| `npm run lint`        | ESLint (Next.js core-web-vitals + TypeScript rules)          |
-| `npm run typecheck`   | `tsc --noEmit` in strict mode                                |
-| `npm test`            | Vitest unit + component tests                                |
-| `npm run test:e2e`    | Playwright E2E + axe accessibility tests (run `build` first) |
-| `npm run format`      | Prettier write (`format:check` to verify only)               |
+| Script                | What it does                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `npm run dev`         | Development server                                            |
+| `npm run build`       | Static export to `out/` (plain HTML/CSS/JS, no server)        |
+| `npm start`           | Serve the static export in `out/` locally                     |
+| `npm run build:pages` | Build for `https://hebibovi.github.io/carmetric/` (base path) |
+| `npm run lint`        | ESLint (Next.js core-web-vitals + TypeScript rules)           |
+| `npm run typecheck`   | `tsc --noEmit` in strict mode                                 |
+| `npm test`            | Vitest unit + component tests                                 |
+| `npm run test:e2e`    | Playwright E2E + axe accessibility tests (run `build` first)  |
+| `npm run format`      | Prettier write (`format:check` to verify only)                |
 
 First-time Playwright setup on a new machine: `npx playwright install chromium`.
 
@@ -156,21 +156,21 @@ One-time setup in the GitHub repository:
    repository public (**Settings → General → Danger Zone → Change visibility**).
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
 3. Push to `main` (or run the workflow from the **Actions** tab). The site appears at
-   `https://hebibovi.github.io/roadsum/`.
+   `https://hebibovi.github.io/carmetric/`.
 
 The workflow reads the base path and site URL from the Pages configuration, so canonical URLs,
 the sitemap and asset paths are correct automatically. To use a custom domain, add it under
-**Settings → Pages → Custom domain**; the next deploy drops the `/roadsum` base path.
+**Settings → Pages → Custom domain**; the next deploy drops the `/carmetric` base path.
 
 Notes for GitHub Pages:
 
 - `trailingSlash: true` makes every page `route/index.html`, so `/about` redirects to `/about/`.
-- On a `github.io` project site, `robots.txt` lives at `/roadsum/robots.txt`, which search
+- On a `github.io` project site, `robots.txt` lives at `/carmetric/robots.txt`, which search
   engines don’t read (they only read the domain root). Submit
-  `https://hebibovi.github.io/roadsum/sitemap.xml` in Google Search Console instead, or use a
+  `https://hebibovi.github.io/carmetric/sitemap.xml` in Google Search Console instead, or use a
   custom domain.
 - Local build matching production: `npm run build:pages`, then serve `out/` under a
-  `/roadsum/` path.
+  `/carmetric/` path.
 
 ### Alternative: Vercel
 

@@ -4,8 +4,8 @@ import type { NextConfig } from "next";
  * Static export for GitHub Pages.
  *
  * - `output: "export"` writes plain HTML/CSS/JS to `out/` (no server needed).
- * - NEXT_PUBLIC_BASE_PATH is the sub-path the site is served from, e.g. "/roadsum"
- *   for https://<user>.github.io/roadsum. Leave it unset for a custom domain or local use.
+ * - NEXT_PUBLIC_BASE_PATH is the sub-path the site is served from, e.g. "/carmetric"
+ *   for https://<user>.github.io/carmetric. Leave it unset for a custom domain or local use.
  * - Cache Components and Partial Prefetching are not supported with static export, so
  *   they stay off. The app has no request-time data, so nothing depends on them.
  */

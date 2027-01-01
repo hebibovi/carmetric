@@ -1,6 +1,6 @@
 import { LOCALES } from "@/lib/i18n/config";
 
-/** localStorage key, still under the old name of the site so that saved choices are kept. Only non-sensitive preferences (unit system, currency) are stored. */
+/** localStorage key. Only non-sensitive preferences (unit system, currency) are stored. */
 export const PREFS_KEY = "roadsum:prefs";
 /** localStorage key for the language picked in the header. */
 export const LANG_KEY = "roadsum:lang";

@@ -1,7 +1,9 @@
 import type { Viewport } from "next";
 import type { ReactNode } from "react";
+import { EarlyInput } from "@/components/layout/EarlyInput";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { EARLY_INPUT_SCRIPT } from "@/lib/earlyInput";
 import { fontClass } from "@/lib/fonts";
 import { I18nProvider } from "@/lib/i18n/client";
 import { LOCALES } from "@/lib/i18n/config";
@@ -30,12 +32,14 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={fontClass}>
       <body className="flex min-h-dvh flex-col bg-bg text-ink">
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INPUT_SCRIPT }} />
         <I18nProvider locale={locale} dictionary={dictionaryFor(locale)}>
           <SiteHeader />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
           <SiteFooter />
+          <EarlyInput />
         </I18nProvider>
       </body>
     </html>

@@ -1,5 +1,5 @@
 {
-  "name": "carmetric",
+  "name": "roadsum",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:pages": "NEXT_PUBLIC_BASE_PATH=/carmetric NEXT_PUBLIC_SITE_URL=https://hebibovi.github.io/carmetric next build"
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/roadsum NEXT_PUBLIC_SITE_URL=https://hebibovi.github.io/roadsum next build"
   },
   "dependencies": {
     "next": "16.5.3",

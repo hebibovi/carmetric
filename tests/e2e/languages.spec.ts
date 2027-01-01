@@ -6,7 +6,7 @@ const PATHS = ["/", ...CALCULATORS.map((c) => c.href), ...INFO_PAGES.map((p) => 
 
 async function setPrefs(page: Page, currency = "AZN") {
   await page.addInitScript((c) => {
-    localStorage.setItem("carmetric:prefs", JSON.stringify({ unitSystem: "metric", currency: c }));
+    localStorage.setItem("roadsum:prefs", JSON.stringify({ unitSystem: "metric", currency: c }));
   }, currency);
 }
 

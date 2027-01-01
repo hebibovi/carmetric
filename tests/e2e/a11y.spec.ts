@@ -10,7 +10,7 @@ test.describe("accessibility", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem(
-        "carmetric:prefs",
+        "roadsum:prefs",
         JSON.stringify({ unitSystem: "metric", currency: "USD" }),
       );
     });

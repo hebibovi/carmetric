@@ -44,7 +44,7 @@ test("form controls are large enough that iOS does not zoom in on focus", async 
 test("focus is clearly visible in the light theme", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
-      "carmetric:prefs",
+      "roadsum:prefs",
       JSON.stringify({ unitSystem: "metric", currency: "AZN" }),
     ),
   );
@@ -224,7 +224,7 @@ test("maintenance needs only the prices", async ({ page }) => {
 
 test("the manat price is suggested in gallons too, and again after a reset", async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("carmetric:prefs", JSON.stringify({ unitSystem: "us", currency: "AZN" })),
+    localStorage.setItem("roadsum:prefs", JSON.stringify({ unitSystem: "us", currency: "AZN" })),
   );
   for (const path of ["/", "/fuel-cost-calculator"]) {
     await page.goto(localePath("en", path));

@@ -1,9 +1,9 @@
 import { LOCALES } from "@/lib/i18n/config";
 
 /** localStorage key, still under the old name of the site so that saved choices are kept. Only non-sensitive preferences (unit system, currency) are stored. */
-export const PREFS_KEY = "carmetric:prefs";
+export const PREFS_KEY = "roadsum:prefs";
 /** localStorage key for the language picked in the header. */
-export const LANG_KEY = "carmetric:lang";
+export const LANG_KEY = "roadsum:lang";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/$/, "") ?? "";
 

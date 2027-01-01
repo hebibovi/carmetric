@@ -20,9 +20,9 @@ function watchErrors(page: Page): string[] {
 
 async function setMetricUsd(page: Page) {
   await page.addInitScript(() => {
-    if (!localStorage.getItem("carmetric:prefs")) {
+    if (!localStorage.getItem("roadsum:prefs")) {
       localStorage.setItem(
-        "carmetric:prefs",
+        "roadsum:prefs",
         JSON.stringify({ unitSystem: "metric", currency: "USD" }),
       );
     }
@@ -150,7 +150,7 @@ test("the page stays light, also with a dark theme saved before", async ({ page 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() =>
     localStorage.setItem(
-      "carmetric:prefs",
+      "roadsum:prefs",
       JSON.stringify({ v: 2, theme: "dark", unitSystem: "metric", currency: "EUR" }),
     ),
   );
